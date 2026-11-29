@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'promo', 'narration')
 LANG = sys.argv[1] if len(sys.argv) > 1 else 'en'
 SR, GAP, SPILL, MAX_TEMPO, DUR = 48000, 0.12, 0.45, 1.25, 32.4
+MUSIC_LUFS = -31            # 배경음악 크기(LUFS). 음성은 −16
 
 # 키, 자막 구간 시작(초) — promo/guide.html 의 CAPS 시간표와 같음 (00: 제목 화면, zz: 마지막 화면)
 SLOTS = [('00', 0.4), ('1a', 2.7), ('1b', 5.0), ('1c', 7.6), ('2a', 10.0), ('2b', 11.4), ('2c', 14.2), ('3a', 17.0),
@@ -61,6 +62,20 @@ filt.append(''.join(f'[a{j}]' for j in range(len(plan))) + f'amix=inputs={len(pl
 mix = os.path.join(D, f'mix-{LANG}.wav')
 run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', ';'.join(filt), '-map', '[out]', '-ar', str(SR), '-ac', '2', mix])
 
+# 배경음악(선택): promo/narration/bgm.mp3 가 있으면 음성 아래에 잔잔하게 깔기
+#   음악은 MUSIC_LUFS(음성 −16 LUFS보다 약 15 dB 낮게)로 맞추고, 말할 때는 사이드체인으로 몇 dB 더 낮춤(ducking).
+#   0.6초 페이드인, 끝 2초 페이드아웃, 영상 길이(OUT)에 맞춰 자름. 합친 뒤 리미터로 피크 −1.5 dBTP.
+bgm = os.path.join(D, 'bgm.mp3')
+if os.path.exists(bgm):
+    voice = os.path.join(tmp, 'voice.wav'); shutil.move(mix, voice)
+    fo = max(0.0, OUT - 2.0)
+    run(['ffmpeg', '-y', '-v', 'error', '-i', voice, '-i', bgm, '-filter_complex',
+         f'[1:a]aresample={SR},aformat=channel_layouts=stereo,atrim=0:{OUT},apad,atrim=0:{OUT},loudnorm=I={MUSIC_LUFS}:TP=-6:LRA=7,'
+         f'afade=t=in:d=0.6,afade=t=out:st={fo}:d=2[m];'
+         '[0:a]asplit=2[v][sc];[m][sc]sidechaincompress=threshold=0.03:ratio=4:attack=60:release=500:makeup=1[md];'
+         '[v][md]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=false[out]',
+         '-map', '[out]', '-ar', str(SR), '-ac', '2', mix])
+
 # 영상에 합치기 (무음 원본은 따로 보관해 다시 실행해도 음성이 두 번 들어가지 않게 함)
 vid = os.path.join(ROOT, 'assets', f'guide-{LANG}-30s.mp4'); silent = os.path.join(D, f'silent-{LANG}.mp4')
 has_audio = run(['ffprobe', '-v', 'error', '-select_streams', 'a', '-show_entries', 'stream=index', '-of', 'csv=p=0', vid]).stdout.strip()
@@ -68,7 +83,7 @@ if not has_audio: shutil.copyfile(vid, silent)
 vopt = ['-c:v', 'copy'] if EXT <= 0 else ['-vf', f'tpad=stop_mode=clone:stop_duration={EXT}', '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-pix_fmt', 'yuv420p']
 run(['ffmpeg', '-y', '-v', 'error', '-i', silent, '-i', mix, '-map', '0:v', '-map', '1:a', *vopt,
      '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', vid])
-shutil.rmtree(tmp)
+shutil.rmtree(tmp, ignore_errors=True)
 json.dump(plan, open(os.path.join(D, f'plan-{LANG}.json'), 'w'), indent=1)
 for p in plan: print(f"{p['key']:>3}  slot {p['slot']:5.2f}  start {p['start']:6.2f}  len {p['len']:5.2f}  tempo {p['tempo']}")
 print('done', vid, f'{OUT}s' + (f' (끝 카드 +{EXT}s)' if EXT > 0 else ''))

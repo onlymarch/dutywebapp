@@ -33,7 +33,7 @@ Requires Playwright (Chromium) and ffmpeg. `qr.svg` points to https://onlymarch.
 
 ## Guide videos (English, Korean)
 
-`assets/guide-en-30s.mp4` and `assets/guide-ko-30s.mp4` — 1920×1080, 30 fps, about 33–35 s (32.4 s timeline; the end card is held longer so the last line fits; file names keep `-30s` so links stay stable), with ElevenLabs voice narration and no music. They walk through the five steps (including the optional *staff per day & levels* panel) on real app screens with an animated cursor, highlight boxes, camera zoom and captions.
+`assets/guide-en-30s.mp4` and `assets/guide-ko-30s.mp4` — 1920×1080, 30 fps, about 33–35 s (32.4 s timeline; the end card is held longer so the last line fits; file names keep `-30s` so links stay stable), with ElevenLabs voice narration and a soft background music bed (ElevenLabs Music `eleven_music_v2_5`, instrumental, `narration/bgm.mp3`) mixed about 15 dB below the voice and ducked while someone speaks. They walk through the five steps (including the optional *staff per day & levels* panel) on real app screens with an animated cursor, highlight boxes, camera zoom and captions.
 
 - `guide-capture.js` — puts the app into each step's state in English and Korean and saves 1920×1080 screenshots plus the on-screen position of every button the cursor points at (`guide/<lang>/manifest.json`).
 - `guide.html` — one scene file for both languages (`?lang=en|ko`); captions, cursor path, highlights and camera are a single timeline, and every position is computed from the manifest, so re-capturing keeps everything aligned.

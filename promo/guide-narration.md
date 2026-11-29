@@ -6,6 +6,7 @@ Each caption has one short line, generated as a separate clip with ElevenLabs (`
 The actual placement of each line is written to `narration/plan-<lang>.json`.
 The file names keep `-30s` for stable links; since v1.25 (the *staff per day* scene, 1c) the videos run about 33 s (EN) and 35 s (KO).
 
+- Background music: `narration/bgm.mp3`, ElevenLabs Music (`eleven_music_v2_5`, instrumental, 37 s). Prompt: *Light, calm instrumental background music for a software tutorial: soft felt piano and gentle plucked acoustic guitar over a quiet warm pad, very light brushed percussion, relaxed medium tempo around 95 BPM, positive and unobtrusive, steady low energy throughout with no big build-ups, clean modern production, ends with a soft resolved chord. No vocals.* `narrate.py` sets it to −31 LUFS (voice −16 LUFS), fades it in/out and ducks it under the voice; delete the file to mix voice only.
 - English voice: Andrew – Clear & Trustworthy (`WIi4Wzyjc860r5dZ3gjK`)
 - Korean voice: Hani – warm, intelligent, trustworthy, gentle (`Ldr6pbPAWs2LIP4OPHYn`)
 
