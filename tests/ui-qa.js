@@ -2,7 +2,7 @@
  * 인터페이스 오류 탐색 테스트 (Playwright, Chromium)
  * 실행: npx playwright install chromium   (최초 1회)
  *       node tests/ui-qa.js [index.html 경로]
- * 32개 범주(A~Z, AA~AF) 190개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
+ * 33개 범주(A~Z, AA~AG) 197개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
  * 숫자 경계값, 극단적 명단, 날짜 팝오버, 연타·중단, Worker 차단 환경, 수동 교체, 프로필 이름,
  * 저장 전 입력 보존, 대규모 명단, 모바일 배치, 키보드 조작, 출력, 공휴일 입력, 손상된 저장값, 이전 결과 조작,
  * 기간 입력(~와 -의 변형, 날짜 형식 기간, 열린 기간 -5·20-), 실행 요약(소요 시간·개선 기록),
@@ -16,7 +16,8 @@
  * v1.20.1(AC: 끌기 시작 시 그 사람 강조, Esc 취소, 출력 옵션 기본값과 기본 출력물),
  * v1.20.2(AD: 실행 그래프의 미배정 안 빨간 속빈 점·하락 점선·설명, 번역),
  * v1.21(AE: QR 공유 링크, 출력물 QR 옵션, 공유받은 보기 전용 화면·강조·저장 데이터 불변·번역·닫기, 깨진 링크),
- * v1.23(AF: 익명 사용 통계 — https에서만 로드, 기능 이름만 전송, 이름 미포함, 공유 링크는 ?shared, file:// 미요청, 번역). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
+ * v1.23(AF: 익명 사용 통계 — https에서만 로드, 기능 이름만 전송, 이름 미포함, 공유 링크는 ?shared, file:// 미요청, 번역),
+ * v1.24(AG: 캘린더 파일(.ics) — 일정 수·종일·형식·제목·이스케이프, 한 사람·백업 선택, 번역, 공유받은 화면의 기본 선택). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
  * 각 항목은 JS 예외·콘솔 오류·브라우저 기본 대화상자 발생도 함께 실패로 기록합니다.
  */
 
@@ -601,6 +602,37 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  await p.selectOption('#langSelect','zh'); await p.waitForTimeout(150);
  log('AF6 안내 문구 번역',!/[가-힣]/.test(await p.textContent('.stats-note')),(await p.textContent('.stats-note')).replace(/\s+/g,' ').trim().slice(0,40));
  errsOK(p,'AF5'); await p.context().close();}
+
+// AG. v1.24: 캘린더 파일(.ics) — 종일 일정, '[당직] 이름'·'[백업] 이름', 전체/한 사람, 백업 포함 선택, 형식(CRLF·75바이트 접기·이스케이프)
+{const p=await fresh(b); await p.click('#wClose'); await p.click('#btnSample'); await p.waitForTimeout(300);
+ await p.evaluate(()=>{state.people[0].name='김,민;정';scheduleSave();}); await p.waitForTimeout(450); await gen(p);
+ const R=await p.evaluate(()=>({duty:state.result.duty,assist:state.result.assist,names:state.result.cfg.people.map(x=>x.name)}));
+ const get=async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#icsSave')]);return require('fs').readFileSync(await dl.path(),'utf8');};
+ const evs=txt=>txt.split('BEGIN:VEVENT').slice(1).map(x=>{const un=x.replace(/\r\n /g,'');return {start:(un.match(/DTSTART;VALUE=DATE:(\d+)/)||[])[1],end:(un.match(/DTEND;VALUE=DATE:(\d+)/)||[])[1],sum:((un.match(/SUMMARY:(.*)\r\n/)||[])[1]||'')};});
+ await p.click('#btnIcs'); await p.waitForTimeout(150);
+ const all=await get(), ea=evs(all), nD=R.duty.filter((k,d)=>d>0&&k>=0).length, nA=R.assist.filter(a=>a>=0).length;
+ log('AG1 전체: 정규+백업 일정 수·종일(DATE)',ea.length===nD+nA&&ea.every(e=>e.start&&e.end&&+e.end>+e.start),`${ea.length}개`);
+ const lines=all.split('\r\n'); const long=lines.filter(l=>Buffer.byteLength(l,'utf8')>75).length;
+ log('AG2 형식: CRLF·75바이트 줄 접기·VCALENDAR',/^BEGIN:VCALENDAR\r\n/.test(all)&&/END:VCALENDAR\r\n$/.test(all)&&!/[^\r]\n/.test(all)&&!long,`긴 줄 ${long}`);
+ log('AG3 제목 [당직] 이름·쉼표/세미콜론 이스케이프',ea.some(e=>e.sum==='[당직] 김\\,민\\;정')&&ea.every(e=>/^\[(당직|백업)\] /.test(e.sum)),ea[0].sum);
+ const who=R.assist.find(a=>a>=0);
+ await p.click('#btnIcs'); await p.selectOption('#icsPerson',String(who)); await p.waitForTimeout(100);
+ const one=evs(await get()), expOne=R.duty.filter((k,d)=>d>0&&k===who).length+R.assist.filter(a=>a===who).length;
+ log('AG4 한 사람(이름 고르면 자동 선택)·백업 포함',one.length===expOne&&one.every(e=>e.sum.endsWith(' '+R.names[who])),`${one.length}개`);
+ await p.click('#btnIcs'); await p.check('input[name="icsWho"][value="one"]'); await p.selectOption('#icsPerson',String(who)); await p.uncheck('#icsAssist');
+ const cnt=await p.textContent('#icsCount'); const dOnly=evs(await get());
+ log('AG5 백업 제외 시 정규만',dOnly.every(e=>e.sum.startsWith('[당직]'))&&dOnly.length===R.duty.filter((k,d)=>d>0&&k===who).length,cnt);
+ await p.selectOption('#langSelect','fr'); await p.waitForTimeout(150); await p.click('#btnIcs'); await p.waitForTimeout(150);
+ const fr=(await p.textContent('#icsDialog')).replace(/김,민;정/g,'');
+ const frE=evs(await get());
+ log('AG6 다른 언어: 대화상자·일정 제목 번역',!/[가-힣]/.test(fr)&&frE.every(e=>/^\[(Garde|Renfort)\] /.test(e.sum)),frE[0].sum);
+ // 공유받은 화면: 이름을 누른 사람이 기본 선택
+ await p.selectOption('#langSelect','ko'); await p.click('#btnShare'); await p.waitForTimeout(150); const url=await p.inputValue('#shareLink'); await p.click('#shareClose');
+ const q=await fresh(b); await q.goto(FILE+url.slice(url.indexOf('#'))); await q.waitForTimeout(400);
+ await q.click(`#shCal [data-spid="${who}"]`); await q.click('#shIcs'); await q.waitForTimeout(150);
+ const sel=await q.evaluate(()=>[document.querySelector('input[name="icsWho"][value="one"]').checked,document.querySelector('#icsPerson').value]);
+ log('AG7 공유받은 화면 [캘린더에 추가] → 강조한 사람 기본 선택',sel[0]&&+sel[1]===who,'');
+ errsOK(p,'AG'); errsOK(q,'AG-q'); await q.context().close(); await p.context().close();}
 
 await b.close();
 const f=results.filter(r=>!r.ok); console.log(`\n총 ${results.length}건 · 통과 ${results.length-f.length} · 실패 ${f.length}`);

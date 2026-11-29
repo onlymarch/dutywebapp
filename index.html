@@ -276,6 +276,13 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
 /* 선택한 안을 사용자가 고친 상태: 카드는 처음 안 그대로이며, 누르면 처음 안으로 되돌림 */
 /* QR 공유 대화상자 · 공유받은 당직표(보기 전용) */
 .share-dlg{max-width:min(440px,94vw)}
+.ics-dlg{max-width:min(500px,94vw)}
+.ics-dlg .ics-who{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.ics-dlg .ics-who label{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.ics-dlg .ics-who select{width:auto;min-width:120px;max-width:220px}
+.ics-dlg ol{margin:6px 0 0;padding-left:20px;font-size:12.5px;line-height:1.6}
+.ics-dlg details{margin-top:10px;background:var(--bg2,#f6f7f9);border-radius:8px;padding:8px 10px}
+.ics-dlg summary{cursor:pointer;font-weight:600;font-size:13px}
 .share-qr{background:#fff;padding:6px;border:1px solid var(--line);border-radius:10px;width:max-content;margin:6px auto}
 .share-qr svg{width:min(260px,68vw);height:auto;display:block}
 .share-link{display:flex;gap:6px;margin-top:8px} .share-link input{flex:1;font-size:12px}
@@ -481,7 +488,7 @@ body.printing-sheet #printSheet{display:block}
   <div class="sh-head">
     <div><span class="sh-tag">📩 공유받은 당직표 · 보기 전용</span>
       <h2 id="shTitle" style="margin:6px 0 2px" data-i18n-skip></h2><div class="muted" id="shMeta" data-i18n-skip></div></div>
-    <div class="row"><button type="button" class="primary" id="shPrint">🖨 출력</button><button type="button" id="shExit">닫고 앱 사용하기</button></div>
+    <div class="row"><button type="button" class="primary" id="shPrint">🖨 출력</button><button type="button" id="shIcs">📅 캘린더에 추가</button><button type="button" id="shExit">닫고 앱 사용하기</button></div>
   </div>
   <div class="muted">이름을 누르면 그 사람의 근무일이 강조됩니다. 이 화면은 이 브라우저의 명단·설정을 바꾸지 않습니다.</div>
   <div class="sh-person hidden" id="shPerson" data-i18n-skip></div>
@@ -640,6 +647,7 @@ body.printing-sheet #printSheet{display:block}
         <button id="btnPrint" type="button" class="primary" data-needs-result>🖨 당직표 출력</button>
         <button id="btnPrintFile" type="button" data-needs-result title="인쇄용 HTML을 내려받습니다. 열어서 인쇄하거나 PDF로 저장하면 됩니다.">인쇄용 파일 저장</button>
         <button id="btnCSV" type="button" data-needs-result>CSV 다운로드</button>
+        <button id="btnIcs" type="button" data-needs-result title="당직 일정을 구글·애플·아웃룩 캘린더로 가져올 수 있는 일정 파일(.ics)로 내려받습니다.">📅 캘린더 파일(.ics)</button>
         <button id="btnShare" type="button" data-needs-result title="휴대폰 카메라로 찍으면 보기 전용 당직표가 열리는 QR코드와 링크를 만듭니다.">📱 QR로 공유</button>
       </div>
     </div>
@@ -678,6 +686,30 @@ body.printing-sheet #printSheet{display:block}
   <div class="warn-list" id="editWarn" style="margin-top:8px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px">
     <button id="editCancel" type="button">취소</button><button class="primary" id="editApply" type="button">적용 · DFI 재계산</button>
+  </div>
+</dialog>
+
+<!-- 캘린더 파일(.ics): 종일 일정, 제목 '[당직] 이름'·'[백업] 이름'. 가져올 캘린더는 구글 캘린더의 가져오기 화면에서 고름 -->
+<dialog id="icsDialog" class="ics-dlg" aria-labelledby="icsTitle">
+  <h3 id="icsTitle">📅 캘린더 파일(.ics) 내려받기</h3>
+  <div class="muted" id="icsInfo" data-i18n-skip></div>
+  <div class="ics-who" role="radiogroup" aria-label="내보낼 일정">
+    <label><input type="radio" name="icsWho" value="all" checked> 전체 당직표</label>
+    <label><input type="radio" name="icsWho" value="one"> 한 사람의 근무일만 <select id="icsPerson" aria-label="근무자"></select></label>
+    <label><input type="checkbox" id="icsAssist" checked> 백업 일정도 포함</label>
+  </div>
+  <div class="muted" id="icsCount" data-i18n-skip></div>
+  <details open>
+    <summary>구글 캘린더로 가져오는 방법</summary>
+    <ol>
+      <li data-i18n-html>컴퓨터에서 구글 캘린더를 열고 오른쪽 위 ⚙ → <b>설정</b> → <b>가져오기 및 내보내기</b>로 갑니다. (<a href="https://calendar.google.com/calendar/r/settings/export" target="_blank" rel="noopener">바로 열기</a>)</li>
+      <li data-i18n-html><b>컴퓨터에서 파일 선택</b>을 눌러 내려받은 .ics 파일을 고릅니다.</li>
+      <li data-i18n-html><b>캘린더에 추가</b>에서 일정을 넣을 캘린더를 고르고 <b>가져오기</b>를 누릅니다.</li>
+    </ol>
+    <p class="muted" style="margin:6px 0 0;font-size:12px">당직 전용 캘린더를 미리 만들어 두고 그곳으로 가져오면, 당직표가 바뀌었을 때 그 캘린더를 비우고 다시 가져오기 쉽습니다. 휴대폰의 구글 캘린더 앱에는 가져오기 기능이 없습니다. 아이폰은 파일을 열면 캘린더 앱에 추가하는 화면이 나옵니다.</p>
+  </details>
+  <div class="row" style="justify-content:flex-end;margin-top:12px">
+    <button type="button" id="icsCancel">취소</button><button type="button" class="primary" id="icsSave">📅 내려받기</button>
   </div>
 </dialog>
 
@@ -1163,7 +1195,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 523개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 545개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -1721,6 +1753,29 @@ en: {
   "휴일": "Weekend/holiday",
   // ── v1.23: 익명 사용 통계 ──
   "익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.": "Anonymous usage stats (no cookies): only visits and feature use are counted; roster data is never sent.",
+  // ── v1.24: 캘린더 파일(.ics) ──
+  "당직 일정을 구글·애플·아웃룩 캘린더로 가져올 수 있는 일정 파일(.ics)로 내려받습니다.": "Download the duties as a calendar file (.ics) you can import into Google, Apple or Outlook calendars.",
+  "📅 캘린더 파일(.ics)": "📅 Calendar file (.ics)",
+  "📅 캘린더에 추가": "📅 Add to calendar",
+  "📅 캘린더 파일(.ics) 내려받기": "📅 Download calendar file (.ics)",
+  "내보낼 일정": "Events to export",
+  "전체 당직표": "Whole roster",
+  "한 사람의 근무일만": "Only one person's days",
+  "근무자": "Staff member",
+  "백업 일정도 포함": "Include backup duties",
+  "구글 캘린더로 가져오는 방법": "How to import into Google Calendar",
+  "컴퓨터에서 구글 캘린더를 열고 오른쪽 위 ⚙ → <b>설정</b> → <b>가져오기 및 내보내기</b>로 갑니다. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">바로 열기</a>)": "On a computer, open Google Calendar and go to ⚙ (top right) → <b>Settings</b> → <b>Import &amp; export</b>. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">Open it</a>)",
+  "<b>컴퓨터에서 파일 선택</b>을 눌러 내려받은 .ics 파일을 고릅니다.": "Click <b>Select file from your computer</b> and choose the downloaded .ics file.",
+  "<b>캘린더에 추가</b>에서 일정을 넣을 캘린더를 고르고 <b>가져오기</b>를 누릅니다.": "Under <b>Add to calendar</b>, choose the calendar for the events and click <b>Import</b>.",
+  "당직 전용 캘린더를 미리 만들어 두고 그곳으로 가져오면, 당직표가 바뀌었을 때 그 캘린더를 비우고 다시 가져오기 쉽습니다. 휴대폰의 구글 캘린더 앱에는 가져오기 기능이 없습니다. 아이폰은 파일을 열면 캘린더 앱에 추가하는 화면이 나옵니다.": "Tip: import into a separate calendar just for duties, so you can clear it and import again if the roster changes. The Google Calendar phone app cannot import files. On an iPhone, opening the file shows a screen for adding it to the Calendar app.",
+  "📅 내려받기": "📅 Download",
+  "[당직] {name}": "[Duty] {name}",
+  "[백업] {name}": "[Backup] {name}",
+  "레벨 4 {name}의 백업": "Backup for Level 4 {name}",
+  "일정 {n}개를 내려받습니다(종일 일정).": "{n} {n:event|events} will be downloaded (all-day).",
+  "당직표_{ym}_{plan}_{who}.ics": "roster_{ym}_{plan}_{who}.ics",
+  "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "Calendar file saved. In Google Calendar, go to Settings → Import & export and choose the calendar to import into.",
+  "전체": "all",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -2277,6 +2332,29 @@ ja: {
   "휴일": "休日",
   // ── v1.23: 익명 사용 통계 ──
   "익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.": "匿名の利用統計(Cookieなし):訪問数と機能の使用回数のみを数え、名簿・当直表のデータは送信しません。",
+  // ── v1.24: 캘린더 파일(.ics) ──
+  "당직 일정을 구글·애플·아웃룩 캘린더로 가져올 수 있는 일정 파일(.ics)로 내려받습니다.": "当直の予定を、Google・Apple・Outlookカレンダーに取り込める予定ファイル(.ics)として保存します。",
+  "📅 캘린더 파일(.ics)": "📅 カレンダーファイル(.ics)",
+  "📅 캘린더에 추가": "📅 カレンダーに追加",
+  "📅 캘린더 파일(.ics) 내려받기": "📅 カレンダーファイル(.ics)を保存",
+  "내보낼 일정": "書き出す予定",
+  "전체 당직표": "当直表全体",
+  "한 사람의 근무일만": "1人の勤務日のみ",
+  "근무자": "担当者",
+  "백업 일정도 포함": "バックアップの予定も含める",
+  "구글 캘린더로 가져오는 방법": "Googleカレンダーへの取り込み方",
+  "컴퓨터에서 구글 캘린더를 열고 오른쪽 위 ⚙ → <b>설정</b> → <b>가져오기 및 내보내기</b>로 갑니다. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">바로 열기</a>)": "パソコンでGoogleカレンダーを開き、右上の⚙ → <b>設定</b> → <b>インポート/エクスポート</b>へ進みます。(<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">直接開く</a>)",
+  "<b>컴퓨터에서 파일 선택</b>을 눌러 내려받은 .ics 파일을 고릅니다.": "<b>パソコンからファイルを選択</b>を押して、保存した .ics ファイルを選びます。",
+  "<b>캘린더에 추가</b>에서 일정을 넣을 캘린더를 고르고 <b>가져오기</b>를 누릅니다.": "<b>カレンダーに追加</b>で予定を入れるカレンダーを選び、<b>インポート</b>を押します。",
+  "당직 전용 캘린더를 미리 만들어 두고 그곳으로 가져오면, 당직표가 바뀌었을 때 그 캘린더를 비우고 다시 가져오기 쉽습니다. 휴대폰의 구글 캘린더 앱에는 가져오기 기능이 없습니다. 아이폰은 파일을 열면 캘린더 앱에 추가하는 화면이 나옵니다.": "当直専用のカレンダーを作ってそこに取り込むと、当直表が変わったときにそのカレンダーを空にして取り込み直しやすくなります。スマホのGoogleカレンダーアプリにはインポート機能がありません。iPhoneではファイルを開くとカレンダーアプリに追加する画面が出ます。",
+  "📅 내려받기": "📅 保存",
+  "[당직] {name}": "[当直] {name}",
+  "[백업] {name}": "[バックアップ] {name}",
+  "레벨 4 {name}의 백업": "レベル4 {name} のバックアップ",
+  "일정 {n}개를 내려받습니다(종일 일정).": "予定{n}件を保存します(終日)。",
+  "당직표_{ym}_{plan}_{who}.ics": "当直表_{ym}_{plan}_{who}.ics",
+  "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "カレンダーファイルを保存しました。Googleカレンダーの[設定 → インポート/エクスポート]で、取り込むカレンダーを選んでください。",
+  "전체": "全体",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -2833,6 +2911,29 @@ zh: {
   "휴일": "周末/节假日",
   // ── v1.23: 익명 사용 통계 ──
   "익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.": "匿名使用统计(无 Cookie):仅统计访问次数和功能使用次数,不发送名单和值班表数据。",
+  // ── v1.24: 캘린더 파일(.ics) ──
+  "당직 일정을 구글·애플·아웃룩 캘린더로 가져올 수 있는 일정 파일(.ics)로 내려받습니다.": "将值班日程下载为可导入 Google、Apple、Outlook 日历的日历文件(.ics)。",
+  "📅 캘린더 파일(.ics)": "📅 日历文件(.ics)",
+  "📅 캘린더에 추가": "📅 添加到日历",
+  "📅 캘린더 파일(.ics) 내려받기": "📅 下载日历文件(.ics)",
+  "내보낼 일정": "要导出的日程",
+  "전체 당직표": "整张值班表",
+  "한 사람의 근무일만": "仅一个人的值班日",
+  "근무자": "人员",
+  "백업 일정도 포함": "包含备班日程",
+  "구글 캘린더로 가져오는 방법": "如何导入 Google 日历",
+  "컴퓨터에서 구글 캘린더를 열고 오른쪽 위 ⚙ → <b>설정</b> → <b>가져오기 및 내보내기</b>로 갑니다. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">바로 열기</a>)": "在电脑上打开 Google 日历,点击右上角 ⚙ → <b>设置</b> → <b>导入和导出</b>。(<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">直接打开</a>)",
+  "<b>컴퓨터에서 파일 선택</b>을 눌러 내려받은 .ics 파일을 고릅니다.": "点击<b>从计算机中选择文件</b>,选择下载的 .ics 文件。",
+  "<b>캘린더에 추가</b>에서 일정을 넣을 캘린더를 고르고 <b>가져오기</b>를 누릅니다.": "在<b>添加到日历</b>中选择要放入的日历,然后点击<b>导入</b>。",
+  "당직 전용 캘린더를 미리 만들어 두고 그곳으로 가져오면, 당직표가 바뀌었을 때 그 캘린더를 비우고 다시 가져오기 쉽습니다. 휴대폰의 구글 캘린더 앱에는 가져오기 기능이 없습니다. 아이폰은 파일을 열면 캘린더 앱에 추가하는 화면이 나옵니다.": "建议先建一个值班专用日历再导入,值班表变化时可清空该日历后重新导入。手机上的 Google 日历应用无法导入文件。在 iPhone 上打开文件会出现添加到日历应用的界面。",
+  "📅 내려받기": "📅 下载",
+  "[당직] {name}": "[值班] {name}",
+  "[백업] {name}": "[备班] {name}",
+  "레벨 4 {name}의 백업": "4级 {name} 的备班",
+  "일정 {n}개를 내려받습니다(종일 일정).": "将下载 {n} 个日程(全天)。",
+  "당직표_{ym}_{plan}_{who}.ics": "值班表_{ym}_{plan}_{who}.ics",
+  "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "已保存日历文件。请在 Google 日历的[设置 → 导入和导出]中选择要导入的日历。",
+  "전체": "全部",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -3389,6 +3490,29 @@ fr: {
   "휴일": "WE/fériés",
   // ── v1.23: 익명 사용 통계 ──
   "익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.": "Statistiques d’usage anonymes (sans cookies) : seules les visites et l’usage des fonctions sont comptés ; les données du planning ne sont jamais envoyées.",
+  // ── v1.24: 캘린더 파일(.ics) ──
+  "당직 일정을 구글·애플·아웃룩 캘린더로 가져올 수 있는 일정 파일(.ics)로 내려받습니다.": "Télécharge les gardes dans un fichier calendrier (.ics) à importer dans Google, Apple ou Outlook.",
+  "📅 캘린더 파일(.ics)": "📅 Fichier calendrier (.ics)",
+  "📅 캘린더에 추가": "📅 Ajouter au calendrier",
+  "📅 캘린더 파일(.ics) 내려받기": "📅 Télécharger le fichier calendrier (.ics)",
+  "내보낼 일정": "Événements à exporter",
+  "전체 당직표": "Tout le planning",
+  "한 사람의 근무일만": "Seulement les jours d’une personne",
+  "근무자": "Personne",
+  "백업 일정도 포함": "Inclure les renforts",
+  "구글 캘린더로 가져오는 방법": "Importer dans Google Agenda",
+  "컴퓨터에서 구글 캘린더를 열고 오른쪽 위 ⚙ → <b>설정</b> → <b>가져오기 및 내보내기</b>로 갑니다. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">바로 열기</a>)": "Sur un ordinateur, ouvrez Google Agenda puis ⚙ (en haut à droite) → <b>Paramètres</b> → <b>Importer et exporter</b>. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">Ouvrir</a>)",
+  "<b>컴퓨터에서 파일 선택</b>을 눌러 내려받은 .ics 파일을 고릅니다.": "Cliquez sur <b>Sélectionner un fichier sur votre ordinateur</b> et choisissez le fichier .ics téléchargé.",
+  "<b>캘린더에 추가</b>에서 일정을 넣을 캘린더를 고르고 <b>가져오기</b>를 누릅니다.": "Dans <b>Ajouter à l’agenda</b>, choisissez l’agenda puis cliquez sur <b>Importer</b>.",
+  "당직 전용 캘린더를 미리 만들어 두고 그곳으로 가져오면, 당직표가 바뀌었을 때 그 캘린더를 비우고 다시 가져오기 쉽습니다. 휴대폰의 구글 캘린더 앱에는 가져오기 기능이 없습니다. 아이폰은 파일을 열면 캘린더 앱에 추가하는 화면이 나옵니다.": "Astuce : importez dans un agenda réservé aux gardes, pour pouvoir le vider et réimporter si le planning change. L’app mobile Google Agenda ne permet pas d’importer. Sur iPhone, ouvrir le fichier propose de l’ajouter à l’app Calendrier.",
+  "📅 내려받기": "📅 Télécharger",
+  "[당직] {name}": "[Garde] {name}",
+  "[백업] {name}": "[Renfort] {name}",
+  "레벨 4 {name}의 백업": "Renfort pour {name} (niveau 4)",
+  "일정 {n}개를 내려받습니다(종일 일정).": "{n} {n:événement|événements} seront téléchargés (journée entière).",
+  "당직표_{ym}_{plan}_{who}.ics": "planning_{ym}_{plan}_{who}.ics",
+  "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "Fichier enregistré. Dans Google Agenda, allez dans Paramètres → Importer et exporter et choisissez l’agenda.",
+  "전체": "tout",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -3945,6 +4069,29 @@ es: {
   "휴일": "Finde/festivos",
   // ── v1.23: 익명 사용 통계 ──
   "익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.": "Estadísticas de uso anónimas (sin cookies): solo se cuentan visitas y uso de funciones; los datos del cuadrante nunca se envían.",
+  // ── v1.24: 캘린더 파일(.ics) ──
+  "당직 일정을 구글·애플·아웃룩 캘린더로 가져올 수 있는 일정 파일(.ics)로 내려받습니다.": "Descarga las guardias como archivo de calendario (.ics) para importarlo en Google, Apple u Outlook.",
+  "📅 캘린더 파일(.ics)": "📅 Archivo de calendario (.ics)",
+  "📅 캘린더에 추가": "📅 Añadir al calendario",
+  "📅 캘린더 파일(.ics) 내려받기": "📅 Descargar archivo de calendario (.ics)",
+  "내보낼 일정": "Eventos a exportar",
+  "전체 당직표": "Todo el cuadrante",
+  "한 사람의 근무일만": "Solo los días de una persona",
+  "근무자": "Persona",
+  "백업 일정도 포함": "Incluir respaldos",
+  "구글 캘린더로 가져오는 방법": "Cómo importar en Google Calendar",
+  "컴퓨터에서 구글 캘린더를 열고 오른쪽 위 ⚙ → <b>설정</b> → <b>가져오기 및 내보내기</b>로 갑니다. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">바로 열기</a>)": "En un ordenador, abra Google Calendar y vaya a ⚙ (arriba a la derecha) → <b>Configuración</b> → <b>Importar y exportar</b>. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">Abrir</a>)",
+  "<b>컴퓨터에서 파일 선택</b>을 눌러 내려받은 .ics 파일을 고릅니다.": "Pulse <b>Seleccionar archivo del ordenador</b> y elija el archivo .ics descargado.",
+  "<b>캘린더에 추가</b>에서 일정을 넣을 캘린더를 고르고 <b>가져오기</b>를 누릅니다.": "En <b>Añadir al calendario</b>, elija el calendario y pulse <b>Importar</b>.",
+  "당직 전용 캘린더를 미리 만들어 두고 그곳으로 가져오면, 당직표가 바뀌었을 때 그 캘린더를 비우고 다시 가져오기 쉽습니다. 휴대폰의 구글 캘린더 앱에는 가져오기 기능이 없습니다. 아이폰은 파일을 열면 캘린더 앱에 추가하는 화면이 나옵니다.": "Consejo: importe en un calendario solo para guardias, así podrá vaciarlo e importar de nuevo si cambia el cuadrante. La app móvil de Google Calendar no permite importar. En iPhone, al abrir el archivo aparece la opción de añadirlo a Calendario.",
+  "📅 내려받기": "📅 Descargar",
+  "[당직] {name}": "[Guardia] {name}",
+  "[백업] {name}": "[Respaldo] {name}",
+  "레벨 4 {name}의 백업": "Respaldo de {name} (nivel 4)",
+  "일정 {n}개를 내려받습니다(종일 일정).": "Se descargarán {n} {n:evento|eventos} (todo el día).",
+  "당직표_{ym}_{plan}_{who}.ics": "cuadrante_{ym}_{plan}_{who}.ics",
+  "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "Archivo guardado. En Google Calendar, vaya a Configuración → Importar y exportar y elija el calendario.",
+  "전체": "todo",
 }
 };
 </script>
@@ -3989,8 +4136,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.23.1', APP_BUILD = '2026-11-25';
+const APP_VERSION = '1.24.0', APP_BUILD = '2026-11-29';
 const CHANGELOG = [
+  '1.24.0 캘린더 파일(.ics): 전체 또는 한 사람의 당직(백업 포함 선택)을 종일 일정 "[당직] 이름"·"[백업] 이름"으로 내려받아 구글·애플·아웃룩 캘린더로 가져오기. 구글은 가져오기 화면에서 넣을 캘린더를 고름. 공유받은 화면에도 [캘린더에 추가]',
   '1.23.1 바닥글의 [통계 보내지 않기] 체크박스 삭제(익명 통계 안내 문구는 유지)',
   '1.23.0 익명 사용 통계(GoatCounter, 쿠키 없음): 공개 사이트에서만 방문 수와 기능 사용 횟수(생성·출력·CSV·QR 공유·영상 등 이름만)를 셈. 명단·당직표 데이터는 보내지 않음. 바닥글에 안내와 [통계 보내지 않기]',
   '1.22.0 최대 시도 횟수 20,000 → 50,000회 (최소 500회·목표 이상 5안·시간 제한 5초는 그대로)',
@@ -6354,6 +6502,92 @@ $('#btnPrintFile').addEventListener('click', async () => {
   toast(t('인쇄용 파일을 저장했습니다. 열어서 [인쇄 / PDF 저장]을 누르십시오.'));
 });
 
+/* ─────────────────────────── §17-1 캘린더 파일(.ics) ───────────────────────────
+ * 결정 사항: 종일 일정 · 제목 '[당직] 이름' / '[백업] 이름' · 대상은 전체 또는 한 사람 · 가져올 캘린더는 구글 캘린더에서 고름.
+ * RFC 5545 형식: 줄 끝 CRLF, 75바이트마다 줄 접기(UTF-8 기준), 쉼표·세미콜론·역슬래시·줄바꿈 이스케이프.
+ * UID는 '연월일-역할'로 고정합니다. 같은 캘린더에 다시 가져오면 같은 날 같은 역할의 일정으로 인식될 수 있도록(중복 방지 목적).
+ */
+const icsEsc = v => String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function icsFold(line){
+  const enc = new TextEncoder(); let out = '', cur = '', bytes = 0, lim = 75;
+  for (const ch of line){
+    const b = enc.encode(ch).length;
+    if (bytes + b > lim){ out += cur + '\r\n '; cur = ''; bytes = 0; lim = 74; }   // 이어지는 줄은 앞 공백 1바이트 포함 75
+    cur += ch; bytes += b;
+  }
+  return out + cur;
+}
+const ymd = dt => `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}`;
+/** R의 일정 목록. who: -1 = 전체, 0 이상 = 그 사람. withAssist: 백업 일정 포함 */
+function icsEvents(R, who, withAssist){
+  const P = R.cfg.people, ev = [];
+  for (let d = 1; d <= R.cal.N; d++){
+    const k = R.duty[d], a = R.assist[d];
+    if (k >= 0 && (who < 0 || who === k)) ev.push({ d, role: 'duty', k, other: a });
+    if (withAssist && a >= 0 && (who < 0 || who === a)) ev.push({ d, role: 'backup', k: a, other: k });
+  }
+  return ev;
+}
+function buildICS(R, who, withAssist){
+  const P = R.cfg.people, y = R.cfg.year, m = R.cfg.month, now = new Date();
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+  const head = t('{ym} 당직 · {plan}', { ym: fmtYM(y, m), plan: planLabel(R.rank || 1) });
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//dutywebapp//Duty Roster Generator//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+             'X-WR-CALNAME:' + icsEsc(head)];
+  for (const e of icsEvents(R, who, withAssist)){
+    const day = R.cal.days[e.d], start = new Date(y, m - 1, e.d), end = new Date(y, m - 1, e.d + 1);
+    const summary = e.role === 'duty' ? t('[당직] {name}', { name: P[e.k].name }) : t('[백업] {name}', { name: P[e.k].name });
+    const desc = [];
+    if (day.isPub) desc.push(holName(y, m, e.d));
+    if (e.role === 'duty' && e.other >= 0) desc.push(t('백업: {name}', { name: P[e.other].name }));
+    if (e.role === 'backup') desc.push(t('레벨 4 {name}의 백업', { name: P[e.other].name }));
+    desc.push(head + ' · ' + t('DFI {v}점 ({g})', { v: R.dfi.total.toFixed(1), g: R.dfi.grade }));
+    desc.push(t('당직배정 웹앱') + ' ' + SHARE_PUBLIC);
+    L.push('BEGIN:VEVENT', `UID:${ymd(start)}-${e.role}@dutywebapp.onlymarch.github.io`, 'DTSTAMP:' + stamp,
+           'DTSTART;VALUE=DATE:' + ymd(start), 'DTEND;VALUE=DATE:' + ymd(end),
+           'SUMMARY:' + icsEsc(summary), 'DESCRIPTION:' + icsEsc(desc.join('\n')), 'TRANSP:TRANSPARENT', 'END:VEVENT');
+  }
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n') + '\r\n';
+}
+// 대화상자: 출력·저장 카드(state.result)와 공유받은 화면(state.shared)에서 같이 씀
+let icsR = null;
+function openIcs(R, who){
+  icsR = R;
+  $('#icsInfo').textContent = t('{ym} 당직 · {plan}', { ym: fmtYM(R.cfg.year, R.cfg.month), plan: planLabel(R.rank || 1) }) +
+    (R.edited && R.edited.size ? ' · ' + t('수동 수정 {n}건', { n: R.edited.size }) : '');
+  $('#icsPerson').innerHTML = R.cfg.people.map((p, i) => `<option value="${i}">${esc(p.name)}</option>`).join('');
+  if (who >= 0){ $('#icsPerson').value = String(who); document.querySelector('input[name="icsWho"][value="one"]').checked = true; }
+  updIcsCount(); $('#icsDialog').showModal();
+}
+function icsChoice(){
+  const one = document.querySelector('input[name="icsWho"][value="one"]').checked;
+  return { who: one ? +$('#icsPerson').value : -1, assist: $('#icsAssist').checked };
+}
+function updIcsCount(){
+  if (!icsR) return; const c = icsChoice(), n = icsEvents(icsR, c.who, c.assist).length;
+  $('#icsCount').textContent = t('일정 {n}개를 내려받습니다(종일 일정).', { n });
+  $('#icsSave').disabled = !n;
+}
+$('#icsDialog').addEventListener('change', e => {
+  if (e.target.id === 'icsPerson') document.querySelector('input[name="icsWho"][value="one"]').checked = true;
+  updIcsCount();
+});
+$('#icsCancel').addEventListener('click', () => $('#icsDialog').close());
+$('#icsSave').addEventListener('click', () => {
+  const R = icsR, c = icsChoice(); if (!R) return;
+  track(R.shared ? 'ics-shared' : 'ics');
+  const who = c.who < 0 ? t('전체') : R.cfg.people[c.who].name.replace(/[\\/:*?"<>|]/g, '_');
+  download(t('당직표_{ym}_{plan}_{who}.ics', { ym: `${R.cfg.year}-${pad2(R.cfg.month)}`, plan: planLabel(R.rank || 1), who }), buildICS(R, c.who, c.assist), 'text/calendar;charset=utf-8');
+  $('#icsDialog').close();
+  toast(t('캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.'));
+});
+$('#btnIcs').addEventListener('click', async () => {
+  const R = state.result; if (!R){ toast(t('먼저 당직표를 생성하십시오.')); return; }
+  if (!(await confirmIfStale('save'))) return;
+  openIcs(R, state.hl);
+});
+
 /* ─────────────────────────── §17-2 QR 공유 ───────────────────────────
  * 결과를 링크 주소의 '#s=' 뒤에 담습니다. 브라우저는 # 뒤를 서버로 보내지 않으므로 데이터가 GitHub 등으로 전송되지 않습니다.
  * 형식 v1: 아래 칸을 '~'로 이어 UTF-8 → base64url (압축 없이도 12명 한 달 ≈ 300자, QR 버전 10 안팎)
@@ -6473,6 +6707,7 @@ $('#shPrint').addEventListener('click', () => {
   const keep = state.result, keepHl = state.hl; state.result = state.shared; state.hl = state.shHl;
   try { printNow(); } finally { setTimeout(() => { state.result = keep; state.hl = keepHl; }, 1000); }
 });
+$('#shIcs').addEventListener('click', () => openIcs(state.shared, state.shHl));   // 이름을 눌러 둔 사람이 기본 선택
 $('#shExit').addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); });
 // 이미 열린 탭에 공유 링크를 붙여 넣은 경우
 window.addEventListener('hashchange', () => { if (location.hash.startsWith('#s=') || document.body.classList.contains('shared-mode')) location.reload(); });
