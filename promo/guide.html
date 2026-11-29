@@ -58,7 +58,10 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0b1022;font-fam
 <script>
 const LANG = new URLSearchParams(location.search).get('lang') || 'en';
 const M = window.MANIFEST;                       // 렌더러가 주입: {shot: {key: [x,y,w,h]}}
-const D = 30;                                    // 영상 길이(초)
+const EXT = 2.4, AT = 7.6;                       // 7.6초(설정 장면 끝) 뒤에 '하루 인원' 장면 2.4초를 끼워 넣음
+const D = 30 + EXT;                              // 영상 길이(초)
+const SH = t => t >= AT ? +(t + EXT).toFixed(3) : t;   // 시작 시각: 7.6초 이상이면 뒤로
+const SHE = t => t > AT ? +(t + EXT).toFixed(3) : t;   // 끝 시각·지점: 7.6초를 넘을 때만 뒤로(7.6초에 끝나는 앞 장면은 그대로)
 const IMG = n => `guide/${LANG}/${n}.png`;
 
 /* ---------------- 문구 (영어·한국어) ---------------- */
@@ -68,6 +71,7 @@ const TX = {
     cap: {
       '1a': ['Pick the target month', 'Type your public holidays or click them on the mini calendar.'],
       '1b': ['Set the rules', 'Rest days after a weekday or holiday duty, and the target fairness score (DFI).'],
+      '1c': ['People per day — only if needed', 'Expand to set 1–3 people per day and the levels for each slot, e.g. weekdays: senior + junior.'],
       '2a': ['Add your staff', 'Add people one by one, or load the sample to try it out.'],
       '2b': ['Enter preferences', 'Type dates like 3, 15, 20-22 — and click weekdays to prefer or exclude them.'],
       '2c': ['Or pick dates on a calendar', 'Choose Preferred, Available or Unavailable, then click the days.'],
@@ -78,13 +82,14 @@ const TX = {
       '4c': ['Swap manually if needed', 'Rule conflicts are flagged, the score is recalculated, and you can undo.'],
       '4d': ['Check the fairness score', 'Five metrics make up the DFI — hover a bar to see how it is calculated.'],
       '5a': ['Print or save', 'Print, save a printable file or CSV — and back up to JSON to move devices.'],
-      '5b': ['A one-page A4 roster', 'With statistics, a DFI summary and an approval box.'] },
-    endK: 'TRY IT NOW — FREE', endH: 'Make this month’s roster', endM: 'No install · No sign-up · Your data stays in your browser' },
+      '5b': ['A one-page A4 roster', 'With staff statistics — add a DFI summary, approval box or QR code if you like.'] },
+    endK: 'TRY IT NOW — FREE', endH: 'Make this month’s roster', endM: 'No install · No sign-up · Your roster stays in your browser' },
   ko: { kick: '빠른 사용 안내', title: '사용 방법', app: '당직배정 웹앱 · 5단계',
     steps: ['설정', '근무자 명단', '생성', '결과', '출력·저장'],
     cap: {
       '1a': ['대상 연월을 고릅니다', '공휴일은 자동으로 입력됩니다. 미니 달력을 눌러 추가할 수도 있습니다.'],
       '1b': ['규칙을 정합니다', '평일·휴일 당직 후 배정 제외일과 목표 공정성 점수(DFI)를 정합니다.'],
+      '1c': ['하루 인원 — 필요할 때만', '펼쳐서 요일마다 1~3명과 자리별 레벨을 정합니다. 예: 평일 상급 + 하급.'],
       '2a': ['근무자를 입력합니다', '한 명씩 추가하거나, 샘플 데이터로 바로 체험해 볼 수 있습니다.'],
       '2b': ['희망 조건을 입력합니다', '날짜는 3, 15, 20-22처럼 쓰고, 요일 버튼으로 희망·제외 요일을 고릅니다.'],
       '2c': ['달력에서 고를 수도 있습니다', '희망·가능·제외 중 하나를 고른 뒤 날짜를 누르면 됩니다.'],
@@ -95,8 +100,8 @@ const TX = {
       '4c': ['필요하면 직접 바꿉니다', '규칙 위반은 경고하고, 점수를 다시 계산하며, 실행 취소도 됩니다.'],
       '4d': ['공정성 점수를 확인합니다', '5개 지표로 DFI를 계산합니다. 막대에 마우스를 올리면 계산 방법이 보입니다.'],
       '5a': ['출력하거나 저장합니다', '출력, 인쇄용 파일, CSV 저장, 그리고 다른 기기로 옮길 때는 JSON 백업.'],
-      '5b': ['A4 한 장 당직표', '근무자별 통계, DFI 요약, 결재란이 함께 들어갑니다.'] },
-    endK: '지금 바로 무료로', endH: '이번 달 당직표를 만들어 보세요', endM: '설치 없음 · 가입 없음 · 데이터는 브라우저 밖으로 나가지 않습니다' }
+      '5b': ['A4 한 장 당직표', '근무자별 통계와 함께, 필요하면 DFI 요약·결재란·QR코드도 넣습니다.'] },
+    endK: '지금 바로 무료로', endH: '이번 달 당직표를 만들어 보세요', endM: '설치 없음 · 가입 없음<br>당직표 데이터는 브라우저 밖으로 나가지 않습니다' }
 }[LANG];
 document.documentElement.lang = LANG;
 
@@ -152,6 +157,24 @@ const CAM = [[0,960,540,1],[2.9,960,540,1],
   F(23.8, C('s4d','tip'), 1.5), F(25.1, C('s4d','tip'), 1.5),
   F(25.4, C('s5a','csv'), 1.4), F(26.6, C('s5a','csv'), 1.4), F(30, C('s5a','csv'), 1.4)];
 
+/* ---- 새 장면(1c) 끼워 넣기: 기존 시각 이동 후 추가 ---- */
+SHOTS.forEach(x => { x[1] = SH(x[1]); x[2] = SHE(x[2]); });
+CAPS.forEach(x => { x[2] = SH(x[2]); x[3] = SHE(x[3]); });
+STEP_T.forEach(x => { x[1] = SH(x[1]); x[2] = SHE(x[2]); });
+P.forEach(x => { x[0] = SHE(x[0]); }); CLICKS.forEach(x => { x[0] = SHE(x[0]); });
+RINGS.forEach(x => { x[2] = SH(x[2]); x[3] = SHE(x[3]); }); CAM.forEach(x => { x[0] = SHE(x[0]); });
+STEP_T[0][2] = AT + EXT;                                                   // 1단계(설정)가 새 장면까지 이어짐
+SHOTS.splice(1, 0, ['s1b', AT, AT + EXT]);
+CAPS.splice(2, 0, ['1c', 1, AT, AT + EXT]);
+// 커서: 접힌 요약 줄을 눌러 펼친 뒤(장면은 펼친 화면) 월요일 인원 → 평일 자리 레벨
+const pAt = (t, xy) => [t, xy[0], xy[1]];
+P.push(pAt(AT + 0.35, C('s1b','fold',.15)), pAt(AT + 0.6, C('s1b','fold',.15)), pAt(AT + 1.1, C('s1b','mon')), pAt(AT + 1.4, C('s1b','mon')),
+       pAt(AT + 1.8, C('s1b','lv',.5)), pAt(AT + EXT - 0.1, C('s1b','lv',.5)));
+P.sort((a, b) => a[0] - b[0]);
+CLICKS.push([AT + 0.5, C('s1b','fold',.15)], [AT + 1.3, C('s1b','mon')]);
+RINGS.push(['s1b','tbl',AT + 0.7, AT + EXT - 0.15]);
+CAM.push(F(AT + 0.3, C('s1b','tbl'), 1.25), F(AT + EXT - 0.1, C('s1b','tbl'), 1.25)); CAM.sort((a, b) => a[0] - b[0]);
+
 /* ---------------- 애니메이션 도우미 ---------------- */
 // 요소마다 0~30초 전체를 하나의 애니메이션으로 (렌더러가 currentTime으로 맞춤)
 const anim = (el, frames) => {
@@ -185,7 +208,7 @@ const cur = make('div', '', cam, '<svg viewBox="0 0 34 42" width="34" height="42
 cur.id = 'cursor';
 const easeIO = 'cubic-bezier(.45,.05,.25,1)';
 anim(cur, P.map(([t, x, y]) => [t, { transform: `translate(${x - 4}px,${y - 3}px)`, easing: easeIO }]));
-cur.animate([{ opacity: 0 }, { opacity: 0, offset: 2.75 / D }, { opacity: 1, offset: 2.9 / D }, { opacity: 1, offset: 28.3 / D }, { opacity: 0, offset: 28.45 / D }, { opacity: 0 }], { duration: D * 1000, fill: 'both' });
+cur.animate([{ opacity: 0 }, { opacity: 0, offset: 2.75 / D }, { opacity: 1, offset: 2.9 / D }, { opacity: 1, offset: SH(28.3) / D }, { opacity: 0, offset: SH(28.45) / D }, { opacity: 0 }], { duration: D * 1000, fill: 'both' });
 // 클릭 순간 커서가 살짝 작아졌다 돌아옴
 cur.firstChild.animate(CLICKS.flatMap(([t]) => [{ offset: (t - .06) / D, transform: 'scale(1)' }, { offset: t / D, transform: 'scale(.8)' }, { offset: (t + .12) / D, transform: 'scale(1)' }])
   .concat([{ offset: 0, transform: 'scale(1)' }, { offset: 1, transform: 'scale(1)' }]).sort((a, b) => a.offset - b.offset), { duration: D * 1000, fill: 'both' });
@@ -199,8 +222,8 @@ anim(cam, CAM.map(f => [f[0], { transform: camT(f), easing: easeIO }]));
 
 // 출력 양식 미리보기
 const pr = document.getElementById('print'); make('img', '', pr).src = IMG('print');
-anim(pr, win(26.6, 28.55, .3, .15));
-anim(pr.firstChild, [[0, { transform: 'translateX(-50%) scale(.9)' }], [26.6, { transform: 'translateX(-50%) scale(.9)' }], [28.4, { transform: 'translateX(-50%) scale(1)' }], [D, { transform: 'translateX(-50%) scale(1)' }]]);
+anim(pr, win(SH(26.6), SH(28.55), .3, .15));
+anim(pr.firstChild, [[0, { transform: 'translateX(-50%) scale(.9)' }], [SH(26.6), { transform: 'translateX(-50%) scale(.9)' }], [SH(28.4), { transform: 'translateX(-50%) scale(1)' }], [D, { transform: 'translateX(-50%) scale(1)' }]]);
 
 // 자막 + 단계 표시
 const caps = document.getElementById('caps'), bar = document.getElementById('bar'), steps = document.getElementById('steps');
@@ -209,7 +232,7 @@ CAPS.forEach(([k, st, a, b]) => {
   const e = make('div', 'cap', caps, `<div class="t"><i>${st}</i>${t}</div><div class="s">${s}</div>`);
   anim(e, win(a, b, .25, .2, { from: { transform: 'translateY(16px)' }, to: { transform: 'none' } }));
 });
-anim(bar, win(2.6, 28.45, .3, .15)); anim(steps, win(2.6, 28.45, .3, .15));
+anim(bar, win(2.6, SH(28.45), .3, .15)); anim(steps, win(2.6, SH(28.45), .3, .15));
 TX.steps.forEach((n, i) => {
   const sp = make('span', '', steps, `${i + 1} ${n}`);
   const on = make('div', 'stepon', sp.parentNode, `${i + 1} ${n}`);
@@ -229,8 +252,8 @@ title.querySelectorAll('li').forEach((li, i) => anim(li, [[0, { opacity: 0, tran
 anim(title.querySelector('h1'), [[0, { opacity: 0, transform: 'translateY(30px)' }], [0.1, { opacity: 0, transform: 'translateY(30px)' }], [0.5, { opacity: 1, transform: 'none' }], [D, { opacity: 1, transform: 'none' }]]);
 // 마무리 카드
 const end = make('div', 'card end', cards, `<div class="k">${TX.endK}</div><h1 style="font-size:84px;line-height:1.1">${TX.endH}</h1>
-  <div class="url">onlymarch.github.io/dutywebapp</div><div class="m" style="margin-top:34px;font-size:36px">${TX.endM}</div>
+  <div class="url">onlymarch.github.io/dutywebapp</div><div class="m" style="margin-top:34px;font-size:36px;word-break:keep-all">${TX.endM}</div>
   <div class="qr"><img src="qr.svg"></div>`);
-anim(end, win(28.4, D + 1, .35, .01));
+anim(end, win(SH(28.4), D + 1, .35, .01));
 </script>
 </body></html>

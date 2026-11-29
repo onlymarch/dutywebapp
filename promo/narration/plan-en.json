@@ -3,105 +3,112 @@
   "key": "00",
   "slot": 0.4,
   "start": 0.4,
-  "len": 2.333,
+  "len": 2.283,
   "tempo": 1.0
  },
  {
   "key": "1a",
   "slot": 2.7,
-  "start": 2.853,
-  "len": 2.316,
+  "start": 2.803,
+  "len": 2.292,
   "tempo": 1.0
  },
  {
   "key": "1b",
   "slot": 5.0,
-  "start": 5.288,
-  "len": 2.773,
-  "tempo": 1.226
+  "start": 5.214,
+  "len": 2.831,
+  "tempo": 1.0
+ },
+ {
+  "key": "1c",
+  "slot": 7.6,
+  "start": 8.165,
+  "len": 2.458,
+  "tempo": 1.25
  },
  {
   "key": "2a",
-  "slot": 7.6,
-  "start": 8.181,
-  "len": 0.807,
+  "slot": 10.0,
+  "start": 10.744,
+  "len": 0.816,
   "tempo": 1.0
  },
  {
   "key": "2b",
-  "slot": 9.0,
-  "start": 9.108,
-  "len": 3.138,
-  "tempo": 1.016
+  "slot": 11.4,
+  "start": 11.679,
+  "len": 2.988,
+  "tempo": 1.073
  },
  {
   "key": "2c",
-  "slot": 11.8,
-  "start": 12.365,
-  "len": 1.745,
+  "slot": 14.2,
+  "start": 14.787,
+  "len": 1.821,
   "tempo": 1.0
  },
  {
   "key": "3a",
-  "slot": 14.6,
-  "start": 14.6,
-  "len": 1.991,
+  "slot": 17.0,
+  "start": 17.0,
+  "len": 1.976,
   "tempo": 1.0
  },
  {
   "key": "3b",
-  "slot": 16.4,
-  "start": 16.711,
-  "len": 2.358,
-  "tempo": 1.062
+  "slot": 18.8,
+  "start": 19.096,
+  "len": 2.349,
+  "tempo": 1.008
  },
  {
   "key": "4a",
-  "slot": 18.6,
-  "start": 19.189,
-  "len": 1.275,
-  "tempo": 1.063
+  "slot": 21.0,
+  "start": 21.565,
+  "len": 1.294,
+  "tempo": 1.096
  },
  {
   "key": "4b",
-  "slot": 20.0,
-  "start": 20.584,
-  "len": 1.872,
-  "tempo": 1.03
+  "slot": 22.4,
+  "start": 22.979,
+  "len": 1.878,
+  "tempo": 1.014
  },
  {
   "key": "4c",
-  "slot": 22.0,
-  "start": 22.576,
-  "len": 1.482,
-  "tempo": 1.087
+  "slot": 24.4,
+  "start": 24.977,
+  "len": 1.486,
+  "tempo": 1.127
  },
  {
   "key": "4d",
-  "slot": 23.6,
-  "start": 24.178,
-  "len": 1.352,
+  "slot": 26.0,
+  "start": 26.583,
+  "len": 1.37,
   "tempo": 1.0
  },
  {
   "key": "5a",
-  "slot": 25.2,
-  "start": 25.65,
-  "len": 1.479,
+  "slot": 27.6,
+  "start": 28.073,
+  "len": 1.502,
   "tempo": 1.25
  },
  {
   "key": "5b",
-  "slot": 26.6,
-  "start": 27.248,
-  "len": 1.911,
+  "slot": 29.0,
+  "start": 29.695,
+  "len": 1.814,
   "tempo": 1.25
  },
  {
   "key": "zz",
-  "slot": 28.6,
-  "start": 29.279,
-  "len": 1.001,
+  "slot": 31.0,
+  "start": 31.629,
+  "len": 0.864,
   "tempo": 1.0
  }
 ]

@@ -26,6 +26,14 @@ for(const lang of ['en','ko']){
   await p.evaluate(()=>{const el=document.querySelector('#minDFI');el.value='70';el.dispatchEvent(new Event('input'));});await p.waitForTimeout(500);
   await center('#ctrlCard','top');
   await shot('s1',{ym:'#ym',holidays:'#holidays',miniCal:'#miniCal',restW:'.sg-rule',minDFI:'.sg-gen'});
+  // ①-2 하루 당직 인원·레벨: 펼쳐서 예시 설정(월~금 2명) → 촬영 → 기본값으로 되돌리고 접음(결과는 하루 1명 기준)
+  await p.click('#slotFold > summary');await p.selectOption('[data-slot-n="1"]','2');
+  for(const l of [3,4]) await p.click(`[data-slot-row="1"][data-slot="0"][data-lv="${l}"]`);
+  for(const l of [1,2]) await p.click(`[data-slot-row="1"][data-slot="1"][data-lv="${l}"]`);
+  await p.click('#slotCopyWk');await p.fill('[data-slot-name="0"]',lang==='ko'?'상급':'Senior');await p.fill('[data-slot-name="1"]',lang==='ko'?'하급':'Junior');
+  await p.mouse.move(5,5);await p.waitForTimeout(300);await center('.sg-slots');
+  await shot('s1b',{fold:'#slotFold > summary',tbl:'#slotTbl',mon:'[data-slot-n="1"]',lv:'#slotTbl tbody tr:nth-child(1) td:nth-child(3)'});
+  await p.click('#slotReset');await p.fill('[data-slot-name="0"]','');await p.fill('[data-slot-name="1"]','');await p.click('#slotFold > summary');await p.waitForTimeout(500);
   // ② 명단
   await center('#btnSample');
   await shot('s2z',{sample:'#btnSample',add:'#btnAddRow',table:'#rosterWrap'});

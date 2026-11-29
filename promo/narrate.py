@@ -17,11 +17,11 @@ import json, os, subprocess, sys, shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'promo', 'narration')
 LANG = sys.argv[1] if len(sys.argv) > 1 else 'en'
-SR, GAP, SPILL, MAX_TEMPO, DUR = 48000, 0.12, 0.45, 1.25, 30.0
+SR, GAP, SPILL, MAX_TEMPO, DUR = 48000, 0.12, 0.45, 1.25, 32.4
 
 # 키, 자막 구간 시작(초) — promo/guide.html 의 CAPS 시간표와 같음 (00: 제목 화면, zz: 마지막 화면)
-SLOTS = [('00', 0.4), ('1a', 2.7), ('1b', 5.0), ('2a', 7.6), ('2b', 9.0), ('2c', 11.8), ('3a', 14.6), ('3b', 16.4),
-         ('4a', 18.6), ('4b', 20.0), ('4c', 22.0), ('4d', 23.6), ('5a', 25.2), ('5b', 26.6), ('zz', 28.6)]
+SLOTS = [('00', 0.4), ('1a', 2.7), ('1b', 5.0), ('1c', 7.6), ('2a', 10.0), ('2b', 11.4), ('2c', 14.2), ('3a', 17.0),
+         ('3b', 18.8), ('4a', 21.0), ('4b', 22.4), ('4c', 24.4), ('4d', 26.0), ('5a', 27.6), ('5b', 29.0), ('zz', 31.0)]
 
 def run(args):
     return subprocess.run(args, check=True, capture_output=True, text=True)
