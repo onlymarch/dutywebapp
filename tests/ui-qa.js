@@ -2,7 +2,7 @@
  * 인터페이스 오류 탐색 테스트 (Playwright, Chromium)
  * 실행: npx playwright install chromium   (최초 1회)
  *       node tests/ui-qa.js [index.html 경로]
- * 34개 범주(A~Z, AA~AH) 209개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
+ * 34개 범주(A~Z, AA~AH) 211개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
  * 숫자 경계값, 극단적 명단, 날짜 팝오버, 연타·중단, Worker 차단 환경, 수동 교체, 프로필 이름,
  * 저장 전 입력 보존, 대규모 명단, 모바일 배치, 키보드 조작, 출력, 공휴일 입력, 손상된 저장값, 이전 결과 조작,
  * 기간 입력(~와 -의 변형, 날짜 형식 기간, 열린 기간 -5·20-), 실행 요약(소요 시간·개선 기록),
@@ -637,6 +637,9 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
 
 // AH. v1.25: 하루 여러 명(슬롯) — 설정 화면, 엔진 규칙, 통계, 교체, 출력·CSV·캘린더·QR, 사전 점검
 {const p=await fresh(b); await p.click('#wClose'); await p.click('#btnSample'); await p.waitForTimeout(300);
+ const fold0=await p.evaluate(()=>({open:document.querySelector('#slotFold').open,sum:document.querySelector('#slotSum').textContent,vis:document.querySelector('#slotTbl').checkVisibility()}));
+ log('AH0 기본: 접힘·요약 "매일 1명(모든 레벨)"',!fold0.open&&!fold0.vis&&fold0.sum==='매일 1명(모든 레벨)',fold0.sum);
+ await p.click('#slotFold > summary'); await p.waitForTimeout(100);
  // 월요일: 2명, 상급 = Lv1·2, 하급 = Lv3·4 → 월~금 적용, 이름 입력
  await p.selectOption('[data-slot-n="1"]','2');
  for(const l of [3,4]) await p.click(`[data-slot-row="1"][data-slot="0"][data-lv="${l}"]`);
@@ -645,6 +648,9 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  const cfg=await p.evaluate(()=>buildCfg().slots);
  log('AH1 설정: 월~금 2명(Lv1·2 / Lv3·4), 주말·공휴일 1명',JSON.stringify(cfg.pat)==='[[15],[3,12],[3,12],[3,12],[3,12],[3,12],[15],[15]]'&&cfg.names[0]==='상급',JSON.stringify(cfg.pat));
  await p.reload(); await p.waitForTimeout(400);
+ const sum2=await p.evaluate(()=>[document.querySelector('#slotFold').open,document.querySelector('#slotSum').textContent]);
+ log('AH2a 새로 고침 후 다시 접힘·바뀐 설정 요약',!sum2[0]&&/월~금 2명\(상급 Lv1·2 · 하급 Lv3·4\)/.test(sum2[1])&&/토·일·공휴일 1명\(모든 레벨\)/.test(sum2[1]),sum2[1]);
+ await p.click('#slotFold > summary'); await p.waitForTimeout(100);
  log('AH2 새로 고침 후 설정 유지',await p.evaluate(()=>JSON.stringify(buildCfg().slots.pat)==='[[15],[3,12],[3,12],[3,12],[3,12],[3,12],[15],[15]]'&&(document.querySelector('[data-slot-name="1"]').value==='하급')),'');
  await gen(p);
  const chk=await p.evaluate(()=>{const R=state.result,P=R.cfg.people,M=Engine.slotMasks(R.cfg,R.cal);let bad=[];

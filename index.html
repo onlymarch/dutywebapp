@@ -142,6 +142,13 @@ button.big{padding:10px 22px;font-size:15px}
 .lvsel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .slot-tbl td.off .lvsel{opacity:.25;pointer-events:none}
 .slot-actions{display:flex;flex-wrap:wrap;gap:6px}
+.slot-fold>summary{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;cursor:pointer;list-style:none}
+.slot-fold>summary::-webkit-details-marker{display:none}
+.slot-fold .slot-sum{font-size:13px;font-weight:600}
+.slot-fold .fold-open,.slot-fold .fold-close{font-size:12px;color:var(--accent)}
+.slot-fold .fold-close,.slot-fold[open] .fold-open{display:none} .slot-fold[open] .fold-close{display:inline}
+.slot-fold[open]>summary{margin-bottom:10px}
+.slot-fold>*:not(summary){margin-top:10px}
 .mini-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;max-width:320px}
 .mini-cal div,.mini-cal button{font-size:11px;text-align:center;padding:4px 0;border-radius:4px;user-select:none}
 .mini-cal .h{color:var(--sub);font-weight:600}
@@ -566,6 +573,9 @@ body.printing-sheet #printSheet{display:block}
     </div>
     <fieldset class="set-group sg-slots">
       <legend>하루 당직 인원·레벨</legend>
+      <!-- 기본은 접힘: 현재 설정 요약만 보이고, 바꾸려면 펼침 (열림 상태는 저장하지 않음) -->
+      <details class="slot-fold" id="slotFold">
+        <summary><span class="slot-sum" id="slotSum" data-i18n-skip></span><span class="fold-open">▸ 펼쳐서 변경</span><span class="fold-close">▾ 접기</span></summary>
       <p class="set-note">요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.</p>
       <div class="table-wrap"><table class="slot-tbl" id="slotTbl"></table></div>
       <div class="slot-actions">
@@ -573,6 +583,7 @@ body.printing-sheet #printSheet{display:block}
         <button type="button" id="slotCopyAll">월요일 설정을 모든 날에 적용</button>
         <button type="button" id="slotReset">초기화(매일 1명·모든 레벨)</button>
       </div>
+      </details>
     </fieldset>
   </div>
 </section>
@@ -1282,7 +1293,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 569개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 575개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -1888,6 +1899,13 @@ en: {
   "백업이 같은 날 다른 자리의 당직자입니다.": "The backup is on another slot the same day.",
   "자리": "Slot",
   "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "For every slot, the duty is shared by weight among the people whose level fits that slot; this is the sum of those shares.",
+  // ── v1.25.1: 하루 인원 설정 접기 ──
+  "▸ 펼쳐서 변경": "▸ Expand to change",
+  "▾ 접기": "▾ Collapse",
+  "{n}명(모든 레벨)": "{n} (all levels)",
+  "{n}명({list})": "{n} ({list})",
+  "모든 레벨": "all levels",
+  "매일 {desc}": "Every day: {desc}",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -2492,6 +2510,13 @@ ja: {
   "백업이 같은 날 다른 자리의 당직자입니다.": "バックアップが同じ日の別の枠の当直者です。",
   "자리": "枠",
   "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "枠ごとに、その枠に入れるレベルの人どうしで重みの比率で分けた取り分を合計した値です。",
+  // ── v1.25.1: 하루 인원 설정 접기 ──
+  "▸ 펼쳐서 변경": "▸ 開いて変更",
+  "▾ 접기": "▾ 閉じる",
+  "{n}명(모든 레벨)": "{n}人(全レベル)",
+  "{n}명({list})": "{n}人({list})",
+  "모든 레벨": "全レベル",
+  "매일 {desc}": "毎日 {desc}",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -3096,6 +3121,13 @@ zh: {
   "백업이 같은 날 다른 자리의 당직자입니다.": "备班人员同一天在另一岗位值班。",
   "자리": "岗位",
   "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "每个岗位按可担任该岗位级别的人员权重比例分配,再将各自份额相加所得的值。",
+  // ── v1.25.1: 하루 인원 설정 접기 ──
+  "▸ 펼쳐서 변경": "▸ 展开修改",
+  "▾ 접기": "▾ 收起",
+  "{n}명(모든 레벨)": "{n} 人(所有级别)",
+  "{n}명({list})": "{n} 人({list})",
+  "모든 레벨": "所有级别",
+  "매일 {desc}": "每天 {desc}",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -3700,6 +3732,13 @@ fr: {
   "백업이 같은 날 다른 자리의 당직자입니다.": "Le renfort est déjà de garde sur un autre poste ce jour-là.",
   "자리": "Poste",
   "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "Pour chaque poste, la garde est partagée selon le poids entre les personnes dont le niveau convient ; c’est la somme de ces parts.",
+  // ── v1.25.1: 하루 인원 설정 접기 ──
+  "▸ 펼쳐서 변경": "▸ Déplier pour modifier",
+  "▾ 접기": "▾ Replier",
+  "{n}명(모든 레벨)": "{n} (tous niveaux)",
+  "{n}명({list})": "{n} ({list})",
+  "모든 레벨": "tous niveaux",
+  "매일 {desc}": "Chaque jour : {desc}",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -4304,6 +4343,13 @@ es: {
   "백업이 같은 날 다른 자리의 당직자입니다.": "El respaldo ya está de guardia en otro puesto ese día.",
   "자리": "Puesto",
   "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "Para cada puesto, la guardia se reparte por peso entre las personas cuyo nivel encaja; es la suma de esas partes.",
+  // ── v1.25.1: 하루 인원 설정 접기 ──
+  "▸ 펼쳐서 변경": "▸ Desplegar para cambiar",
+  "▾ 접기": "▾ Plegar",
+  "{n}명(모든 레벨)": "{n} (todos los niveles)",
+  "{n}명({list})": "{n} ({list})",
+  "모든 레벨": "todos los niveles",
+  "매일 {desc}": "Cada día: {desc}",
 }
 };
 </script>
@@ -4348,8 +4394,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.25.0', APP_BUILD = '2026-11-29';
+const APP_VERSION = '1.25.1', APP_BUILD = '2026-11-29';
 const CHANGELOG = [
+  '1.25.1 하루 당직 인원·레벨 설정을 기본으로 접어 두고 현재 설정을 한 줄로 요약(예: 매일 1명(모든 레벨)), 바꿀 때만 펼침',
   '1.25.0 하루 여러 명 배치: 요일(월~일)·공휴일마다 하루 1~3명과 자리(슬롯)별 레벨을 지정, 슬롯 이름 입력(예: 상급·하급). 레벨 4의 레벨 3 백업은 슬롯과 별도로 유지. 기대 근무수·DFI는 슬롯마다 자격자끼리 나눈 몫으로 계산. 달력·통계(슬롯별 열)·교체·끌어 놓기·출력·CSV(자리 열)·캘린더 파일([슬롯 이름] 이름)·QR(v2) 모두 지원. 기본값(매일 1명·모든 레벨)은 이전과 같은 결과',
   '1.24.0 캘린더 파일(.ics): 전체 또는 한 사람의 당직(백업 포함 선택)을 종일 일정 "[당직] 이름"·"[백업] 이름"으로 내려받아 구글·애플·아웃룩 캘린더로 가져오기. 구글은 가져오기 화면에서 넣을 캘린더를 고름. 공유받은 화면에도 [캘린더에 추가]',
   '1.23.1 바닥글의 [통계 보내지 않기] 체크박스 삭제(익명 통계 안내 문구는 유지)',
@@ -5157,6 +5204,25 @@ function renderSlots(){
         '</span></td>').join('') + '</tr>';
   }).join('');
   $('#slotTbl').innerHTML = `<thead>${head}</thead><tbody>${rows}</tbody>`;
+  $('#slotSum').textContent = slotSummary(sl);
+}
+/** 접힌 상태의 한 줄 요약. 예: '매일 1명(모든 레벨)', '월~금 2명(상급 Lv1·2 · 하급 Lv3·4) · 토·일·공휴일 1명(모든 레벨)' */
+function slotSummary(sl){
+  const D = dowNames();
+  const desc = r => r.n === 1 && r.m[0] === 15 ? t('{n}명(모든 레벨)', { n: 1 })
+    : t('{n}명({list})', { n: r.n, list: r.m.slice(0, r.n).map((m, s) => (r.n > 1 ? slotName(sl, s) + ' ' : '') + (m === 15 ? t('모든 레벨') : m ? 'Lv' + lvMaskText(m) : '—')).join(' · ') });
+  const groups = [];
+  SLOT_ROW_ORDER.forEach(ri => {
+    const k = desc(sl.rows[ri]), g = groups.find(x => x.k === k);
+    g ? g.days.push(ri) : groups.push({ k, days: [ri] });
+  });
+  if (groups.length === 1) return t('매일 {desc}', { desc: groups[0].k });
+  const dayText = days => {
+    const lab = ri => ri === 7 ? t('공휴일') : D[ri];
+    const wk = [1, 2, 3, 4, 5].every(x => days.includes(x)), rest = days.filter(x => !(wk && x >= 1 && x <= 5));
+    return (wk ? [D[1] + '~' + D[5]] : []).concat(rest.map(lab)).join('·');
+  };
+  return groups.map(g => dayText(g.days) + ' ' + g.k).join(' · ');
 }
 function slotsChanged(){ renderSlots(); scheduleSave(); }
 $('#slotTbl').addEventListener('change', e => {
@@ -5166,6 +5232,7 @@ $('#slotTbl').addEventListener('change', e => {
 $('#slotTbl').addEventListener('input', e => {
   const s = e.target.dataset.slotName; if (s == null) return;
   state.settings.slots.names[+s] = e.target.value.slice(0, 20); scheduleSave();   // 이름 입력 중에는 표를 다시 그리지 않음(포커스 유지)
+  $('#slotSum').textContent = slotSummary(state.settings.slots);                   // 요약 줄만 갱신
 });
 $('#slotTbl').addEventListener('click', e => {
   const b = e.target.closest('[data-lv]'); if (!b) return;
