@@ -128,8 +128,20 @@ button.big{padding:10px 22px;font-size:15px}
 .profile-actions{display:flex;flex-wrap:wrap;gap:6px}
 @media (min-width:761px){
   .set-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .sg-profile{grid-column:1/-1}
+  .sg-profile,.sg-slots{grid-column:1/-1}
 }
+/* 하루 당직 인원·레벨 (요일 7개 + 공휴일) */
+.slot-tbl{border-collapse:collapse;width:auto;min-width:100%}
+.slot-tbl th,.slot-tbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-size:13px}
+.slot-tbl th{font-size:12px;color:var(--sub);font-weight:600}
+.slot-tbl td.rowh{font-weight:700} .slot-tbl tr.sun td.rowh,.slot-tbl tr.pub td.rowh{color:var(--bad)} .slot-tbl tr.sat td.rowh{color:var(--accent)}
+.slot-tbl select{width:auto;padding:3px 6px}
+.slot-tbl input.slot-name{width:96px;padding:3px 6px;font-size:12px}
+.lvsel{display:inline-flex;gap:2px}
+.lvsel button{min-width:26px;padding:2px 0;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--sub);border-radius:5px}
+.lvsel button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.slot-tbl td.off .lvsel{opacity:.25;pointer-events:none}
+.slot-actions{display:flex;flex-wrap:wrap;gap:6px}
 .mini-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;max-width:320px}
 .mini-cal div,.mini-cal button{font-size:11px;text-align:center;padding:4px 0;border-radius:4px;user-select:none}
 .mini-cal .h{color:var(--sub);font-weight:600}
@@ -317,6 +329,10 @@ table.sh-stats td,table.sh-stats th{text-align:center} table.sh-stats td:first-c
 .cell.edited::after{content:attr(data-edited);position:absolute;right:4px;bottom:3px;font-size:9px;color:var(--warn)}
 /* 드래그앤드롭 교체: 끌 수 있는 이름, 놓을 칸, 끌고 있는 이름표 */
 #cal .duty-name{cursor:grab;touch-action:manipulation}
+.slot-line{display:flex;align-items:baseline;gap:4px;min-width:0}
+.slot-tag{font-size:10px;color:var(--sub);background:#eef0f4;border-radius:4px;padding:0 4px;white-space:nowrap;flex:none}
+.cell.multi .duty-name{font-size:12.5px}
+.slot-line.drop-slot{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
 body.dnd-on, body.dnd-on *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .cell.drag-src{opacity:.45}
 .cell.drop-target{outline:2px solid var(--accent);outline-offset:-1px;background:var(--accent-weak)}
@@ -548,6 +564,16 @@ body.printing-sheet #printSheet{display:block}
         <div class="field"><label for="minDFI" class="range-label"><span>목표 DFI</span><b class="range-val" id="minDFIVal" data-i18n-skip>75점</b></label><input type="range" id="minDFI" data-s="minDFI" min="50" max="100" step="5" aria-describedby="minDFIEx"><div class="range-ticks"><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div><div class="range-ex" id="minDFIEx"></div></div>
       </fieldset>
     </div>
+    <fieldset class="set-group sg-slots">
+      <legend>하루 당직 인원·레벨</legend>
+      <p class="set-note">요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.</p>
+      <div class="table-wrap"><table class="slot-tbl" id="slotTbl"></table></div>
+      <div class="slot-actions">
+        <button type="button" id="slotCopyWk">월요일 설정을 월~금에 적용</button>
+        <button type="button" id="slotCopyAll">월요일 설정을 모든 날에 적용</button>
+        <button type="button" id="slotReset">초기화(매일 1명·모든 레벨)</button>
+      </div>
+    </fieldset>
   </div>
 </section>
 
@@ -622,7 +648,7 @@ body.printing-sheet #printSheet{display:block}
   </section>
   </div>
   <section class="card">
-    <h2>📊 근무자별 통계 <span class="muted">행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 배정일수 × 본인 가중치 ÷ 가중치 합 · 차이가 ±1 이상이면 색으로 표시합니다</span></h2>
+    <h2>📊 근무자별 통계 <span class="muted">행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다</span></h2>
     <div class="table-wrap"><table id="stats"></table></div>
   </section>
 </div>
@@ -681,8 +707,7 @@ body.printing-sheet #printSheet{display:block}
 <!-- 수동 교체 -->
 <dialog id="editDialog">
   <h3 id="editTitle">수동 교체</h3>
-  <div class="field"><label for="editDuty">정규 당직자</label><select id="editDuty"></select></div>
-  <div class="field" id="editAssistWrap" style="margin-top:8px"><label for="editAssist">백업 (레벨 3)</label><select id="editAssist"></select></div>
+  <div id="editRows"></div>
   <div class="warn-list" id="editWarn" style="margin-top:8px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px">
     <button id="editCancel" type="button">취소</button><button class="primary" id="editApply" type="button">적용 · DFI 재계산</button>
@@ -803,6 +828,22 @@ function daysInMonth(y, m){ return new Date(y, m, 0).getDate(); }
  * @param {number} m         월 (1~12)
  * @param {number[]} holidays 공휴일 날짜 목록 (예: [25])
  */
+/**
+ * 하루 당직 슬롯(자리) 구성. cfg.slots.pat[0..6] = 일~토, [7] = 공휴일. 각 항목은 슬롯별 레벨 마스크 배열(1~3개).
+ * 마스크: 1비트 = 레벨 1, 2 = 레벨 2, 4 = 레벨 3, 8 = 레벨 4 (15 = 모든 레벨).
+ * cfg.slots가 없으면(이전 버전 설정) 매일 1명, 모든 레벨 = 이전 동작과 같음.
+ * 반환: masks[d] = 그날 슬롯들의 마스크 배열 (d = 1..N)
+ */
+const ALL_LV = 15;
+function slotMasks(cfg, cal){
+  const pat = cfg.slots && cfg.slots.pat, out = [null];
+  for (let d = 1; d <= cal.N; d++){
+    const day = cal.days[d], row = pat ? pat[day.isPub ? 7 : day.dow] : null;
+    out.push(row && row.length ? row.slice(0, 3) : [ALL_LV]);
+  }
+  return out;
+}
+
 function buildCalendar(y, m, holidays){
   const N = daysInMonth(y, m), hs = new Set(holidays || []), days = [null];
   for (let d = 1; d <= N; d++){
@@ -854,13 +895,14 @@ function precompute(cfg, cal){
   cfg.people.forEach((p, i) => { for (let w = 0; w < 7; w++) if (p.wishDow[w]) wishDowF[i * 7 + w] = 1; });
   const catIdx = new Uint8Array(S);                                  // 0=휴일(H) 1=목·금(TF) 2=월~수(MW)
   for (let d = 1; d <= N; d++) catIdx[d] = cal.days[d].cat === 'H' ? 0 : cal.days[d].cat === 'TF' ? 1 : 2;
-  return { people, helpersOn, S, catIdx, wishDowF,
+  return { people, helpersOn, S, catIdx, wishDowF, slotsOn: slotMasks(cfg, cal),
     blockedF: flat('blocked', Uint8Array), isWishF: flat('isWish', Uint8Array), isAvailF: flat('isAvail', Uint8Array), wishAfterF: flat('wishAfter', Int16Array),
     maxA: Float64Array.from(cfg.people, p => p.max),                   // 한도는 무제한(큰 값)일 수 있어 실수 배열
     lvA: Uint8Array.from(cfg.people, p => p.level), wtA: Float64Array.from(cfg.people, p => p.weight),
     // 작업용 배열: 시도마다 새로 만들지 않고 0으로 되돌려 씀 (가비지 컬렉션 감소)
     w: { count: new Int16Array(n), last: new Int16Array(n), lastAny: new Int16Array(n), lastWasHol: new Uint8Array(n),
-         assistCnt: new Int16Array(n), catCnt: new Int16Array(n * 3), dowCnt: new Int16Array(n * 7), rank: new Int8Array(n), base: [], quota: [] } };
+         assistCnt: new Int16Array(n), catCnt: new Int16Array(n * 3), dowCnt: new Int16Array(n * 7), rank: new Int8Array(n), base: [], quota: [],
+         usedDay: new Int16Array(n), bases: [[], [], []], prevDuty: [] } };
 }
 
 /**
@@ -897,79 +939,102 @@ function precompute(cfg, cal){
  */
 function runAttempt(cfg, cal, pre){
   const N = cal.N, n = cfg.people.length, S = pre.S, restW = cfg.restW, restH = cfg.restH;
-  const { blockedF, isWishF, isAvailF, wishAfterF, wishDowF, maxA, lvA, wtA, catIdx } = pre;
+  const { blockedF, isWishF, isAvailF, wishAfterF, wishDowF, maxA, lvA, wtA, catIdx, slotsOn } = pre;
 
   // ---- 시도별 상태 (재사용 배열을 초기화) ----
-  const { count, last, lastAny, lastWasHol, assistCnt, catCnt, dowCnt, rank, base, quota } = pre.w;
-  count.fill(0); last.fill(-99); lastAny.fill(-99); lastWasHol.fill(0); assistCnt.fill(0); catCnt.fill(0); dowCnt.fill(0);
+  const { count, last, lastAny, lastWasHol, assistCnt, catCnt, dowCnt, rank, quota, usedDay, bases, prevDuty } = pre.w;
+  count.fill(0); last.fill(-99); lastAny.fill(-99); lastWasHol.fill(0); assistCnt.fill(0); catCnt.fill(0); dowCnt.fill(0); usedDay.fill(0);
+  prevDuty.length = 0;
   // count: 정규 근무 횟수 · last: 마지막 정규 근무일(-99 = 없음) · lastAny: 마지막 근무일(정규+백업)
   // lastWasHol: 마지막 정규 근무가 휴일 · assistCnt: 백업 횟수 · catCnt[i*3+분류] · dowCnt[i*7+요일]
+  // usedDay[i] = 그 사람이 마지막으로 정규·백업을 맡은 날 (같은 날 두 자리를 맡지 않도록) · prevDuty: 전날 정규 당직자들
 
-  const duty = new Array(N + 1).fill(-1), assist = new Array(N + 1).fill(-1), unfilled = [];
+  // duty[d][s] / assist[d][s]: d일 s번째 슬롯의 정규 당직자 / 그 사람이 레벨 4일 때의 백업 (-1 = 없음)
+  const duty = [[]], assist = [[]], unfilled = [];
 
   for (let d = 1; d <= N; d++){
-    const day = cal.days[d], dow = day.dow, prev = d > 1 ? duty[d - 1] : -1;
+    const day = cal.days[d], dow = day.dow, masks = slotsOn[d], ns = masks.length;
+    const dD = ns === 1 ? [-1] : ns === 2 ? [-1, -1] : [-1, -1, -1], aD = ns === 1 ? [-1] : ns === 2 ? [-1, -1] : [-1, -1, -1];
+    duty.push(dD); assist.push(aD);
     const helpers = pre.helpersOn[d];
-    // 전날 정규 당직자를 제외하고도 백업이 남는지
-    const anyHelper = helpers.length > 1 || (helpers.length === 1 && helpers[0] !== prev);
+    let open = ns;                                         // 아직 채우지 않은 슬롯 수
 
-    // ---- 1단계: 기본 후보 ----
-    base.length = 0;
-    for (let i = 0; i < n; i++){
-      if (count[i] >= maxA[i]) continue;
-      if (blockedF[i * S + d]) continue;
-      if (lvA[i] !== 1 && last[i] > 0){
-        const rest = lastWasHol[i] ? restH : restW;
-        if (d - last[i] <= rest) continue;
-      }
-      if (lvA[i] >= 4 && !anyHelper) continue;
-      base.push(i);
-    }
-
-    // ---- 2단계: 희망일 쿼터 보호 (후보가 0명이면 해제) ----
-    quota.length = 0;
-    for (let k = 0; k < base.length; k++){
-      const i = base[k];
-      if (maxA[i] >= 999 || isWishF[i * S + d] || (maxA[i] - count[i]) > wishAfterF[i * S + d]) quota.push(i);
-    }
-    const cand = quota.length ? quota : base;
-    if (!cand.length){ unfilled.push(d); continue; }
-
-    // ---- 3단계: 우선순위가 가장 높은 사람 중 점수 최저 ----
-    let minR = 4;
-    for (let k = 0; k < cand.length; k++){
-      const i = cand[k];
-      const r = isWishF[i * S + d] ? 0 : wishDowF[i * 7 + dow] ? 1 : isAvailF[i * S + d] ? 2 : 3;
-      rank[i] = r; if (r < minR) minR = r;
-    }
-    const cat = catIdx[d];
-    let pick = -1, bestScore = Infinity;
-    for (let k = 0; k < cand.length; k++){
-      const i = cand[k];
-      if (rank[i] !== minR) continue;
-      const sc = catCnt[i * 3 + cat] / wtA[i] + dowCnt[i * 7 + dow] * 2 + Math.random() * 0.1;
-      if (sc < bestScore){ bestScore = sc; pick = i; }
-    }
-
-    // 배정 반영
-    count[pick]++; last[pick] = d; lastAny[pick] = d; lastWasHol[pick] = day.isHol ? 1 : 0;
-    catCnt[pick * 3 + cat]++; dowCnt[pick * 7 + dow]++;
-    duty[d] = pick;
-
-    // ---- 4단계: 레벨 4의 백업 ----
-    if (lvA[pick] >= 4){
-      let bestH = -1, bGap = 0, bAs = 0, bRnd = 0;
-      for (let k = 0; k < helpers.length; k++){
-        const j = helpers[k];
-        if (j === prev) continue;
-        const gap = d - lastAny[j], as = -assistCnt[j], rnd = Math.random();
-        // 사전식 비교: 쉰 기간(큰 쪽) → 백업 횟수(적은 쪽) → 무작위
-        if (bestH < 0 || gap > bGap || (gap === bGap && (as > bAs || (as === bAs && rnd > bRnd)))){
-          bestH = j; bGap = gap; bAs = as; bRnd = rnd;
+    while (open > 0){
+      // 백업 가능 여부: 전날 정규 당직자가 아니고 오늘 아직 아무 자리도 맡지 않은 레벨 3이 있는지 (레벨 4 후보가 있을 때만 계산)
+      let anyHelper = -1;                                   // -1 = 아직 모름, 0/1
+      // ---- 1단계: 슬롯별 기본 후보 (슬롯이 여러 개면 후보가 가장 적은 슬롯부터) ----
+      let sel = -1;
+      for (let s = 0; s < ns; s++){
+        if (dD[s] !== -1) continue;
+        const base = bases[s], mask = masks[s]; base.length = 0;
+        for (let i = 0; i < n; i++){
+          if (!((mask >> (lvA[i] - 1)) & 1)) continue;         // 이 슬롯에 들어갈 수 없는 레벨
+          if (usedDay[i] === d) continue;                       // 오늘 이미 다른 자리
+          if (count[i] >= maxA[i]) continue;
+          if (blockedF[i * S + d]) continue;
+          if (lvA[i] !== 1 && last[i] > 0){
+            const rest = lastWasHol[i] ? restH : restW;
+            if (d - last[i] <= rest) continue;
+          }
+          if (lvA[i] >= 4){
+            if (anyHelper < 0){ anyHelper = 0; for (let k = 0; k < helpers.length; k++){ const j = helpers[k]; if (usedDay[j] !== d && prevDuty.indexOf(j) < 0){ anyHelper = 1; break; } } }
+            if (!anyHelper) continue;
+          }
+          base.push(i);
         }
+        if (sel < 0 || base.length < bases[sel].length) sel = s;
       }
-      if (bestH >= 0){ assist[d] = bestH; assistCnt[bestH]++; lastAny[bestH] = d; }
+      const base = bases[sel]; open--;
+      if (!base.length){ dD[sel] = -2; continue; }            // 채울 사람 없음 (-2: 처리 완료 표시, 끝에서 -1로)
+
+      // ---- 2단계: 희망일 쿼터 보호 (후보가 0명이면 해제) ----
+      quota.length = 0;
+      for (let k = 0; k < base.length; k++){
+        const i = base[k];
+        if (maxA[i] >= 999 || isWishF[i * S + d] || (maxA[i] - count[i]) > wishAfterF[i * S + d]) quota.push(i);
+      }
+      const cand = quota.length ? quota : base;
+
+      // ---- 3단계: 우선순위가 가장 높은 사람 중 점수 최저 ----
+      let minR = 4;
+      for (let k = 0; k < cand.length; k++){
+        const i = cand[k];
+        const r = isWishF[i * S + d] ? 0 : wishDowF[i * 7 + dow] ? 1 : isAvailF[i * S + d] ? 2 : 3;
+        rank[i] = r; if (r < minR) minR = r;
+      }
+      const cat = catIdx[d];
+      let pick = -1, bestScore = Infinity;
+      for (let k = 0; k < cand.length; k++){
+        const i = cand[k];
+        if (rank[i] !== minR) continue;
+        const sc = catCnt[i * 3 + cat] / wtA[i] + dowCnt[i * 7 + dow] * 2 + Math.random() * 0.1;
+        if (sc < bestScore){ bestScore = sc; pick = i; }
+      }
+
+      // 배정 반영
+      count[pick]++; last[pick] = d; lastAny[pick] = d; lastWasHol[pick] = day.isHol ? 1 : 0;
+      catCnt[pick * 3 + cat]++; dowCnt[pick * 7 + dow]++; usedDay[pick] = d;
+      dD[sel] = pick;
+
+      // ---- 4단계: 레벨 4의 백업 (슬롯 수와 관계없이 별도 인원) ----
+      if (lvA[pick] >= 4){
+        let bestH = -1, bGap = 0, bAs = 0, bRnd = 0;
+        for (let k = 0; k < helpers.length; k++){
+          const j = helpers[k];
+          if (usedDay[j] === d || prevDuty.indexOf(j) >= 0) continue;
+          const gap = d - lastAny[j], as = -assistCnt[j], rnd = Math.random();
+          // 사전식 비교: 쉰 기간(큰 쪽) → 백업 횟수(적은 쪽) → 무작위
+          if (bestH < 0 || gap > bGap || (gap === bGap && (as > bAs || (as === bAs && rnd > bRnd)))){
+            bestH = j; bGap = gap; bAs = as; bRnd = rnd;
+          }
+        }
+        if (bestH >= 0){ aD[sel] = bestH; assistCnt[bestH]++; lastAny[bestH] = d; usedDay[bestH] = d; }
+      }
     }
+    let unf = false;
+    for (let s = 0; s < ns; s++) if (dD[s] < 0){ dD[s] = -1; unf = true; }
+    if (unf) unfilled.push(d);
+    prevDuty.length = 0; for (let s = 0; s < ns; s++) if (dD[s] >= 0) prevDuty.push(dD[s]);
   }
   return { duty, assist, unfilled };
 }
@@ -1017,29 +1082,50 @@ function dfiPrep(cfg, cal){
     if (p.avail.length) p.avail.concat(p.wish).forEach(x => { if (inM(x)) ok[x] = 1; });
     return { wish: p.wish.filter(inM), avoid: p.avoid.filter(inM), ok, hasAvail: p.avail.length > 0, hasWishDow: p.wishDow.some(Boolean) };
   });
-  const r = { cal, isHol, dow, per, W: P.reduce((a, p) => a + p.weight, 0) || 1 };
+  // 슬롯 그룹: 서로 다른 레벨 마스크마다 자격자 가중치 합·인원 수. 날짜·슬롯 → 그룹 번호
+  const sm = slotMasks(cfg, cal), gm = [], gIdx = [null];
+  for (let d = 1; d <= N; d++) gIdx.push(sm[d].map(mk => { let g = gm.indexOf(mk); if (g < 0){ gm.push(mk); g = gm.length - 1; } return g; }));
+  const elig = gm.map(mk => P.map(p => (mk >> (p.level - 1)) & 1));
+  const gW = elig.map(e => { let w = 0; P.forEach((p, i) => { if (e[i]) w += p.weight; }); return w || 1; });
+  const gN = elig.map(e => e.reduce((a, v) => a + v, 0));
+  // 그룹이 하나이고 모두가 자격자이면 이전 공식과 똑같이 계산(결과 동일성 유지)
+  const single = gm.length === 1 && gN[0] === P.length;
+  const r = { cal, isHol, dow, per, W: P.reduce((a, p) => a + p.weight, 0) || 1, gIdx, elig, gW, gN, single, G: gm.length };
   DFI_PREP.set(cfg, r); return r;
 }
 
 function computeDFI(cfg, cal, duty, assist){
   const P = cfg.people, N = cal.N, n = P.length, X = dfiPrep(cfg, cal), isHol = X.isHol, dowOf = X.dow;
 
-  // 사람별 정규 근무일 목록
+  // 사람별 정규 근무일 목록 (한 사람은 하루에 한 자리만 맡음) · 채운 자리 수(그룹별·휴일)
   const days = []; for (let i = 0; i < n; i++) days.push([]);
-  let filled = 0;
-  for (let d = 1; d <= N; d++) if (duty[d] >= 0){ days[duty[d]].push(d); filled++; }
+  let filled = 0, posTotal = 0;
+  const gFill = new Array(X.G).fill(0), gHol = new Array(X.G).fill(0);
+  for (let d = 1; d <= N; d++){
+    const row = duty[d], gr = X.gIdx[d];
+    for (let s = 0; s < row.length; s++){
+      posTotal++;
+      if (row[s] >= 0){ days[row[s]].push(d); filled++; gFill[gr[s]]++; if (isHol[d]) gHol[gr[s]]++; }
+    }
+  }
   const counts = days.map(a => a.length);
 
-  // ---- M1 양적 정확도: 기대 근무수 = 채운 일수 × 본인 가중치 ÷ 가중치 합 ----
-  const W = X.W;
+  // ---- M1 양적 정확도: 기대 근무수 = 슬롯 그룹마다 (채운 자리 수 × 본인 가중치 ÷ 그 그룹 자격자 가중치 합) ----
   let se = 0;
-  P.forEach((p, i) => { const e = filled * p.weight / W; se += (counts[i] - e) * (counts[i] - e); });
+  if (X.single){ const W = X.W; P.forEach((p, i) => { const e = filled * p.weight / W; se += (counts[i] - e) * (counts[i] - e); }); }
+  else P.forEach((p, i) => {
+    let e = 0; for (let g = 0; g < X.G; g++) if (X.elig[g][i]) e += gFill[g] * p.weight / X.gW[g];
+    se += (counts[i] - e) * (counts[i] - e);
+  });
   const rmse = n ? Math.sqrt(se / n) : 0;
   const m1 = Math.max(0, 25 - rmse * 8);
 
   // ---- M2 질적 배분성: 휴일 근무수의 SD ----
   const holCounts = days.map(a => { let c = 0; for (let k = 0; k < a.length; k++) c += isHol[a[k]]; return c; });
-  const holSD = sd(holCounts);
+  // 슬롯 그룹이 여럿이면: 그룹마다 휴일 자리를 자격자 수로 나눈 몫과의 차이(RMS). 하나면 이전과 같은 표준편차
+  let holSD;
+  if (X.single) holSD = sd(holCounts);
+  else { let q = 0; for (let i = 0; i < n; i++){ let e = 0; for (let g = 0; g < X.G; g++) if (X.elig[g][i] && X.gN[g]) e += gHol[g] / X.gN[g]; q += (holCounts[i] - e) * (holCounts[i] - e); } holSD = n ? Math.sqrt(q / n) : 0; }
   const m2 = Math.max(0, 25 - holSD * 12);
 
   // ---- M3 선호도 충족률 ----
@@ -1049,13 +1135,13 @@ function computeDFI(cfg, cal, duty, assist){
     const p = P[i], q = X.per[i], mine = days[i], wish = q.wish;
     if (wish.length){
       // 희망일이 한도보다 많으면 한도만큼만 분모로 잡습니다 (모두 들어줄 수 없으므로)
-      let hit = 0; for (let k = 0; k < wish.length; k++) if (duty[wish[k]] === i) hit++;
+      let hit = 0; for (let k = 0; k < wish.length; k++) if (duty[wish[k]].indexOf(i) >= 0) hit++;
       const denom = Math.min(wish.length, p.max);
       wT += denom; wH += Math.min(hit, denom);
     }
     if (q.hasWishDow) for (let k = 0; k < mine.length; k++){ dT++; if (p.wishDow[dowOf[mine[k]]]) dH++; }
     if (q.hasAvail) for (let k = 0; k < mine.length; k++){ aT++; if (q.ok[mine[k]]) aH++; }   // 희망일도 "가능"으로 인정
-    for (let k = 0; k < q.avoid.length; k++){ vT++; if (duty[q.avoid[k]] === i) vV++; }
+    for (let k = 0; k < q.avoid.length; k++){ vT++; if (duty[q.avoid[k]].indexOf(i) >= 0) vV++; }
   }
   const ratio = (h, t) => t ? h / t : 1;                // 해당 항목이 없으면 만점
   const m3parts = { wish: 8 * ratio(wH, wT), wishDow: 4 * ratio(dH, dT), avail: 4 * ratio(aH, aT), avoid: 4 * (vT ? 1 - vV / vT : 1) };
@@ -1083,7 +1169,7 @@ function computeDFI(cfg, cal, duty, assist){
 
   // ---- 총점 ----
   const raw = m1 + m2 + m3 + m4 + m5;
-  const coverage = N ? filled / N : 0;
+  const coverage = posTotal ? filled / posTotal : 0;           // 배정률: 채운 자리 ÷ 전체 자리 (1명/일이면 채운 날 ÷ 일수)
   const total = Math.round(raw * coverage * 10) / 10;
   const grade = total >= 90 ? 'S' : total >= 80 ? 'A' : total >= 70 ? 'B' : 'C';
   return {
@@ -1130,16 +1216,17 @@ function* simulate(cfg){
   // 사전 검증: 명단이 비었거나, 한도 합계로 한 달을 채울 수 없으면 시작하지 않습니다.
   if (!cfg.people.length) return { error: 'empty' };
   const sumMax = cfg.people.reduce((a, p) => a + Math.min(p.max, 999), 0);
-  if (sumMax < cal.N) return { error: 'sumMax', sumMax, N: cal.N };
+  const masks = slotMasks(cfg, cal); let posN = 0; for (let d = 1; d <= cal.N; d++) posN += masks[d].length;   // 한 달 전체 자리 수
+  if (sumMax < posN) return { error: 'sumMax', sumMax, N: posN };
 
   const pre = precompute(cfg, cal);
   const MAX = cfg.maxAttempts || 50000, MIN = Math.min(cfg.minAttempts || 500, MAX), NEED = cfg.targetHits || 5;
   const LIMIT = cfg.timeLimitMs || 5000, STEP = 100, t0 = Date.now();
   const TOPN = 3, top = [], hist = [], hitKeys = new Set();
   const better = (x, y) => x.unfilled.length !== y.unfilled.length ? x.unfilled.length < y.unfilled.length : x.dfi.total > y.dfi.total;
-  // 중복 검사 키: 정규·백업 배정을 한 글자씩(사람 번호 + 2) 이은 문자열. 같은 배정 ⇔ 같은 키
-  const kbuf = new Uint16Array(2 * cal.N + 2);
-  const keyOf = r => { for (let d = 0; d <= cal.N; d++){ kbuf[d] = r.duty[d] + 2; kbuf[cal.N + 1 + d] = r.assist[d] + 2; } return String.fromCharCode.apply(null, kbuf); };
+  // 중복 검사 키: 정규·백업 배정을 한 글자씩(사람 번호 + 2) 이은 문자열. 같은 배정 ⇔ 같은 키 (날짜별 슬롯 수는 고정)
+  const kbuf = new Uint16Array(2 * posN);
+  const keyOf = r => { let k = 0; for (let d = 1; d <= cal.N; d++){ const a = r.duty[d], b = r.assist[d]; for (let s = 0; s < a.length; s++){ kbuf[k++] = a[s] + 2; kbuf[k++] = b[s] + 2; } } return String.fromCharCode.apply(null, kbuf); };
 
   let a = 0, stop = 'max';
   while (a < MAX){
@@ -1195,7 +1282,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 545개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 569개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -1630,7 +1717,7 @@ en: {
   "⚖️ 당직 공정성 지수": "⚖️ Duty Fairness Index",
   "DFI 설명": "About DFI",
   "📊 근무자별 통계": "📊 Statistics by staff",
-  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 배정일수 × 본인 가중치 ÷ 가중치 합 · 차이가 ±1 이상이면 색으로 표시합니다": "click a row to highlight that person's days on the calendar · Expected = assigned days × own weight ÷ total weight · differences of ±1 or more are colored",
+  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다": "click a row to highlight that person's days on the calendar · Expected = fair share by weight (see ⓘ) · differences of ±1 or more are colored",
   "🖨 출력 · 저장": "🖨 Print · Save",
   "당직표 출력": "Print roster",
   "출력 옵션:": "Print options:",
@@ -1776,6 +1863,31 @@ en: {
   "당직표_{ym}_{plan}_{who}.ics": "roster_{ym}_{plan}_{who}.ics",
   "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "Calendar file saved. In Google Calendar, go to Settings → Import & export and choose the calendar to import into.",
   "전체": "all",
+  // ── v1.25: 하루 여러 명(슬롯) ──
+  "총 {n}명 · 한도 합계 {sum} / 한 달 자리 {pos}개": "{n} staff · total monthly max {sum} / {pos} duty slots this month",
+  "하루 당직 인원·레벨": "Staff per day & levels",
+  "요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.": "For each weekday, choose how many people are on duty (1–3) and which levels can fill each slot. Example: weekdays = 1 from Lv1·2 + 1 from Lv3·4; weekends = 1 from any level. When a Level 4 person is assigned, a Level 3 backup is added on top of the slots.",
+  "월요일 설정을 월~금에 적용": "Apply Monday to Mon–Fri",
+  "월요일 설정을 모든 날에 적용": "Apply Monday to all days",
+  "초기화(매일 1명·모든 레벨)": "Reset (1 per day, all levels)",
+  "당직 {n}": "Duty {n}",
+  "인원": "Staff",
+  "슬롯 {n} 이름": "Slot {n} name",
+  "{day} 인원": "{day} staff",
+  "{n}명": "{n}",
+  "{day} {slot} 레벨": "{day} {slot} levels",
+  "월요일 설정을 월~금에 적용했습니다.": "Monday's setting applied to Mon–Fri.",
+  "월요일 설정을 모든 날에 적용했습니다.": "Monday's setting applied to all days.",
+  "매일 1명·모든 레벨로 되돌렸습니다.": "Reset to 1 per day, all levels.",
+  "월 최대 한도 합계({sum})가 한 달 전체 당직 자리 {n}개보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원·하루 당직 인원을 조정하십시오.": "Total monthly max ({sum}) is less than the {n} duty slots this month, so the roster can't be generated. Raise limits, add staff or reduce staff per day.",
+  "{d}일 희망자 {n}명({names}) — {k}명까지만 반영됩니다.": "Day {d}: {n} people want it ({names}) — only {k} can be honoured.",
+  "{day} {slot}: 레벨을 하나 이상 고르십시오.": "{day} {slot}: choose at least one level.",
+  "{day} {slot}: Lv{lv}에 해당하는 근무자가 없어 이 자리는 비게 됩니다.": "{day} {slot}: no staff at Lv{lv}, so this slot will stay empty.",
+  "이 자리는 Lv{lv}만 배정합니다.": "This slot takes Lv{lv} only.",
+  "같은 날 다른 자리에도 배정되어 있습니다.": "Also assigned to another slot on the same day.",
+  "백업이 같은 날 다른 자리의 당직자입니다.": "The backup is on another slot the same day.",
+  "자리": "Slot",
+  "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "For every slot, the duty is shared by weight among the people whose level fits that slot; this is the sum of those shares.",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -2209,7 +2321,7 @@ ja: {
   "⚖️ 당직 공정성 지수": "⚖️ 当直公平性指数",
   "DFI 설명": "DFI の説明",
   "📊 근무자별 통계": "📊 担当者別統計",
-  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 배정일수 × 본인 가중치 ÷ 가중치 합 · 차이가 ±1 이상이면 색으로 표시합니다": "行をクリックするとその担当者の勤務日をカレンダーで強調します · 期待 = 割当日数 × 本人の重み ÷ 重みの合計 · 差が±1以上なら色で表示します",
+  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다": "行をクリックするとその担当者の勤務日をカレンダーで強調します · 期待 = 重みに比例した公平な取り分(ⓘ参照) · 差が±1以上なら色で表示します",
   "🖨 출력 · 저장": "🖨 出力 · 保存",
   "당직표 출력": "当直表の出力",
   "출력 옵션:": "出力オプション:",
@@ -2355,6 +2467,31 @@ ja: {
   "당직표_{ym}_{plan}_{who}.ics": "当直表_{ym}_{plan}_{who}.ics",
   "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "カレンダーファイルを保存しました。Googleカレンダーの[設定 → インポート/エクスポート]で、取り込むカレンダーを選んでください。",
   "전체": "全体",
+  // ── v1.25: 하루 여러 명(슬롯) ──
+  "총 {n}명 · 한도 합계 {sum} / 한 달 자리 {pos}개": "計{n}人 · 上限合計 {sum} / 今月の枠 {pos}",
+  "하루 당직 인원·레벨": "1日の当直人数・レベル",
+  "요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.": "曜日ごとに1日の人数(1〜3人)と、各枠(スロット)に入れるレベルを選びます。例:平日 = Lv1·2から1人 + Lv3·4から1人、週末 = 全レベルから1人。レベル4が割り当てられると、枠とは別にレベル3のバックアップが付きます。",
+  "월요일 설정을 월~금에 적용": "月曜日の設定を月〜金に適用",
+  "월요일 설정을 모든 날에 적용": "月曜日の設定を全ての日に適用",
+  "초기화(매일 1명·모든 레벨)": "初期化(毎日1人・全レベル)",
+  "당직 {n}": "当直 {n}",
+  "인원": "人数",
+  "슬롯 {n} 이름": "枠 {n} の名前",
+  "{day} 인원": "{day} の人数",
+  "{n}명": "{n}人",
+  "{day} {slot} 레벨": "{day} {slot} のレベル",
+  "월요일 설정을 월~금에 적용했습니다.": "月曜日の設定を月〜金に適用しました。",
+  "월요일 설정을 모든 날에 적용했습니다.": "月曜日の設定を全ての日に適用しました。",
+  "매일 1명·모든 레벨로 되돌렸습니다.": "毎日1人・全レベルに戻しました。",
+  "월 최대 한도 합계({sum})가 한 달 전체 당직 자리 {n}개보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원·하루 당직 인원을 조정하십시오.": "月上限の合計({sum})が今月の当直枠 {n} より少ないため作成できません。上限を増やすか、人員・1日の人数を調整してください。",
+  "{d}일 희망자 {n}명({names}) — {k}명까지만 반영됩니다.": "{d}日の希望者 {n}人({names}) — {k}人まで反映されます。",
+  "{day} {slot}: 레벨을 하나 이상 고르십시오.": "{day} {slot}:レベルを1つ以上選んでください。",
+  "{day} {slot}: Lv{lv}에 해당하는 근무자가 없어 이 자리는 비게 됩니다.": "{day} {slot}:Lv{lv} の担当者がいないため、この枠は空きになります。",
+  "이 자리는 Lv{lv}만 배정합니다.": "この枠は Lv{lv} のみです。",
+  "같은 날 다른 자리에도 배정되어 있습니다.": "同じ日に別の枠にも割り当てられています。",
+  "백업이 같은 날 다른 자리의 당직자입니다.": "バックアップが同じ日の別の枠の当直者です。",
+  "자리": "枠",
+  "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "枠ごとに、その枠に入れるレベルの人どうしで重みの比率で分けた取り分を合計した値です。",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -2788,7 +2925,7 @@ zh: {
   "⚖️ 당직 공정성 지수": "⚖️ 值班公平指数",
   "DFI 설명": "DFI 说明",
   "📊 근무자별 통계": "📊 人员统计",
-  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 배정일수 × 본인 가중치 ÷ 가중치 합 · 차이가 ±1 이상이면 색으로 표시합니다": "点击行可在日历中高亮该人员的值班日 · 期望 = 已排天数 × 本人权重 ÷ 权重总和 · 差值达 ±1 及以上时以颜色标示",
+  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다": "点击行可在日历中高亮该人员的值班日 · 期望 = 按权重计算的公平份额(见 ⓘ) · 差值达 ±1 及以上时以颜色标示",
   "🖨 출력 · 저장": "🖨 打印 · 保存",
   "당직표 출력": "打印值班表",
   "출력 옵션:": "打印选项:",
@@ -2934,6 +3071,31 @@ zh: {
   "당직표_{ym}_{plan}_{who}.ics": "值班表_{ym}_{plan}_{who}.ics",
   "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "已保存日历文件。请在 Google 日历的[设置 → 导入和导出]中选择要导入的日历。",
   "전체": "全部",
+  // ── v1.25: 하루 여러 명(슬롯) ──
+  "총 {n}명 · 한도 합계 {sum} / 한 달 자리 {pos}개": "共 {n} 人 · 上限合计 {sum} / 本月岗位 {pos} 个",
+  "하루 당직 인원·레벨": "每日值班人数与级别",
+  "요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.": "按星期选择每天值班人数(1~3 人)以及每个岗位可安排的级别。例:工作日 = Lv1·2 中 1 人 + Lv3·4 中 1 人,周末 = 所有级别中 1 人。安排 4 级人员时,会在岗位之外另加 1 名 3 级备班。",
+  "월요일 설정을 월~금에 적용": "将周一设置应用到周一至周五",
+  "월요일 설정을 모든 날에 적용": "将周一设置应用到所有日期",
+  "초기화(매일 1명·모든 레벨)": "重置(每天 1 人·所有级别)",
+  "당직 {n}": "值班 {n}",
+  "인원": "人数",
+  "슬롯 {n} 이름": "岗位 {n} 名称",
+  "{day} 인원": "{day} 人数",
+  "{n}명": "{n} 人",
+  "{day} {slot} 레벨": "{day} {slot} 级别",
+  "월요일 설정을 월~금에 적용했습니다.": "已将周一设置应用到周一至周五。",
+  "월요일 설정을 모든 날에 적용했습니다.": "已将周一设置应用到所有日期。",
+  "매일 1명·모든 레벨로 되돌렸습니다.": "已恢复为每天 1 人·所有级别。",
+  "월 최대 한도 합계({sum})가 한 달 전체 당직 자리 {n}개보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원·하루 당직 인원을 조정하십시오.": "月上限合计({sum})少于本月全部值班岗位 {n} 个,无法生成。请提高上限,或调整人员、每天值班人数。",
+  "{d}일 희망자 {n}명({names}) — {k}명까지만 반영됩니다.": "{d}日希望者 {n} 人({names})— 最多只能满足 {k} 人。",
+  "{day} {slot}: 레벨을 하나 이상 고르십시오.": "{day} {slot}:请至少选择一个级别。",
+  "{day} {slot}: Lv{lv}에 해당하는 근무자가 없어 이 자리는 비게 됩니다.": "{day} {slot}:没有 Lv{lv} 的人员,该岗位将空缺。",
+  "이 자리는 Lv{lv}만 배정합니다.": "该岗位只安排 Lv{lv}。",
+  "같은 날 다른 자리에도 배정되어 있습니다.": "同一天还被安排在另一个岗位。",
+  "백업이 같은 날 다른 자리의 당직자입니다.": "备班人员同一天在另一岗位值班。",
+  "자리": "岗位",
+  "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "每个岗位按可担任该岗位级别的人员权重比例分配,再将各自份额相加所得的值。",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -3367,7 +3529,7 @@ fr: {
   "⚖️ 당직 공정성 지수": "⚖️ Indice d'équité des gardes",
   "DFI 설명": "À propos du DFI",
   "📊 근무자별 통계": "📊 Statistiques par personne",
-  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 배정일수 × 본인 가중치 ÷ 가중치 합 · 차이가 ±1 이상이면 색으로 표시합니다": "cliquez sur une ligne pour mettre en évidence les jours de la personne · Attendu = jours attribués × pondération ÷ somme des pondérations · les écarts de ±1 ou plus sont colorés",
+  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다": "cliquez sur une ligne pour mettre en évidence les jours de la personne · Attendu = part équitable selon le poids (voir ⓘ) · les écarts de ±1 ou plus sont colorés",
   "🖨 출력 · 저장": "🖨 Imprimer · Enregistrer",
   "당직표 출력": "Imprimer le tableau",
   "출력 옵션:": "Options d'impression :",
@@ -3513,6 +3675,31 @@ fr: {
   "당직표_{ym}_{plan}_{who}.ics": "planning_{ym}_{plan}_{who}.ics",
   "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "Fichier enregistré. Dans Google Agenda, allez dans Paramètres → Importer et exporter et choisissez l’agenda.",
   "전체": "tout",
+  // ── v1.25: 하루 여러 명(슬롯) ──
+  "총 {n}명 · 한도 합계 {sum} / 한 달 자리 {pos}개": "{n} {n:personne|personnes} · total des maximums {sum} / {pos} postes ce mois",
+  "하루 당직 인원·레벨": "Effectif par jour et niveaux",
+  "요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.": "Pour chaque jour, choisissez l’effectif (1 à 3) et les niveaux admis à chaque poste. Exemple : semaine = 1 parmi Niv.1·2 + 1 parmi Niv.3·4 ; week-end = 1 parmi tous les niveaux. Quand un niveau 4 est affecté, un renfort de niveau 3 s’ajoute en plus des postes.",
+  "월요일 설정을 월~금에 적용": "Appliquer lundi du lundi au vendredi",
+  "월요일 설정을 모든 날에 적용": "Appliquer lundi à tous les jours",
+  "초기화(매일 1명·모든 레벨)": "Réinitialiser (1 par jour, tous niveaux)",
+  "당직 {n}": "Garde {n}",
+  "인원": "Effectif",
+  "슬롯 {n} 이름": "Nom du poste {n}",
+  "{day} 인원": "{day} : effectif",
+  "{n}명": "{n}",
+  "{day} {slot} 레벨": "{day} {slot} : niveaux",
+  "월요일 설정을 월~금에 적용했습니다.": "Réglage du lundi appliqué du lundi au vendredi.",
+  "월요일 설정을 모든 날에 적용했습니다.": "Réglage du lundi appliqué à tous les jours.",
+  "매일 1명·모든 레벨로 되돌렸습니다.": "Réinitialisé : 1 par jour, tous niveaux.",
+  "월 최대 한도 합계({sum})가 한 달 전체 당직 자리 {n}개보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원·하루 당직 인원을 조정하십시오.": "La somme des maximums ({sum}) est inférieure aux {n} postes du mois : génération impossible. Augmentez les limites, ajoutez du personnel ou réduisez l’effectif par jour.",
+  "{d}일 희망자 {n}명({names}) — {k}명까지만 반영됩니다.": "Jour {d} : {n} personnes le souhaitent ({names}) — {k} au maximum.",
+  "{day} {slot}: 레벨을 하나 이상 고르십시오.": "{day} {slot} : choisissez au moins un niveau.",
+  "{day} {slot}: Lv{lv}에 해당하는 근무자가 없어 이 자리는 비게 됩니다.": "{day} {slot} : aucun membre de Niv.{lv}, ce poste restera vide.",
+  "이 자리는 Lv{lv}만 배정합니다.": "Ce poste n’accepte que Niv.{lv}.",
+  "같은 날 다른 자리에도 배정되어 있습니다.": "Déjà affecté à un autre poste le même jour.",
+  "백업이 같은 날 다른 자리의 당직자입니다.": "Le renfort est déjà de garde sur un autre poste ce jour-là.",
+  "자리": "Poste",
+  "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "Pour chaque poste, la garde est partagée selon le poids entre les personnes dont le niveau convient ; c’est la somme de ces parts.",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -3946,7 +4133,7 @@ es: {
   "⚖️ 당직 공정성 지수": "⚖️ Índice de equidad de guardias",
   "DFI 설명": "Acerca del DFI",
   "📊 근무자별 통계": "📊 Estadísticas por persona",
-  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 배정일수 × 본인 가중치 ÷ 가중치 합 · 차이가 ±1 이상이면 색으로 표시합니다": "haga clic en una fila para resaltar los días de esa persona · Esperado = días asignados × peso propio ÷ suma de pesos · las diferencias de ±1 o más se colorean",
+  "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다": "haga clic en una fila para resaltar los días de esa persona · Esperado = parte justa según el peso (ver ⓘ) · las diferencias de ±1 o más se colorean",
   "🖨 출력 · 저장": "🖨 Imprimir · Guardar",
   "당직표 출력": "Imprimir cuadrante",
   "출력 옵션:": "Opciones de impresión:",
@@ -4092,6 +4279,31 @@ es: {
   "당직표_{ym}_{plan}_{who}.ics": "cuadrante_{ym}_{plan}_{who}.ics",
   "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "Archivo guardado. En Google Calendar, vaya a Configuración → Importar y exportar y elija el calendario.",
   "전체": "todo",
+  // ── v1.25: 하루 여러 명(슬롯) ──
+  "총 {n}명 · 한도 합계 {sum} / 한 달 자리 {pos}개": "{n} {n:persona|personas} · suma de máximos {sum} / {pos} puestos este mes",
+  "하루 당직 인원·레벨": "Personal por día y niveles",
+  "요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.": "Para cada día, elija cuántas personas hacen guardia (1–3) y qué niveles pueden ocupar cada puesto. Ejemplo: entre semana = 1 de Nv.1·2 + 1 de Nv.3·4; fin de semana = 1 de cualquier nivel. Si se asigna un nivel 4, se añade un respaldo de nivel 3 además de los puestos.",
+  "월요일 설정을 월~금에 적용": "Aplicar el lunes de lunes a viernes",
+  "월요일 설정을 모든 날에 적용": "Aplicar el lunes a todos los días",
+  "초기화(매일 1명·모든 레벨)": "Restablecer (1 al día, todos los niveles)",
+  "당직 {n}": "Guardia {n}",
+  "인원": "Personas",
+  "슬롯 {n} 이름": "Nombre del puesto {n}",
+  "{day} 인원": "{day}: personas",
+  "{n}명": "{n}",
+  "{day} {slot} 레벨": "{day} {slot}: niveles",
+  "월요일 설정을 월~금에 적용했습니다.": "Configuración del lunes aplicada de lunes a viernes.",
+  "월요일 설정을 모든 날에 적용했습니다.": "Configuración del lunes aplicada a todos los días.",
+  "매일 1명·모든 레벨로 되돌렸습니다.": "Restablecido: 1 al día, todos los niveles.",
+  "월 최대 한도 합계({sum})가 한 달 전체 당직 자리 {n}개보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원·하루 당직 인원을 조정하십시오.": "La suma de máximos ({sum}) es menor que los {n} puestos del mes, no se puede generar. Suba los límites, añada personal o reduzca las personas por día.",
+  "{d}일 희망자 {n}명({names}) — {k}명까지만 반영됩니다.": "Día {d}: {n} personas lo quieren ({names}) — solo {k} como máximo.",
+  "{day} {slot}: 레벨을 하나 이상 고르십시오.": "{day} {slot}: elija al menos un nivel.",
+  "{day} {slot}: Lv{lv}에 해당하는 근무자가 없어 이 자리는 비게 됩니다.": "{day} {slot}: no hay personal de Nv.{lv}, este puesto quedará vacío.",
+  "이 자리는 Lv{lv}만 배정합니다.": "Este puesto solo admite Nv.{lv}.",
+  "같은 날 다른 자리에도 배정되어 있습니다.": "También asignado a otro puesto el mismo día.",
+  "백업이 같은 날 다른 자리의 당직자입니다.": "El respaldo ya está de guardia en otro puesto ese día.",
+  "자리": "Puesto",
+  "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "Para cada puesto, la guardia se reparte por peso entre las personas cuyo nivel encaja; es la suma de esas partes.",
 }
 };
 </script>
@@ -4136,8 +4348,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.24.0', APP_BUILD = '2026-11-29';
+const APP_VERSION = '1.25.0', APP_BUILD = '2026-11-29';
 const CHANGELOG = [
+  '1.25.0 하루 여러 명 배치: 요일(월~일)·공휴일마다 하루 1~3명과 자리(슬롯)별 레벨을 지정, 슬롯 이름 입력(예: 상급·하급). 레벨 4의 레벨 3 백업은 슬롯과 별도로 유지. 기대 근무수·DFI는 슬롯마다 자격자끼리 나눈 몫으로 계산. 달력·통계(슬롯별 열)·교체·끌어 놓기·출력·CSV(자리 열)·캘린더 파일([슬롯 이름] 이름)·QR(v2) 모두 지원. 기본값(매일 1명·모든 레벨)은 이전과 같은 결과',
   '1.24.0 캘린더 파일(.ics): 전체 또는 한 사람의 당직(백업 포함 선택)을 종일 일정 "[당직] 이름"·"[백업] 이름"으로 내려받아 구글·애플·아웃룩 캘린더로 가져오기. 구글은 가져오기 화면에서 넣을 캘린더를 고름. 공유받은 화면에도 [캘린더에 추가]',
   '1.23.1 바닥글의 [통계 보내지 않기] 체크박스 삭제(익명 통계 안내 문구는 유지)',
   '1.23.0 익명 사용 통계(GoatCounter, 쿠키 없음): 공개 사이트에서만 방문 수와 기능 사용 횟수(생성·출력·CSV·QR 공유·영상 등 이름만)를 셈. 명단·당직표 데이터는 보내지 않음. 바닥글에 안내와 [통계 보내지 않기]',
@@ -4422,7 +4635,7 @@ $('#guideDialog').addEventListener('close', () => { const v = $('#guideVideo'); 
 
 /* 엔진 소스를 메인 스레드에서도 평가해 둡니다 (달력 생성, DFI 재계산, Worker 대체 실행용). */
 const ENGINE_SRC = $('#engineSrc').textContent;
-const Engine = new Function(ENGINE_SRC + '\nreturn { simulate, computeDFI, buildCalendar, daysInMonth };')();
+const Engine = new Function(ENGINE_SRC + '\nreturn { simulate, computeDFI, buildCalendar, daysInMonth, slotMasks };')();
 
 /* ─────────────────────────── §1 내장 공휴일 ───────────────────────────
    기준일 2026-11-22. 관공서의 공휴일에 관한 규정과 우주항공청 2027년 월력요항 보도로 확인했습니다.
@@ -4553,8 +4766,32 @@ const Store = {
 function nextMonth(){ const t = new Date(); const m = t.getMonth() + 2; return m > 12 ? { y: t.getFullYear() + 1, m: 1 } : { y: t.getFullYear(), m }; }
 function defaultSettings(){
   const nm = nextMonth();
-  return { year: nm.y, month: nm.m, holidays: builtinStr(nm.y, nm.m), restW: 1, restH: 2, minDFI: 75 };
+  return { year: nm.y, month: nm.m, holidays: builtinStr(nm.y, nm.m), restW: 1, restH: 2, minDFI: 75, slots: defaultSlots() };
 }
+/**
+ * 하루 당직 인원·레벨 설정 (프로필마다 저장)
+ *   names[0..2] : 슬롯 이름 ('' = '당직 1' 등 기본 이름)
+ *   rows[0..7]  : 0~6 = 일~토, 7 = 공휴일. { n: 인원 1~3, m: [슬롯1, 슬롯2, 슬롯3 레벨 마스크] }
+ *                 마스크 1 = Lv1, 2 = Lv2, 4 = Lv3, 8 = Lv4 (15 = 모든 레벨). n보다 뒤의 마스크는 다시 늘릴 때를 위해 보관
+ */
+const SLOT_ROW_ORDER = [1, 2, 3, 4, 5, 6, 0, 7];        // 화면 순서: 월~일, 공휴일
+function defaultSlots(){ return { names: ['', '', ''], rows: Array.from({ length: 8 }, () => ({ n: 1, m: [15, 15, 15] })) }; }
+function normalizeSlots(x){
+  const d = defaultSlots();
+  if (!x || typeof x !== 'object') return d;
+  if (Array.isArray(x.names)) d.names = [0, 1, 2].map(i => String(x.names[i] == null ? '' : x.names[i]).slice(0, 20));
+  if (Array.isArray(x.rows)) d.rows = d.rows.map((r, i) => {
+    const y = x.rows[i]; if (!y || typeof y !== 'object') return r;
+    const n = Math.round(+y.n);
+    return { n: n >= 1 && n <= 3 ? n : 1, m: [0, 1, 2].map(k => { const v = Math.round(+(Array.isArray(y.m) ? y.m[k] : 15)); return v >= 0 && v <= 15 ? v : 15; }) };
+  });
+  return d;
+}
+/** 엔진용: pat[0..7] = 슬롯 마스크 배열 */
+const slotPat = sl => sl.rows.map(r => r.m.slice(0, r.n));
+/** 슬롯 이름 (빈칸이면 '당직 n'). 한 달 내내 1명이면 이름을 쓰지 않음 */
+const slotName = (sl, s) => (sl && sl.names && sl.names[s]) || t('당직 {n}', { n: s + 1 });
+const lvMaskText = m => [1, 2, 3, 4].filter(l => (m >> (l - 1)) & 1).join('·');
 /** 명단 1행의 기본값. 날짜 필드는 사용자가 입력한 원문 문자열 그대로 보관합니다(해석은 buildCfg에서). */
 function blankPerson(){ return { name: '', level: 3, weight: 1.0, wish: '', avail: '', avoid: '', wishDow: [0,0,0,0,0,0,0], exDow: [0,0,0,0,0,0,0], max: '' }; }
 
@@ -4613,6 +4850,7 @@ function normalizeSettings(s){
   if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12){ o.year = y; o.month = m; o.holidays = builtinStr(y, m); }
   if (s.holidays != null) o.holidays = String(s.holidays);
   for (const k in SLIDER_SPEC) if (s[k] !== '' && s[k] != null && !isNaN(+s[k])) o[k] = snapSetting(k, s[k]);
+  o.slots = normalizeSlots(s.slots);
   return o;
 }
 
@@ -4902,8 +5140,42 @@ function renderRangeLabels(){
 function renderSettings(){
   for (const k in SLIDER_SPEC) state.settings[k] = snapSetting(k, state.settings[k]);
   $$('[data-s]').forEach(el => { el.value = state.settings[el.dataset.s]; });
-  renderYM(); renderRangeLabels(); renderHolidayUI();
+  renderYM(); renderRangeLabels(); renderHolidayUI(); renderSlots();
 }
+/* ---- 하루 당직 인원·레벨 표 ---- */
+function renderSlots(){
+  if (!state.settings.slots) state.settings.slots = defaultSlots();
+  const sl = state.settings.slots, D = dowNames();
+  const head = `<tr><th></th><th>${esc(t('인원'))}</th>` + [0, 1, 2].map(s =>
+    `<th><input type="text" class="slot-name" data-slot-name="${s}" value="${esc(sl.names[s])}" placeholder="${esc(t('당직 {n}', { n: s + 1 }))}" aria-label="${esc(t('슬롯 {n} 이름', { n: s + 1 }))}" maxlength="20"></th>`).join('') + '</tr>';
+  const rows = SLOT_ROW_ORDER.map(ri => {
+    const r = sl.rows[ri], lab = ri === 7 ? t('공휴일') : D[ri], cls = ri === 7 ? 'pub' : ri === 0 ? 'sun' : ri === 6 ? 'sat' : '';
+    return `<tr class="${cls}"><td class="rowh">${esc(lab)}</td>` +
+      `<td><select data-slot-n="${ri}" aria-label="${esc(t('{day} 인원', { day: lab }))}">${[1, 2, 3].map(n => `<option value="${n}" ${r.n === n ? 'selected' : ''}>${esc(t('{n}명', { n }))}</option>`).join('')}</select></td>` +
+      [0, 1, 2].map(s => `<td class="${s >= r.n ? 'off' : ''}"><span class="lvsel" role="group" aria-label="${esc(t('{day} {slot} 레벨', { day: lab, slot: slotName(sl, s) }))}">` +
+        [1, 2, 3, 4].map(l => `<button type="button" data-slot-row="${ri}" data-slot="${s}" data-lv="${l}" aria-pressed="${!!((r.m[s] >> (l - 1)) & 1)}" title="${esc(t('Lv{n}', { n: l }))}">${l}</button>`).join('') +
+        '</span></td>').join('') + '</tr>';
+  }).join('');
+  $('#slotTbl').innerHTML = `<thead>${head}</thead><tbody>${rows}</tbody>`;
+}
+function slotsChanged(){ renderSlots(); scheduleSave(); }
+$('#slotTbl').addEventListener('change', e => {
+  const n = e.target.dataset.slotN; if (n == null) return;
+  state.settings.slots.rows[+n].n = +e.target.value; slotsChanged();
+});
+$('#slotTbl').addEventListener('input', e => {
+  const s = e.target.dataset.slotName; if (s == null) return;
+  state.settings.slots.names[+s] = e.target.value.slice(0, 20); scheduleSave();   // 이름 입력 중에는 표를 다시 그리지 않음(포커스 유지)
+});
+$('#slotTbl').addEventListener('click', e => {
+  const b = e.target.closest('[data-lv]'); if (!b) return;
+  const r = state.settings.slots.rows[+b.dataset.slotRow], s = +b.dataset.slot, bit = 1 << (+b.dataset.lv - 1);
+  r.m[s] ^= bit; slotsChanged();
+});
+const copyRow = targets => { const sl = state.settings.slots, src = sl.rows[1]; targets.forEach(i => { sl.rows[i] = { n: src.n, m: src.m.slice() }; }); slotsChanged(); };
+$('#slotCopyWk').addEventListener('click', () => { copyRow([2, 3, 4, 5]); toast(t('월요일 설정을 월~금에 적용했습니다.')); });
+$('#slotCopyAll').addEventListener('click', () => { copyRow([0, 2, 3, 4, 5, 6, 7]); toast(t('월요일 설정을 모든 날에 적용했습니다.')); });
+$('#slotReset').addEventListener('click', () => { const nm = state.settings.slots.names; state.settings.slots = defaultSlots(); state.settings.slots.names = nm; slotsChanged(); toast(t('매일 1명·모든 레벨로 되돌렸습니다.')); });
 /* data-s 입력칸 → state.settings (숫자·슬라이더는 숫자로, 빈칸은 ''로 보관) */
 $$('[data-s]').forEach(el => el.addEventListener('input', () => {
   const k = el.dataset.s, numeric = el.type === 'number' || el.type === 'range';
@@ -5051,7 +5323,11 @@ function dowGroup(idx, field, arr, ex){
 function rosterSummary(){
   if (!state.people.length) return '';
   const sum = state.people.reduce((a, p) => a + (p.max === '' || p.max == null ? UNLIMITED : +p.max), 0);
-  return t('총 {n}명 · 한도 합계 {sum} / {days}', { n: state.people.length, sum: sum >= UNLIMITED ? t('무제한 포함') : fmtDayCount(sum), days: fmtDayCount(curN()) });
+  const sl = state.settings.slots || defaultSlots(), y = +state.settings.year, m = +state.settings.month, N = curN();
+  let posN = 0; for (let d = 1; d <= N; d++){ const w = new Date(y, m - 1, d).getDay(), pub = parseDayList(state.settings.holidays, N).includes(d); posN += sl.rows[pub ? 7 : w].n; }
+  const sumTxt = sum >= UNLIMITED ? t('무제한 포함') : fmtDayCount(sum);
+  return posN === N ? t('총 {n}명 · 한도 합계 {sum} / {days}', { n: state.people.length, sum: sumTxt, days: fmtDayCount(N) })
+                    : t('총 {n}명 · 한도 합계 {sum} / 한 달 자리 {pos}개', { n: state.people.length, sum: sumTxt, pos: posN });
 }
 const emptyRow = () => `<tr class="empty-row"><td colspan="12">
   <div style="font-weight:600;margin-bottom:8px">${esc(t('명단이 비어 있습니다'))}</div>
@@ -5260,7 +5536,10 @@ function precheck(){
 
   // 1) 한도 합계 (엔진도 같은 조건으로 시작을 거부합니다)
   const sumMax = P.reduce((a, p) => a + Math.min(p.max, UNLIMITED), 0);
-  if (sumMax < N) err(t('월 최대 한도 합계({sum})가 {days}보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원을 추가하십시오.', { sum: fmtDayCount(sumMax), days: fmtDayCount(N) }));
+  const cal = Engine.buildCalendar(cfg.year, cfg.month, cfg.holidays), SM = Engine.slotMasks(cfg, cal);
+  let posN = 0; for (let d = 1; d <= N; d++) posN += SM[d].length;
+  if (posN !== N && sumMax < posN) err(t('월 최대 한도 합계({sum})가 한 달 전체 당직 자리 {n}개보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원·하루 당직 인원을 조정하십시오.', { sum: fmtDayCount(sumMax), n: posN }));
+  else if (sumMax < N) err(t('월 최대 한도 합계({sum})가 {days}보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원을 추가하십시오.', { sum: fmtDayCount(sumMax), days: fmtDayCount(N) }));
 
   // 2) 해석할 수 없는 입력, 빈 이름, 중복 이름 (원문 state.people 기준)
   const hb = parseDays(state.settings.holidays, N).bad;
@@ -5291,7 +5570,9 @@ function precheck(){
   const wishBy = new Map();
   P.forEach(p => p.wish.forEach(d => wishBy.set(d, (wishBy.get(d) || []).concat(p.name))));
   [...wishBy].sort((a, b) => a[0] - b[0]).forEach(([d, names]) => {
-    if (names.length > 1) warn(t('{d}일 희망자 {n}명({names}) — 1명만 반영됩니다.', { d, n: names.length, names: names.join(', ') }));
+    const k = SM[d] ? SM[d].length : 1;
+    if (names.length > k) warn(k === 1 ? t('{d}일 희망자 {n}명({names}) — 1명만 반영됩니다.', { d, n: names.length, names: names.join(', ') })
+                                       : t('{d}일 희망자 {n}명({names}) — {k}명까지만 반영됩니다.', { d, n: names.length, names: names.join(', '), k }));
   });
 
   // 5) 레벨 4 백업 구조
@@ -5306,6 +5587,17 @@ function precheck(){
     if (!P.some((p, i) => p.max > 0 && free(i) && (p.level < 4 || helper))) none.push(d);
   }
   if (none.length) err(t('{days}일에는 배정 가능한 사람이 없습니다(제외일·제외요일·한도). 미배정으로 남습니다.', { days: fmtDays(none) }));
+
+  // 7) 하루 당직 인원·레벨: 레벨을 하나도 고르지 않았거나 그 레벨의 근무자가 없는 슬롯
+  const sl = state.settings.slots || defaultSlots(), D = dowNames();
+  SLOT_ROW_ORDER.forEach(ri => {
+    const r = sl.rows[ri], lab = ri === 7 ? t('공휴일') : D[ri];
+    for (let s = 0; s < r.n; s++){
+      const m = r.m[s];
+      if (!m) err(t('{day} {slot}: 레벨을 하나 이상 고르십시오.', { day: lab, slot: slotName(sl, s) }));
+      else if (!P.some(p => (m >> (p.level - 1)) & 1)) err(t('{day} {slot}: Lv{lv}에 해당하는 근무자가 없어 이 자리는 비게 됩니다.', { day: lab, slot: slotName(sl, s), lv: lvMaskText(m) }));
+    }
+  });
   return items;
 }
 function renderPrecheck(){
@@ -5342,6 +5634,7 @@ function buildCfg(){
     restW: Math.max(0, +s.restW || 0), restH: Math.max(0, +s.restH || 0),
     minDFI: snapSetting('minDFI', s.minDFI),
     maxAttempts: MAX_ATTEMPTS, minAttempts: MIN_ATTEMPTS, targetHits: TARGET_HITS, timeLimitMs: TIME_LIMIT_MS,
+    slots: { pat: slotPat(s.slots || defaultSlots()), names: (s.slots || defaultSlots()).names.slice() },
     people: state.people.map((p, i) => Object.assign({
       name: (p.name || '').trim() || autoName(i), level: +p.level || 3,
       weight: Math.max(0.1, parseFloat(p.weight) || 1),
@@ -5390,7 +5683,7 @@ function onProgress(p){
  * 그래서 안 카드를 누르면 언제든 그 안의 처음 배정으로 돌아갈 수 있습니다.
  */
 function workingCopy(c){
-  return Object.assign({}, c, { duty: c.duty.slice(), assist: c.assist.slice(), unfilled: c.unfilled.slice(),
+  return Object.assign({}, c, { duty: c.duty.map(r => r.slice()), assist: c.assist.map(r => r.slice()), unfilled: c.unfilled.slice(),
                                 edited: new Set(), flags: new Set(), _stats: null });
 }
 /** 시뮬레이션 완료: 결과를 state.cands로 옮기고 화면을 그립니다. */
@@ -5617,22 +5910,41 @@ window.addEventListener('resize', () => { clearTimeout(runChartTimer); runChartT
  * 반환 배열은 근무자 명단에 입력한 순서(생성 당시 기준)이며, 명단 인덱스는 i에 있습니다.
  * 화면 통계표·인쇄 양식·CSV가 모두 이 순서를 따릅니다.
  */
+/* ---- 하루 여러 자리(슬롯) 공용 도우미 ----
+ * R.duty[d] = 그날 슬롯별 정규 당직자 배열, R.assist[d] = 같은 슬롯의 레벨 4 백업 배열 (-1 = 없음)
+ */
+const rowsMulti = R => { for (let d = 1; d <= R.cal.N; d++) if (R.duty[d].length > 1) return true; return false; };
+const worksOn = (R, d, k) => R.duty[d].indexOf(k) >= 0;
+const sameRow = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+const slotLabel = (R, s) => slotName(R.cfg.slots, s);
+/** 날짜·슬롯별 레벨 마스크 (설정이 없으면 모든 레벨) */
+const posMasks = R => { const M = Engine.slotMasks(R.cfg, R.cal); return d => M[d] || [15]; };
 function getStats(R){
   if (R._stats) return R._stats;
-  const P = R.cfg.people, W = P.reduce((a, p) => a + p.weight, 0) || 1;
-  let filled = 0; for (let d = 1; d <= R.cal.N; d++) if (R.duty[d] >= 0) filled++;
-  const st = P.map((p, i) => ({ i, name: p.name, level: p.level, mw: 0, thu: 0, fri: 0, sat: 0, sun: 0, pub: 0, total: 0, assist: 0, exp: filled * p.weight / W, diff: 0 }));
+  const P = R.cfg.people, W = P.reduce((a, p) => a + p.weight, 0) || 1, mk = posMasks(R), S = 3;
+  // 그룹(레벨 마스크)별 채운 자리 수 → 기대 근무수. 그룹이 하나이고 모두 자격자면 이전 공식과 같음
+  const gm = [], gFill = [];
+  let filled = 0;
   for (let d = 1; d <= R.cal.N; d++){
-    const day = R.cal.days[d], k = R.duty[d];
-    if (k >= 0){
-      const s = st[k]; s.total++;
-      // 공휴일이 우선, 그다음 요일별 분류 (공휴일인 토요일은 '공휴일'로 집계)
-      if (day.isPub) s.pub++; else if (day.dow === 6) s.sat++; else if (day.dow === 0) s.sun++;
-      else if (day.dow === 4) s.thu++; else if (day.dow === 5) s.fri++; else s.mw++;
-    }
-    if (R.assist[d] >= 0) st[R.assist[d]].assist++;
+    const row = R.duty[d], m = mk(d);
+    row.forEach((k, s) => { if (k < 0) return; filled++; const v = m[s] == null ? 15 : m[s]; let g = gm.indexOf(v); if (g < 0){ gm.push(v); gFill.push(0); g = gm.length - 1; } gFill[g]++; });
   }
-  st.forEach(s => { s.diff = s.total - s.exp; });
+  const elig = gm.map(v => P.map(p => (v >> (p.level - 1)) & 1)), gW = elig.map(e => { let w = 0; P.forEach((p, i) => { if (e[i]) w += p.weight; }); return w || 1; });
+  const single = gm.length <= 1 && (!gm.length || elig[0].every(Boolean));
+  const st = P.map((p, i) => ({ i, name: p.name, level: p.level, mw: 0, thu: 0, fri: 0, sat: 0, sun: 0, pub: 0, total: 0, assist: 0, bySlot: new Array(S).fill(0),
+    exp: single ? filled * p.weight / W : gm.reduce((e, v, g) => e + (elig[g][i] ? gFill[g] * p.weight / gW[g] : 0), 0), diff: 0 }));
+  for (let d = 1; d <= R.cal.N; d++){
+    const day = R.cal.days[d];
+    R.duty[d].forEach((k, s) => {
+      if (k < 0) return;
+      const x = st[k]; x.total++; x.bySlot[s]++;
+      // 공휴일이 우선, 그다음 요일별 분류 (공휴일인 토요일은 '공휴일'로 집계)
+      if (day.isPub) x.pub++; else if (day.dow === 6) x.sat++; else if (day.dow === 0) x.sun++;
+      else if (day.dow === 4) x.thu++; else if (day.dow === 5) x.fri++; else x.mw++;
+    });
+    R.assist[d].forEach(a => { if (a >= 0) st[a].assist++; });
+  }
+  st.forEach(x => { x.diff = x.total - x.exp; });
   return (R._stats = st);                         // 명단 순서 그대로 (정렬하지 않음)
 }
 const invalidate = R => { R._stats = null; };
@@ -5680,7 +5992,7 @@ function renderCandidates(){
   $('#candGrid').innerHTML = C.map((R, i) => {
     const st = getStats(R), tot = st.map(s => s.total), hol = st.map(s => s.sat + s.sun + s.pub);
     const asTot = st.reduce((a, s) => a + s.assist, 0);
-    const diffDays = []; for (let d = 1; d <= R.cal.N; d++) if (R.duty[d] !== base.duty[d]) diffDays.push(d);
+    const diffDays = []; for (let d = 1; d <= R.cal.N; d++) if (!sameRow(R.duty[d], base.duty[d])) diffDays.push(d);
     const D = R.dfi, sel = i === state.sel;
 
     const metrics = D.metrics.map((m, j) => {
@@ -5712,10 +6024,13 @@ function miniCalendar(R, diff){
   const first = R.cal.days[1].dow, P = R.cfg.people;
   let h = dowNames().map(d => `<div class="h">${d}</div>`).join('') + '<div class="c e"></div>'.repeat(first);
   for (let d = 1; d <= R.cal.N; d++){
-    const day = R.cal.days[d], k = R.duty[d], a = R.assist[d];
+    const day = R.cal.days[d];
     h += `<div class="c ${dayClass(day)} ${diff && diff.has(d) ? 'diff' : ''}"><span class="dn">${d}</span>` +
-      (k >= 0 ? `<span class="nm ${hlCls(k)}" data-pid="${k}">${esc(P[k].name)}</span>` : `<span class="nm" style="color:var(--bad)">${esc(t('미배정'))}</span>`) +
-      (a >= 0 ? `<span class="as">(${esc(P[a].name)})</span>` : '') + '</div>';
+      R.duty[d].map((k, s) => {
+        const a = R.assist[d][s];
+        return (k >= 0 ? `<span class="nm ${hlCls(k)}" data-pid="${k}">${esc(P[k].name)}</span>` : `<span class="nm" style="color:var(--bad)">${esc(t('미배정'))}</span>`) +
+               (a >= 0 ? `<span class="as">(${esc(P[a].name)})</span>` : '');
+      }).join('') + '</div>';
   }
   return `<div class="mini-cal2 ${state.hl >= 0 ? 'has-hl' : ''}">${h}</div>`;
 }
@@ -5723,28 +6038,32 @@ $('#btnMiniToggle').addEventListener('click', e => { e.stopPropagation(); state.
 
 /* ---- 13-2. 월간 달력 ---- */
 function renderCalendar(R){
-  const P = R.cfg.people, first = R.cal.days[1].dow;
+  const P = R.cfg.people, first = R.cal.days[1].dow, multi = rowsMulti(R);
   let h = dowNames().map((d, i) => `<div class="hd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('') + '<div class="cell empty"></div>'.repeat(first);
   const editLbl = esc(t('수정')), swapLbl = esc(t('수동 교체'));
   for (let d = 1; d <= R.cal.N; d++){
-    const day = R.cal.days[d], k = R.duty[d], a = R.assist[d];
+    const day = R.cal.days[d], row = R.duty[d], arow = R.assist[d];
     const hn = day.isPub ? holName(R.cfg.year, R.cfg.month, d) : '';
     const hs = day.isPub ? holShort(R.cfg.year, R.cfg.month, d) : '';     // 칸에는 짧은 이름(대체공휴일 → 대체)
     // 교체 후 규칙 위반으로 표시된 날: 이유는 그릴 때마다 현재 언어로 다시 만듦 (무시하면 표시에서 빠짐)
-    const fv = R.flags && R.flags.has(d) && k >= 0 ? ruleViolations(R, d, k, a) : [], fl = fv.length ? fv : null;
-    const cls = ['cell', dayClass(day), k < 0 ? 'unfilled' : '', R.edited.has(d) ? 'edited' : '', fl ? 'violate' : ''].join(' ');
+    const fv = R.flags && R.flags.has(d) ? dayViolations(R, d) : [], fl = fv.length ? fv : null;
+    const cls = ['cell', dayClass(day), row.some(k => k < 0) ? 'unfilled' : '', R.edited.has(d) ? 'edited' : '', fl ? 'violate' : '', multi ? 'multi' : ''].join(' ');
     // data-edited: 수정한 칸 오른쪽 아래 표시 글자 (CSS ::after가 attr()로 읽음)
     h += `<div class="${cls}" data-day="${d}"${R.edited.has(d) ? ` data-edited="${editLbl}"` : ''}${fl ? ` title="${esc('⚠️ ' + fl.join('\n⚠️ '))}"` : ''}><div class="cell-top">` +
          `<span class="dnum" title="${esc(hn)}">${d}${hn ? `<span class="hname">${esc(hs)}</span>` : ''}</span>` +
          `<button type="button" class="edit-btn no-print" data-edit="${d}" title="${swapLbl}" aria-label="${esc(t('{date} 수동 교체', { date: fmtMD(R.cfg.month, d) }))}">✎</button></div>`;
-    h += k >= 0
-      ? `<button type="button" class="nm-btn duty-name ${hlCls(k)}" data-pid="${k}" aria-pressed="${state.hl === k}">${esc(P[k].name)}</button>`
-      : `<span class="muted" style="color:var(--bad)">${esc(t('미배정'))}</span>`;
-    if (k >= 0 && P[k].level >= 4){
-      h += a >= 0
-        ? `<button type="button" class="nm-btn assist-name ${hlCls(a)}" data-pid="${a}" aria-pressed="${state.hl === a}">(${esc(P[a].name)})</button>`
-        : `<span class="assist-name" style="color:var(--bad)">${esc(t('(백업 없음)'))}</span>`;
-    }
+    row.forEach((k, s) => {
+      const tag = row.length > 1 ? `<span class="slot-tag">${esc(slotLabel(R, s))}</span>` : '';
+      h += `<div class="slot-line" data-slot="${s}">${tag}` + (k >= 0
+        ? `<button type="button" class="nm-btn duty-name ${hlCls(k)}" data-pid="${k}" data-slot="${s}" aria-pressed="${state.hl === k}">${esc(P[k].name)}</button>`
+        : `<span class="muted" style="color:var(--bad)">${esc(t('미배정'))}</span>`) + '</div>';
+      if (k >= 0 && P[k].level >= 4){
+        const a = arow[s];
+        h += a >= 0
+          ? `<button type="button" class="nm-btn assist-name ${hlCls(a)}" data-pid="${a}" aria-pressed="${state.hl === a}">(${esc(P[a].name)})</button>`
+          : `<span class="assist-name" style="color:var(--bad)">${esc(t('(백업 없음)'))}</span>`;
+      }
+    });
     if (fl) h += `<button type="button" class="ign-btn no-print" data-ignore="${d}" title="${esc(t('규칙 위반 표시를 지웁니다(배정은 그대로).'))}">${esc(t('무시'))}</button>`;
     h += '</div>';
   }
@@ -5760,9 +6079,13 @@ function statCols(){
 }
 function renderStats(R){
   const c = statCols(), th = (k, cls) => `<th${cls ? ` class="${cls}"` : ''}>${esc(c[k])}</th>`;
+  // 여러 명을 배치한 달: 슬롯별 근무수 열 (정규 열 뒤)
+  let nSlot = 1; for (let d = 1; d <= R.cal.N; d++) nSlot = Math.max(nSlot, R.duty[d].length);
+  const slotTh = nSlot > 1 ? [...Array(nSlot).keys()].map(s => `<th class="c-slot">${esc(slotLabel(R, s))}</th>`).join('') : '';
+  const slotTd = x => nSlot > 1 ? x.bySlot.slice(0, nSlot).map(v => `<td class="num">${v}</td>`).join('') : '';
   const thTip = (k, tt) => `<th data-tt="${tt}" tabindex="0">${esc(c[k])} <i class="tip-i">ⓘ</i></th>`;   // 기대·차이: 설명 툴팁
   const head = '<thead><tr>' + th('name') + th('level') + th('mw') + th('thu') + th('fri') + th('sat', 'c-sat') + th('sun', 'c-sun') + th('pub', 'c-sun') +
-               th('total') + thTip('exp', 'statExp') + thTip('diff', 'statDiff') + th('assist') + '</tr></thead>';
+               th('total') + slotTh + thTip('exp', 'statExp') + thTip('diff', 'statDiff') + th('assist') + '</tr></thead>';
   const num = v => `<td class="num">${v}</td>`;
   // 차이가 ±1 이상인 칸: 그 사람에게 해당하는 원인을 툴팁으로 (언어를 바꿔도 다시 만들도록 함수로 등록)
   const facts = rosterFacts(R);
@@ -5776,7 +6099,7 @@ function renderStats(R){
     `<tr data-row="${s.i}" class="${state.hl === s.i ? 'hl-row' : ''}">` +
     `<td><button type="button" class="nm-btn stats-name" data-pid="${s.i}">${esc(s.name)}</button></td>` + num(s.level) +
     num(s.mw) + num(s.thu) + num(s.fri) + num(s.sat) + num(s.sun) + num(s.pub) +
-    `<td class="num"><b>${s.total}</b></td>` + num(s.exp.toFixed(1)) +
+    `<td class="num"><b>${s.total}</b></td>` + slotTd(s) + num(s.exp.toFixed(1)) +
     diffCell(s) + num(s.assist) + '</tr>').join('') + '</tbody>';
 }
 
@@ -5871,12 +6194,14 @@ function rosterFacts(R){
  *   M3·M4는 만점으로 가정 → 실제 최고점은 이보다 낮을 수 있습니다(상한).
  */
 function scoreCeiling(R){
-  const P = R.cfg.people, n = P.length, N = R.cal.N, filled = N - R.unfilled.length;
+  const P = R.cfg.people, n = P.length;
+  let posN = 0, filled = 0, H = 0;
+  for (let d = 1; d <= R.cal.N; d++) R.duty[d].forEach(k => { posN++; if (k >= 0){ filled++; if (R.cal.days[d].isHol) H++; } });
   if (!n || !filled) return 0;
-  const W = P.reduce((a, p) => a + p.weight, 0) || 1, exp = P.map(p => filled * p.weight / W);
+  const exp = getStats(R).map(x => x.exp);                 // 슬롯 그룹을 반영한 기대 근무수
   const cnt = exp.map(Math.floor);
   let rem = filled - cnt.reduce((a, b) => a + b, 0);
-  exp.map((e, i) => [e - Math.floor(e), i]).sort((a, b) => b[0] - a[0]).slice(0, rem).forEach(([, i]) => cnt[i]++);
+  exp.map((e, i) => [e - Math.floor(e), i]).sort((a, b) => b[0] - a[0]).slice(0, Math.max(0, rem)).forEach(([, i]) => cnt[i]++);
   // 월 최대 한도를 넘는 몫은 여유 있는 사람에게 (기대보다 많이 모자란 순서로) 옮김
   let extra = 0; P.forEach((p, i) => { if (cnt[i] > p.max){ extra += cnt[i] - p.max; cnt[i] = p.max; } });
   while (extra > 0){
@@ -5884,11 +6209,10 @@ function scoreCeiling(R){
     if (best < 0) break; cnt[best]++; extra--;
   }
   const rmse = Math.sqrt(cnt.reduce((a, c, i) => a + (c - exp[i]) ** 2, 0) / n);
-  const H = R.cal.days.filter((d, k) => k > 0 && d.isHol && R.duty[k] >= 0).length, r = H % n;
-  const holSD = Math.sqrt(r * (n - r)) / n;
+  const r = H % n, holSD = Math.sqrt(r * (n - r)) / n;
   const work = cnt.filter(c => c > 0), dowSD = work.length ? work.reduce((a, c) => { const q = c % 7; return a + Math.sqrt(q * (7 - q)) / 7; }, 0) / work.length : 0;
   const raw = Math.max(0, 25 - rmse * 8) + Math.max(0, 25 - holSD * 12) + 20 + 15 + Math.max(0, 15 - dowSD * 5);
-  return Math.round(raw * filled / N * 10) / 10;
+  return Math.round(raw * filled / posN * 10) / 10;
 }
 
 /** 목표 미달 원인 목록: [{text, fix}] (현재 언어) + 추정 상한 ub */
@@ -5941,7 +6265,8 @@ function diagnose(R){
       else add(t('근무 간격이 고르지 않습니다. 가능일·희망일이 한쪽 기간에 몰려 있거나 배정 제외일이 짧으면 근무가 붙어서 배정됩니다.'), t('가능일 범위를 넓히거나 배정 제외일을 1일 늘리십시오.'));
     } else if (x.key === 'M5'){
       const k = P.filter(p => p.wishDow.some(Boolean) || p.exDow.some(Boolean)).length;
-      const avg = (N - R.unfilled.length) / Math.max(1, n);
+      let filledPos = 0; for (let d = 1; d <= N; d++) R.duty[d].forEach(k => { if (k >= 0) filledPos++; });
+      const avg = filledPos / Math.max(1, n);
       add(t('1인당 근무가 평균 {a}회로 적거나 희망·제외요일 지정이 많아 특정 요일에 몰렸습니다(요일 지정 {k}명).', { a: e1(avg), k }),
           t('희망요일·제외요일 지정을 줄이십시오. 1인당 근무가 적은 달은 이 점수가 낮게 나오는 것이 정상입니다.'));
     }
@@ -5969,7 +6294,9 @@ function personCauses(R, f){
   }
   return out;
 }
-DYN_TIPS.statExp = () => ({ t: t('기대 근무수'), items: [t('배정된 날 수 × 본인 가중치 ÷ 전체 가중치 합입니다.'), t("가중치에 비례한 '공정한 몫'이며, DFI M1이 이 값과 실제 근무수의 차이로 계산됩니다.")] });
+DYN_TIPS.statExp = () => ({ t: t('기대 근무수'), items: [state.result && rowsMulti(state.result)
+      ? t('자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.')
+      : t('배정된 날 수 × 본인 가중치 ÷ 전체 가중치 합입니다.'), t("가중치에 비례한 '공정한 몫'이며, DFI M1이 이 값과 실제 근무수의 차이로 계산됩니다.")] });
 DYN_TIPS.statDiff = () => ({ t: t('차이 = 실제 − 기대'), items: [t('±1 이상이면 색으로 표시합니다(주황: 많음, 파랑: 적음).'),
   t('<b>적게</b> 배정되는 경우: 월 최대 한도가 기대보다 낮음 · 제외일·제외요일이 많음 · 레벨 4(백업 있는 날만) · 배정 제외일 때문에 연속 배정이 막힘 · 다른 사람의 희망일에 밀림'),
   t('<b>많이</b> 배정되는 경우: 희망일·희망요일이 많음 · 레벨 1(배정 제외일 미적용)이라 빈 날을 채움 · 다른 사람들의 제약으로 남은 날을 떠맡음')],
@@ -5981,7 +6308,12 @@ function renderHlInfo(R){
   const box = $('#hlInfo'), k = state.hl;
   if (k < 0 || !R.cfg.people[k]){ box.classList.add('hidden'); return; }
   const dd = [], aa = [];
-  for (let d = 1; d <= R.cal.N; d++){ if (R.duty[d] === k) dd.push(d); if (R.assist[d] === k) aa.push(d); }
+  const multi = rowsMulti(R);
+  for (let d = 1; d <= R.cal.N; d++){
+    const s = R.duty[d].indexOf(k);
+    if (s >= 0) dd.push(multi && R.duty[d].length > 1 ? `${d}(${slotLabel(R, s)})` : d);
+    if (R.assist[d].indexOf(k) >= 0) aa.push(d);
+  }
   // 복사되는 문구도 현재 언어로 만듭니다.
   const text = t('{ym} 당직 {name}: {days} (정규 {n}회)', { ym: fmtYM(R.cfg.year, R.cfg.month), name: R.cfg.people[k].name, days: dd.length ? dayList(dd.join(', ')) : t('없음'), n: dd.length }) +
                (aa.length ? ' · ' + t('백업 {days} ({n}회)', { days: dayList(aa.join(', ')), n: aa.length }) : '');
@@ -6061,45 +6393,53 @@ $('#results').addEventListener('keydown', e => {
    규칙 위반이 있어도 적용은 허용하되 경고를 보여 줍니다. 적용 후 DFI를 다시 계산하고 실행 취소를 제공합니다. */
 let editDay = 0;
 function openEdit(d){
-  const R = state.result, day = R.cal.days[d]; editDay = d;
+  const R = state.result, day = R.cal.days[d], ns = R.duty[d].length; editDay = d;
   $('#editTitle').textContent = t('{date} ({dow}) 수동 교체', { date: fmtMD(R.cfg.month, d),
     dow: dowNames()[day.dow] + (day.isPub ? '·' + holName(R.cfg.year, R.cfg.month, d) : '') });
-  $('#editDuty').innerHTML = `<option value="-1">${esc(t('— 미배정 —'))}</option>` +
-    R.cfg.people.map((p, i) => `<option value="${i}" ${R.duty[d] === i ? 'selected' : ''}>${esc(p.name)} ${esc(t('(Lv{n})', { n: p.level }))}</option>`).join('');
-  fillAssist(); checkEdit();
+  // 자리마다 정규 당직자·백업 선택칸. 첫 자리는 이전과 같은 id(editDuty·editAssist)
+  const id = (base, s) => s ? base + s : base;
+  $('#editRows').innerHTML = R.duty[d].map((k, s) =>
+    `<div class="field" style="margin-top:${s ? 10 : 0}px"><label for="${id('editDuty', s)}">${ns > 1 ? esc(slotLabel(R, s)) + ' — ' : ''}${esc(t('정규 당직자'))}</label>` +
+    `<select id="${id('editDuty', s)}" class="ed-duty" data-s="${s}"><option value="-1">${esc(t('— 미배정 —'))}</option>` +
+    R.cfg.people.map((p, i) => `<option value="${i}" ${k === i ? 'selected' : ''}>${esc(p.name)} ${esc(t('(Lv{n})', { n: p.level }))}</option>`).join('') + '</select></div>' +
+    `<div class="field" id="${id('editAssistWrap', s)}" style="margin-top:6px"><label for="${id('editAssist', s)}">${esc(t('백업 (레벨 3)'))}</label><select id="${id('editAssist', s)}" class="ed-assist" data-s="${s}"></select></div>`).join('');
+  for (let s = 0; s < ns; s++) fillAssist(s);
+  checkEdit();
   $('#editDialog').showModal();
 }
 /** 정규 당직자가 레벨 4일 때만 백업 선택칸을 보여 줍니다. */
-function fillAssist(){
-  const R = state.result, k = +$('#editDuty').value;
-  const need = k >= 0 && R.cfg.people[k].level >= 4;
-  $('#editAssistWrap').classList.toggle('hidden', !need);
+function fillAssist(s = 0){
+  const R = state.result, sel = $(s ? '#editDuty' + s : '#editDuty'), k = +sel.value;
+  const need = k >= 0 && R.cfg.people[k].level >= 4, wrap = $(s ? '#editAssistWrap' + s : '#editAssistWrap');
+  wrap.classList.toggle('hidden', !need);
   if (!need) return;
-  const cur = R.assist[editDay];
-  $('#editAssist').innerHTML = `<option value="-1">${esc(t('— 없음 —'))}</option>` +
+  const cur = R.assist[editDay][s];
+  $(s ? '#editAssist' + s : '#editAssist').innerHTML = `<option value="-1">${esc(t('— 없음 —'))}</option>` +
     R.cfg.people.map((p, i) => p.level === 3 ? `<option value="${i}" ${cur === i ? 'selected' : ''}>${esc(p.name)}</option>` : '').join('');
 }
 /**
  * d일에 정규 k(백업 a)를 두면 어기는 처음 규칙 목록 (엔진 1단계 조건과 같은 기준).
  * R.duty의 다른 날 배정을 기준으로 한도·배정 제외일을 셉니다. 빈 배열이면 규칙에 맞습니다.
  */
-function ruleViolations(R, d, k, a){
+function ruleViolations(R, d, k, a, s = 0){
   const w = [];
   if (k >= 0){
-    const p = R.cfg.people[k], day = R.cal.days[d];
+    const p = R.cfg.people[k], day = R.cal.days[d], m = posMasks(R)(d)[s];
+    if (m != null && !((m >> (p.level - 1)) & 1)) w.push(t('이 자리는 Lv{lv}만 배정합니다.', { lv: lvMaskText(m) }));
+    if (R.duty[d].some((x, i) => i !== s && x === k) || R.assist[d].indexOf(k) >= 0) w.push(t('같은 날 다른 자리에도 배정되어 있습니다.'));
     if (p.avoid.includes(d)) w.push(t('제외일입니다.'));
     if (p.exDow[day.dow]) w.push(t('제외요일입니다.'));
-    const cnt = R.duty.filter((x, i) => i !== d && x === k).length + 1;
+    let cnt = 1; for (let j = 1; j <= R.cal.N; j++) R.duty[j].forEach((x, i) => { if (x === k && !(j === d && i === s)) cnt++; });
     if (cnt > p.max) w.push(t('월 최대 한도({max}) 초과: {n}회', { max: p.max, n: cnt }));
     if (p.level !== 1){
       // 앞쪽 가장 가까운 근무와의 간격 (앞 근무가 휴일이면 restH 적용)
-      for (let j = d - 1; j >= 1; j--) if (R.duty[j] === k){
+      for (let j = d - 1; j >= 1; j--) if (worksOn(R, j, k)){
         const rest = R.cal.days[j].isHol ? R.cfg.restH : R.cfg.restW;
         if (d - j <= rest) w.push(t('배정 제외일 위반: {j}일 당직 후 {rest}일간 제외 기간입니다 ({k}일째).', { j, rest, k: d - j }));
         break;
       }
       // 뒤쪽 가장 가까운 근무와의 간격 (오늘이 휴일이면 restH 적용)
-      for (let j = d + 1; j <= R.cal.N; j++) if (R.duty[j] === k){
+      for (let j = d + 1; j <= R.cal.N; j++) if (worksOn(R, j, k)){
         const rest = day.isHol ? R.cfg.restH : R.cfg.restW;
         if (j - d <= rest) w.push(t('배정 제외일 위반: 이 날 당직 후 {rest}일간 제외 기간에 {j}일 당직이 있습니다.', { rest, j }));
         break;
@@ -6107,26 +6447,41 @@ function ruleViolations(R, d, k, a){
     }
     if (p.level >= 4){
       if (a < 0) w.push(t('레벨 4는 백업이 필요합니다.'));
-      else if (R.duty[d - 1] === a) w.push(t('백업이 전날 정규 당직자입니다.'));
+      else if (d > 1 && worksOn(R, d - 1, a)) w.push(t('백업이 전날 정규 당직자입니다.'));
+      else if (worksOn(R, d, a)) w.push(t('백업이 같은 날 다른 자리의 당직자입니다.'));
     }
   }
   return w;
 }
+/** 그날 모든 자리의 규칙 위반 (여러 자리면 '슬롯 이름: ' 머리말) */
+function dayViolations(R, d){
+  const row = R.duty[d], out = [];
+  row.forEach((k, s) => { if (k >= 0) ruleViolations(R, d, k, R.assist[d][s], s).forEach(x => out.push(row.length > 1 ? slotLabel(R, s) + ': ' + x : x)); });
+  return out;
+}
 /** 대화상자에서 고른 사람이 규칙을 어기는지 표시 */
 function checkEdit(){
-  const R = state.result, w = ruleViolations(R, editDay, +$('#editDuty').value, +$('#editAssist').value);
+  const R = state.result, d = editDay, ns = R.duty[d].length;
+  // 대화상자에서 고른 값으로 그날 배정을 임시로 바꿔 점검
+  const sv = R.duty[d], sa = R.assist[d];
+  R.duty[d] = [...$$('#editRows .ed-duty')].map(x => +x.value);
+  R.assist[d] = R.duty[d].map((k, s) => (k >= 0 && R.cfg.people[k].level >= 4) ? +($(s ? '#editAssist' + s : '#editAssist').value || -1) : -1);
+  const w = dayViolations(R, d);
+  R.duty[d] = sv; R.assist[d] = sa;
   $('#editWarn').innerHTML = w.length ? '⚠️ ' + w.map(esc).join('<br>⚠️ ') + `<br><span class="muted">${esc(t('경고가 있어도 적용할 수 있습니다. 적용 후 실행 취소할 수 있습니다.'))}</span>` : '';
 }
-$('#editDuty').addEventListener('change', () => { fillAssist(); checkEdit(); });
-$('#editAssist').addEventListener('change', checkEdit);
+$('#editRows').addEventListener('change', e => {
+  if (e.target.classList.contains('ed-duty')) fillAssist(+e.target.dataset.s);
+  checkEdit();
+});
 $('#editCancel').addEventListener('click', () => $('#editDialog').close());
 $('#editApply').addEventListener('click', () => {
-  const R = state.result, d = editDay, k = +$('#editDuty').value;
+  const R = state.result, d = editDay;
   track('swap-edit');
   // 실행 취소용 스냅샷 (배열·Set은 복사본으로)
   const snap = snapshot(R);
-  R.duty[d] = k;
-  R.assist[d] = (k >= 0 && R.cfg.people[k].level >= 4) ? +$('#editAssist').value : -1;
+  R.duty[d] = [...$$('#editRows .ed-duty')].map(x => +x.value);
+  R.assist[d] = R.duty[d].map((k, s) => (k >= 0 && R.cfg.people[k].level >= 4) ? +($(s ? '#editAssist' + s : '#editAssist').value || -1) : -1);
   afterChange(R, [d]);
   $('#editDialog').close(); renderResults();
   const before = snap.dfi.total.toFixed(1), after = R.dfi.total.toFixed(1);
@@ -6137,7 +6492,7 @@ $('#editApply').addEventListener('click', () => {
 
 /* ---- 14-2. 수동 변경 공용: 스냅샷(실행 취소)·재계산·위반 표시 ---- */
 function snapshot(R){
-  return { duty: R.duty.slice(), assist: R.assist.slice(), unfilled: R.unfilled.slice(), edited: new Set(R.edited),
+  return { duty: R.duty.map(r => r.slice()), assist: R.assist.map(r => r.slice()), unfilled: R.unfilled.slice(), edited: new Set(R.edited),
            flags: new Set(R.flags || []), dfi: R.dfi };
 }
 /**
@@ -6146,26 +6501,27 @@ function snapshot(R){
  * [무시]로 지운 날은 다시 바꾸지 않는 한 표시하지 않습니다.
  */
 function afterChange(R, days){
-  R.unfilled = []; for (let i = 1; i <= R.cal.N; i++) if (R.duty[i] < 0) R.unfilled.push(i);
+  R.unfilled = []; for (let i = 1; i <= R.cal.N; i++) if (R.duty[i].some(k => k < 0)) R.unfilled.push(i);
   days.forEach(d => R.edited.add(d));
   if (!R.flags) R.flags = new Set();
   new Set([...days, ...R.flags]).forEach(d => {
-    const bad = R.duty[d] >= 0 && ruleViolations(R, d, R.duty[d], R.assist[d]).length > 0;
+    const bad = dayViolations(R, d).length > 0;
     bad ? R.flags.add(d) : R.flags.delete(d);
   });
   R.dfi = Engine.computeDFI(R.cfg, R.cal, R.duty, R.assist);
   invalidate(R);
 }
 /** d1과 d2의 배정을 맞바꿉니다. 레벨 4의 백업은 그 사람과 함께 옮깁니다. */
-function swapDays(d1, d2){
-  const R = state.result; if (!R || d1 === d2) return;
+function swapDays(d1, d2, s1 = 0, s2 = s1){
+  const R = state.result; if (!R || (d1 === d2 && s1 === s2)) return;
+  if (s1 >= R.duty[d1].length || s2 >= R.duty[d2].length) return;
   track('swap-drag');
   const snap = snapshot(R);
-  [R.duty[d1], R.duty[d2]] = [R.duty[d2], R.duty[d1]];
-  [R.assist[d1], R.assist[d2]] = [R.assist[d2], R.assist[d1]];
-  afterChange(R, [d1, d2]);
+  [R.duty[d1][s1], R.duty[d2][s2]] = [R.duty[d2][s2], R.duty[d1][s1]];
+  [R.assist[d1][s1], R.assist[d2][s2]] = [R.assist[d2][s2], R.assist[d1][s1]];   // 레벨 4의 백업은 그 사람과 함께 이동
+  afterChange(R, d1 === d2 ? [d1] : [d1, d2]);
   renderResults();
-  const bad = [d1, d2].filter(d => R.flags.has(d));
+  const bad = [...new Set([d1, d2])].filter(d => R.flags.has(d));
   if (bad.length) toast(t('규칙에 어긋나는 날을 빨간 테두리로 표시했습니다: {days}일. 마우스를 올리면 이유가 보이고, [무시]를 누르면 표시가 사라집니다.', { days: bad.join(', ') }));
   const before = snap.dfi.total.toFixed(1), after = R.dfi.total.toFixed(1);
   showUndo(() => t('{a}일 ↔ {b}일 맞바꿈 · DFI {x} → {y}', { a: d1, b: d2, x: before, y: after }), () => {
@@ -6189,8 +6545,10 @@ $('#cal').addEventListener('click', e => {
 const dnd = { st: null };
 function dndCellAt(x, y){
   const el = document.elementFromPoint(x, y);
-  const c = el && el.closest('#cal .cell[data-day]');
-  return c ? +c.dataset.day : 0;
+  const c = el && el.closest('#cal .cell[data-day]'); if (!c) return { d: 0, s: 0 };
+  const ln = el.closest('.slot-line'), d = +c.dataset.day, n = state.result.duty[d].length;
+  const s = ln ? +ln.dataset.slot : (dnd.st && dnd.st.slot < n ? dnd.st.slot : 0);
+  return { d, s };
 }
 function dndStart(){
   const s = dnd.st; s.on = true;
@@ -6204,11 +6562,14 @@ function dndStart(){
 function dndMove(x, y){
   const s = dnd.st; s.x = x; s.y = y; if (!s.on) return;
   s.ghost.style.left = x + 'px'; s.ghost.style.top = y + 'px';
-  const d = dndCellAt(x, y), to = d && d !== s.from ? d : 0;
-  if (to !== s.over){
-    $$('#cal .drop-target').forEach(c => c.classList.remove('drop-target'));
-    if (to){ const c = $(`#cal .cell[data-day="${to}"]`); c && c.classList.add('drop-target'); }
-    s.over = to;
+  const at = dndCellAt(x, y), to = at.d && !(at.d === s.from && at.s === s.slot) ? at.d : 0, ts = to ? at.s : 0;
+  if (to !== s.over || ts !== s.overSlot){
+    $$('#cal .drop-target, #cal .drop-slot').forEach(c => c.classList.remove('drop-target', 'drop-slot'));
+    if (to){
+      const c = $(`#cal .cell[data-day="${to}"]`); c && c.classList.add('drop-target');
+      const ln = c && c.querySelector(`.slot-line[data-slot="${ts}"]`); if (ln && state.result.duty[to].length > 1) ln.classList.add('drop-slot');
+    }
+    s.over = to; s.overSlot = ts;
   }
 }
 function dndEnd(drop){
@@ -6216,16 +6577,16 @@ function dndEnd(drop){
   clearTimeout(s.timer);
   if (!s.on) return;
   s.ghost.remove(); document.body.classList.remove('dnd-on');
-  $$('#cal .drop-target, #cal .drag-src').forEach(c => c.classList.remove('drop-target', 'drag-src'));
+  $$('#cal .drop-target, #cal .drag-src, #cal .drop-slot').forEach(c => c.classList.remove('drop-target', 'drag-src', 'drop-slot'));
   dnd.suppressClick = true; setTimeout(() => { dnd.suppressClick = false; }, 0);
-  if (drop && s.over) swapDays(s.from, s.over);   // 다시 그리면서 강조 안내 줄도 그림
+  if (drop && s.over) swapDays(s.from, s.over, s.slot, s.overSlot);   // 다시 그리면서 강조 안내 줄도 그림
   else renderHlInfo(state.result);
 }
 $('#cal').addEventListener('pointerdown', e => {
   const nm = e.target.closest('.duty-name'); if (!nm || e.button > 0 || !state.result) return;
   const cell = nm.closest('.cell[data-day]'); if (!cell) return;
   const touch = e.pointerType !== 'mouse';
-  dnd.st = { from: +cell.dataset.day, pid: +nm.dataset.pid, name: nm.textContent, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch, on: false, over: 0 };
+  dnd.st = { from: +cell.dataset.day, slot: +(nm.dataset.slot || 0), overSlot: 0, pid: +nm.dataset.pid, name: nm.textContent, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch, on: false, over: 0 };
   if (touch) dnd.st.timer = setTimeout(() => { if (dnd.st && !dnd.st.on) dndStart(); }, 350);
 });
 document.addEventListener('pointermove', e => {
@@ -6311,14 +6672,20 @@ function buildCSV(R){
   const P = R.cfg.people, ym = `${R.cfg.year}-${pad2(R.cfg.month)}`, D = dowNames(), c = statCols();
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
   const line = arr => arr.map(q).join(',');
-  const L = [line([t('날짜'), t('요일'), t('구분'), t('정규 당직자'), t('레벨'), t('백업')])];
+  const multi = rowsMulti(R);
+  const L = [line([t('날짜'), t('요일'), t('구분')].concat(multi ? [t('자리')] : [], [t('정규 당직자'), t('레벨'), t('백업')]))];
   for (let d = 1; d <= R.cal.N; d++){
-    const day = R.cal.days[d], k = R.duty[d], a = R.assist[d];
-    L.push(line([`${ym}-${pad2(d)}`, D[day.dow], day.isPub ? holName(R.cfg.year, R.cfg.month, d) : day.isWkd ? t('주말') : t('평일'),
-      k >= 0 ? P[k].name : t('미배정'), k >= 0 ? P[k].level : '', a >= 0 ? P[a].name : '']));
+    const day = R.cal.days[d];
+    R.duty[d].forEach((k, s) => {
+      const a = R.assist[d][s];
+      L.push(line([`${ym}-${pad2(d)}`, D[day.dow], day.isPub ? holName(R.cfg.year, R.cfg.month, d) : day.isWkd ? t('주말') : t('평일')].concat(multi ? [slotLabel(R, s)] : [],
+        [k >= 0 ? P[k].name : t('미배정'), k >= 0 ? P[k].level : '', a >= 0 ? P[a].name : ''])));
+    });
   }
-  L.push('', line([c.name, c.level, c.mw, c.thu, c.fri, c.sat, c.sun, c.pub, c.total, c.exp, c.diff, c.assist]));
-  getStats(R).forEach(s => L.push(line([s.name, s.level, s.mw, s.thu, s.fri, s.sat, s.sun, s.pub, s.total, s.exp.toFixed(1), s.diff.toFixed(1), s.assist])));
+  let nSlot = 1; for (let d = 1; d <= R.cal.N; d++) nSlot = Math.max(nSlot, R.duty[d].length);
+  const slotH = nSlot > 1 ? [...Array(nSlot).keys()].map(s => slotLabel(R, s)) : [];
+  L.push('', line([c.name, c.level, c.mw, c.thu, c.fri, c.sat, c.sun, c.pub, c.total].concat(slotH, [c.exp, c.diff, c.assist])));
+  getStats(R).forEach(s => L.push(line([s.name, s.level, s.mw, s.thu, s.fri, s.sat, s.sun, s.pub, s.total].concat(nSlot > 1 ? s.bySlot.slice(0, nSlot) : [], [s.exp.toFixed(1), s.diff.toFixed(1), s.assist]))));
   L.push('', [q('DFI'), R.dfi.total.toFixed(1), q(R.dfi.grade)].join(','));
   R.dfi.metrics.forEach(m => L.push([q(m.key + ' ' + metricText(m).name), m.score.toFixed(2), m.max].join(',')));
   return '\ufeff' + L.join('\r\n');
@@ -6361,6 +6728,8 @@ table.ps-cal{width:100%;border-collapse:collapse;table-layout:fixed}
 .ps-n{font-size:17px;font-weight:700;margin-top:2px;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
 .ps-n.long{font-size:14px} .ps-n.xlong{font-size:12px}   /* 긴 이름은 칸(약 25.7mm)을 넘지 않도록 한 단계씩 축소 */
 .ps-a{font-size:11.5px;color:#444;line-height:1.2}
+.ps-n.multi{font-size:13px;margin-top:1px} .ps-n.multi.long{font-size:11.5px} .ps-n.multi.xlong{font-size:10px}
+.ps-slot{font-size:8px;font-weight:600;color:#555;border:1px solid #999;border-radius:3px;padding:0 2px;margin-right:3px;vertical-align:middle}
 .ps-n.hl{font-weight:900;background:#ffe082;padding:0 2px}
 .ps-n.dim{color:#888;font-weight:400}
 .ps-legend{font-size:9px;margin-top:1.5mm;color:#333}
@@ -6403,13 +6772,16 @@ function buildPrintBody(){
   // 달력: 7칸씩 끊어 표로 구성. 6주짜리 달은 칸 높이를 줄여 1장을 유지합니다.
   const cells = Array(R.cal.days[1].dow).fill('<td class="blank"></td>');
   for (let d = 1; d <= R.cal.N; d++){
-    const day = R.cal.days[d], k = R.duty[d], a = R.assist[d];
+    const day = R.cal.days[d], row = R.duty[d], ns = row.length;
     let c = `<td class="${dayClass(day)}"><div class="ps-d">${d}${day.isPub ? `<span class="h">${esc(holName(R.cfg.year, R.cfg.month, d))}</span>` : ''}</div>`;
-    if (k >= 0){
-      const nc = (o.hl ? (k === state.hl ? 'hl' : 'dim') : '') + ' ' + nameSizeCls(P[k].name);
-      c += `<div class="ps-n ${nc}">${esc(P[k].name)}</div>`;
-      if (P[k].level >= 4) c += `<div class="ps-a">(${esc(t('백업: {name}', { name: a >= 0 ? P[a].name : t('없음') }))})</div>`;
-    } else c += `<div class="ps-n" style="color:#c62828">${esc(t('미배정'))}</div>`;
+    row.forEach((k, s) => {
+      const a = R.assist[d][s], tag = ns > 1 ? `<span class="ps-slot">${esc(slotLabel(R, s))}</span>` : '';
+      if (k >= 0){
+        const nc = (o.hl ? (k === state.hl ? 'hl' : 'dim') : '') + ' ' + nameSizeCls(P[k].name) + (ns > 1 ? ' multi' : '');
+        c += `<div class="ps-n ${nc}">${tag}${esc(P[k].name)}</div>`;
+        if (P[k].level >= 4) c += `<div class="ps-a">(${esc(t('백업: {name}', { name: a >= 0 ? P[a].name : t('없음') }))})</div>`;
+      } else c += `<div class="ps-n${ns > 1 ? ' multi' : ''}" style="color:#c62828">${tag}${esc(t('미배정'))}</div>`;
+    });
     cells.push(c + '</td>');
   }
   while (cells.length % 7) cells.push('<td class="blank"></td>');
@@ -6425,9 +6797,12 @@ function buildPrintBody(){
     html += `<div class="ps-grid ${o.stats && o.dfi ? '' : 'one'}">`;
     if (o.stats){
       const c = statCols(), th = (k, cls) => `<th${cls ? ` class="${cls}"` : ''}>${esc(c[k])}</th>`;
+      let nSlot = 1; for (let d = 1; d <= R.cal.N; d++) nSlot = Math.max(nSlot, R.duty[d].length);
+      const sth = nSlot > 1 ? [...Array(nSlot).keys()].map(k => `<th>${esc(slotLabel(R, k))}</th>`).join('') : '';
       html += `<div><h2>${esc(t('근무자별 통계'))}</h2><table class="ps-tbl ps-stat"><thead><tr>` + th('name') + `<th>${esc(t('Lv'))}</th>` + th('mw') + th('thu') + th('fri') +
-        th('sat', 'c-sat') + th('sun', 'c-sun') + th('pub', 'c-sun') + th('total') + th('assist') + '</tr></thead><tbody>' +
-        getStats(R).map(s => `<tr class="${o.hl && s.i === state.hl ? 'hl' : ''}"><td title="${esc(s.name)}">${esc(s.name)}</td><td>${s.level}</td><td>${s.mw}</td><td>${s.thu}</td><td>${s.fri}</td><td>${s.sat}</td><td>${s.sun}</td><td>${s.pub}</td><td><b>${s.total}</b></td><td>${s.assist}</td></tr>`).join('') +
+        th('sat', 'c-sat') + th('sun', 'c-sun') + th('pub', 'c-sun') + th('total') + sth + th('assist') + '</tr></thead><tbody>' +
+        getStats(R).map(s => `<tr class="${o.hl && s.i === state.hl ? 'hl' : ''}"><td title="${esc(s.name)}">${esc(s.name)}</td><td>${s.level}</td><td>${s.mw}</td><td>${s.thu}</td><td>${s.fri}</td><td>${s.sat}</td><td>${s.sun}</td><td>${s.pub}</td><td><b>${s.total}</b></td>` +
+          (nSlot > 1 ? s.bySlot.slice(0, nSlot).map(v => `<td>${v}</td>`).join('') : '') + `<td>${s.assist}</td></tr>`).join('') +
         '</tbody></table></div>';
     }
     if (o.dfi){
@@ -6520,11 +6895,14 @@ function icsFold(line){
 const ymd = dt => `${dt.getFullYear()}${pad2(dt.getMonth() + 1)}${pad2(dt.getDate())}`;
 /** R의 일정 목록. who: -1 = 전체, 0 이상 = 그 사람. withAssist: 백업 일정 포함 */
 function icsEvents(R, who, withAssist){
-  const P = R.cfg.people, ev = [];
+  const ev = [];
   for (let d = 1; d <= R.cal.N; d++){
-    const k = R.duty[d], a = R.assist[d];
-    if (k >= 0 && (who < 0 || who === k)) ev.push({ d, role: 'duty', k, other: a });
-    if (withAssist && a >= 0 && (who < 0 || who === a)) ev.push({ d, role: 'backup', k: a, other: k });
+    const row = R.duty[d];
+    row.forEach((k, s) => {
+      const a = R.assist[d][s];
+      if (k >= 0 && (who < 0 || who === k)) ev.push({ d, s, ns: row.length, role: 'duty', k, other: a });
+      if (withAssist && a >= 0 && (who < 0 || who === a)) ev.push({ d, s, ns: row.length, role: 'backup', k: a, other: k });
+    });
   }
   return ev;
 }
@@ -6536,14 +6914,15 @@ function buildICS(R, who, withAssist){
              'X-WR-CALNAME:' + icsEsc(head)];
   for (const e of icsEvents(R, who, withAssist)){
     const day = R.cal.days[e.d], start = new Date(y, m - 1, e.d), end = new Date(y, m - 1, e.d + 1);
-    const summary = e.role === 'duty' ? t('[당직] {name}', { name: P[e.k].name }) : t('[백업] {name}', { name: P[e.k].name });
+    const summary = e.role === 'backup' ? t('[백업] {name}', { name: P[e.k].name })
+                  : e.ns > 1 ? `[${slotLabel(R, e.s)}] ${P[e.k].name}` : t('[당직] {name}', { name: P[e.k].name });
     const desc = [];
     if (day.isPub) desc.push(holName(y, m, e.d));
     if (e.role === 'duty' && e.other >= 0) desc.push(t('백업: {name}', { name: P[e.other].name }));
     if (e.role === 'backup') desc.push(t('레벨 4 {name}의 백업', { name: P[e.other].name }));
     desc.push(head + ' · ' + t('DFI {v}점 ({g})', { v: R.dfi.total.toFixed(1), g: R.dfi.grade }));
     desc.push(t('당직배정 웹앱') + ' ' + SHARE_PUBLIC);
-    L.push('BEGIN:VEVENT', `UID:${ymd(start)}-${e.role}@dutywebapp.onlymarch.github.io`, 'DTSTAMP:' + stamp,
+    L.push('BEGIN:VEVENT', `UID:${ymd(start)}-${e.role}${e.s ? e.s + 1 : ''}@dutywebapp.onlymarch.github.io`, 'DTSTAMP:' + stamp,
            'DTSTART;VALUE=DATE:' + ymd(start), 'DTEND;VALUE=DATE:' + ymd(end),
            'SUMMARY:' + icsEsc(summary), 'DESCRIPTION:' + icsEsc(desc.join('\n')), 'TRANSP:TRANSPARENT', 'END:VEVENT');
   }
@@ -6600,33 +6979,51 @@ const SHARE_PUBLIC = 'https://onlymarch.github.io/dutywebapp/';
 const b64url = u8 => { let s = ''; u8.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64url = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 function encodeShare(R){
-  const P = R.cfg.people, w = P.length > 36 ? 2 : 1, b36 = (v, n) => v.toString(36).padStart(n || 1, '0');
-  const duty = []; for (let d = 1; d <= R.cal.N; d++) duty.push(R.duty[d] < 0 ? '-'.repeat(w) : b36(R.duty[d], w));
-  const asg = []; for (let d = 1; d <= R.cal.N; d++) if (R.assist[d] >= 0) asg.push(b36(d) + '.' + b36(R.assist[d]));
-  const hol = []; for (let d = 1; d <= R.cal.N; d++) if (R.cal.days[d].isPub) hol.push(b36(d));
-  const f = ['1', R.cfg.year, R.cfg.month, hol.join(','), R.cfg.restW + '.' + R.cfg.restH, R.rank || 1,
+  const P = R.cfg.people, w = P.length > 36 ? 2 : 1, b36 = (v, n) => v.toString(36).padStart(n || 1, '0'), multi = rowsMulti(R);
+  const enc = k => k < 0 ? '-'.repeat(w) : b36(k, w);
+  const duty = [], asg = [], hol = [];
+  for (let d = 1; d <= R.cal.N; d++){
+    const row = R.duty[d];
+    duty.push(multi ? row.length + row.map(enc).join('') : enc(row[0]));
+    R.assist[d].forEach((a, s) => { if (a >= 0) asg.push(b36(d) + (multi ? '.' + s : '') + '.' + b36(a)); });
+    if (R.cal.days[d].isPub) hol.push(b36(d));
+  }
+  const clean = v => String(v).replace(/[|~]/g, ' ');
+  const f = [multi ? '2' : '1', R.cfg.year, R.cfg.month, hol.join(','), R.cfg.restW + '.' + R.cfg.restH, R.rank || 1,
     Math.round(R.dfi.total * 10), R.dfi.grade, b36(Math.round((R.at ? +R.at : Date.now()) / 60000)),
-    P.map(p => String(p.name).replace(/[|~]/g, ' ')).join('|'), P.map(p => p.level).join(''), duty.join(''), asg.join(',')];
+    P.map(p => clean(p.name)).join('|'), P.map(p => p.level).join(''), duty.join(''), asg.join(',')];
+  if (multi) f.push([0, 1, 2].map(s => clean(slotLabel(R, s))).join('|'));
   return b64url(new TextEncoder().encode(f.join('~')));
 }
 /** 해석 실패·형식 오류면 null */
 function decodeShare(str){
   try {
-    const f = new TextDecoder().decode(unb64url(str)).split('~');
-    if (f.length !== 13 || f[0] !== '1') return null;
+    const f = new TextDecoder().decode(unb64url(str)).split('~'), v2 = f[0] === '2';
+    if (!((f[0] === '1' && f.length === 13) || (v2 && f.length === 14))) return null;
     const y = +f[1], m = +f[2]; if (!(y >= 2000 && y <= 2100 && m >= 1 && m <= 12)) return null;
     const names = f[9].split('|'), lv = f[10].split('').map(Number), n = names.length, w = n > 36 ? 2 : 1;
     const cal = Engine.buildCalendar(y, m, f[3] ? f[3].split(',').map(x => parseInt(x, 36)) : []);
-    if (!n || lv.length !== n || lv.some(v => !(v >= 1 && v <= 4)) || f[11].length !== cal.N * w) return null;
-    const duty = [-1], assist = Array(cal.N + 1).fill(-1), unfilled = [];
+    if (!n || lv.length !== n || lv.some(v => !(v >= 1 && v <= 4))) return null;
+    const duty = [[]], assist = [[]], unfilled = [], str11 = f[11];
+    let pos = 0;
     for (let d = 1; d <= cal.N; d++){
-      const c = f[11].substr((d - 1) * w, w), k = c[0] === '-' ? -1 : parseInt(c, 36);
-      if (k >= n || Number.isNaN(k)) return null;
-      duty.push(k); if (k < 0) unfilled.push(d);
+      const ns = v2 ? +str11[pos++] : 1; if (!(ns >= 1 && ns <= 3)) return null;
+      const row = [];
+      for (let s = 0; s < ns; s++){
+        const c = str11.substr(pos, w); pos += w; if (c.length !== w) return null;
+        const k = c[0] === '-' ? -1 : parseInt(c, 36);
+        if (k >= n || Number.isNaN(k)) return null;
+        row.push(k);
+      }
+      duty.push(row); assist.push(new Array(ns).fill(-1)); if (row.some(k => k < 0)) unfilled.push(d);
     }
-    if (f[12]) for (const e of f[12].split(',')){ const [d, k] = e.split('.').map(x => parseInt(x, 36)); if (d >= 1 && d <= cal.N && k >= 0 && k < n) assist[d] = k; }
+    if (pos !== str11.length) return null;
+    if (f[12]) for (const e of f[12].split(',')){
+      const x = e.split('.').map(v => parseInt(v, 36)), d = x[0], sI = v2 ? x[1] : 0, k = v2 ? x[2] : x[1];
+      if (d >= 1 && d <= cal.N && sI >= 0 && sI < duty[d].length && k >= 0 && k < n) assist[d][sI] = k;
+    }
     const [rw, rh] = f[4].split('.').map(Number), total = +f[6] / 10;
-    return { cfg: { year: y, month: m, holidays: [], restW: rw || 0, restH: rh || 0,
+    return { cfg: { year: y, month: m, holidays: [], restW: rw || 0, restH: rh || 0, slots: { names: v2 ? f[13].split('|').slice(0, 3) : ['', '', ''] },
                     people: names.map((nm, i) => ({ name: nm, level: lv[i], weight: 1, max: 999, avoid: [], exDow: [] })) },
              cal, duty, assist, unfilled, rank: +f[5] || 1, dfi: { total, grade: f[7] || '' }, at: new Date(parseInt(f[8], 36) * 60000),
              edited: new Set(), flags: new Set(), shared: true };
@@ -6680,17 +7077,20 @@ function renderShared(){
   $('#shMeta').textContent = t('DFI {v}점 ({g})', { v: R.dfi.total.toFixed(1), g: R.dfi.grade }) + ' · ' + t('생성 {time}', { time: fmtDateTime(R.at) });
   let h = dowNames().map((d, i) => `<div class="hd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('') + '<div class="cell empty"></div>'.repeat(R.cal.days[1].dow);
   for (let d = 1; d <= R.cal.N; d++){
-    const day = R.cal.days[d], k = R.duty[d], a = R.assist[d];
-    h += `<div class="cell ${dayClass(day)} ${k < 0 ? 'unfilled' : ''}"><div class="cell-top"><span class="dnum">${d}${day.isPub ? `<span class="hname">${esc(holShort(R.cfg.year, R.cfg.month, d))}</span>` : ''}</span></div>` +
-      (k >= 0 ? `<button type="button" class="nm-btn duty-name ${hl === k ? 'highlight-bold' : ''}" data-spid="${k}">${esc(P[k].name)}</button>`
-              : `<span class="muted" style="color:var(--bad)">${esc(t('미배정'))}</span>`) +
-      (a >= 0 ? `<button type="button" class="nm-btn assist-name ${hl === a ? 'highlight-bold' : ''}" data-spid="${a}">(${esc(P[a].name)})</button>` : '') + '</div>';
+    const day = R.cal.days[d], row = R.duty[d];
+    h += `<div class="cell ${dayClass(day)} ${row.some(k => k < 0) ? 'unfilled' : ''}"><div class="cell-top"><span class="dnum">${d}${day.isPub ? `<span class="hname">${esc(holShort(R.cfg.year, R.cfg.month, d))}</span>` : ''}</span></div>` +
+      row.map((k, s) => {
+        const a = R.assist[d][s], tag = row.length > 1 ? `<span class="slot-tag">${esc(slotLabel(R, s))}</span>` : '';
+        return `<div class="slot-line">${tag}` + (k >= 0 ? `<button type="button" class="nm-btn duty-name ${hl === k ? 'highlight-bold' : ''}" data-spid="${k}">${esc(P[k].name)}</button>`
+                                                  : `<span class="muted" style="color:var(--bad)">${esc(t('미배정'))}</span>`) + '</div>' +
+          (a >= 0 ? `<button type="button" class="nm-btn assist-name ${hl === a ? 'highlight-bold' : ''}" data-spid="${a}">(${esc(P[a].name)})</button>` : '');
+      }).join('') + '</div>';
   }
   const cal = $('#shCal'); cal.innerHTML = h; cal.classList.toggle('has-hl', hl >= 0);
   // 강조한 사람의 근무일 한 줄
   const pe = $('#shPerson');
   if (hl >= 0){
-    const ds = [], as = []; for (let d = 1; d <= R.cal.N; d++){ if (R.duty[d] === hl) ds.push(d); if (R.assist[d] === hl) as.push(d); }
+    const ds = [], as = []; for (let d = 1; d <= R.cal.N; d++){ if (R.duty[d].indexOf(hl) >= 0) ds.push(d); if (R.assist[d].indexOf(hl) >= 0) as.push(d); }
     pe.textContent = t('{name}: 정규 {days} ({n}회)', { name: P[hl].name, days: ds.length ? dayList(fmtDays(ds)) : '-', n: ds.length }) + (as.length ? ' · ' + t('백업 {days} ({n}회)', { days: dayList(fmtDays(as)), n: as.length }) : '');
     pe.classList.remove('hidden');
   } else pe.classList.add('hidden');

@@ -2,7 +2,7 @@
  * 인터페이스 오류 탐색 테스트 (Playwright, Chromium)
  * 실행: npx playwright install chromium   (최초 1회)
  *       node tests/ui-qa.js [index.html 경로]
- * 33개 범주(A~Z, AA~AG) 197개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
+ * 34개 범주(A~Z, AA~AH) 209개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
  * 숫자 경계값, 극단적 명단, 날짜 팝오버, 연타·중단, Worker 차단 환경, 수동 교체, 프로필 이름,
  * 저장 전 입력 보존, 대규모 명단, 모바일 배치, 키보드 조작, 출력, 공휴일 입력, 손상된 저장값, 이전 결과 조작,
  * 기간 입력(~와 -의 변형, 날짜 형식 기간, 열린 기간 -5·20-), 실행 요약(소요 시간·개선 기록),
@@ -17,7 +17,8 @@
  * v1.20.2(AD: 실행 그래프의 미배정 안 빨간 속빈 점·하락 점선·설명, 번역),
  * v1.21(AE: QR 공유 링크, 출력물 QR 옵션, 공유받은 보기 전용 화면·강조·저장 데이터 불변·번역·닫기, 깨진 링크),
  * v1.23(AF: 익명 사용 통계 — https에서만 로드, 기능 이름만 전송, 이름 미포함, 공유 링크는 ?shared, file:// 미요청, 번역),
- * v1.24(AG: 캘린더 파일(.ics) — 일정 수·종일·형식·제목·이스케이프, 한 사람·백업 선택, 번역, 공유받은 화면의 기본 선택). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
+ * v1.24(AG: 캘린더 파일(.ics) — 일정 수·종일·형식·제목·이스케이프, 한 사람·백업 선택, 번역, 공유받은 화면의 기본 선택),
+ * v1.25(AH: 하루 여러 명 — 설정·저장, 슬롯 레벨·중복·백업 규칙, 기대 근무수, 통계 열, 교체 경고, CSV·캘린더·QR v2·출력, 사전 점검, 초기화). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
  * 각 항목은 JS 예외·콘솔 오류·브라우저 기본 대화상자 발생도 함께 실패로 기록합니다.
  */
 
@@ -460,13 +461,13 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
    await p.mouse.move(db.x+db.width/2,db.y+db.height/2,{steps:6});await p.mouse.up();await p.waitForTimeout(250);};
  // 규칙에 맞는 맞바꿈 / 어긋나는 맞바꿈 날 쌍을 규칙 점검 함수로 찾기
  const pair=await p.evaluate(()=>{const R=state.result,N=R.cal.N,P=R.cfg.people;let ok=null,bad=null;
-   for(let a=1;a<=N&&(!ok||!bad);a++)for(let c=a+1;c<=N;c++){if(R.duty[a]<0||R.duty[c]<0||R.duty[a]===R.duty[c])continue;
-     if(P[R.duty[a]].level>=4||P[R.duty[c]].level>=4)continue;
-     const d=R.duty.slice();[d[a],d[c]]=[d[c],d[a]];const T={...R,duty:d};
-     const v=ruleViolations(T,a,d[a],-1).length+ruleViolations(T,c,d[c],-1).length;
+   for(let a=1;a<=N&&(!ok||!bad);a++)for(let c=a+1;c<=N;c++){const A=R.duty[a][0],C=R.duty[c][0];if(A<0||C<0||A===C)continue;
+     if(P[A].level>=4||P[C].level>=4)continue;
+     const d=R.duty.map(r=>r.slice());[d[a][0],d[c][0]]=[C,A];const T={...R,duty:d};
+     const v=ruleViolations(T,a,d[a][0],-1).length+ruleViolations(T,c,d[c][0],-1).length;
      if(!v&&!ok)ok=[a,c];if(v&&!bad)bad=[a,c];}
    return {ok,bad};});
- const dutyAt=pr=>p.evaluate(([a,c])=>[state.result.duty[a],state.result.duty[c]],pr);
+ const dutyAt=pr=>p.evaluate(([a,c])=>[state.result.duty[a][0],state.result.duty[c][0]],pr);
  const b0=await dutyAt(pair.ok);
  await drag(...pair.ok);
  const s1=await dutyAt(pair.ok), u1=await p.evaluate(()=>!document.querySelector('#undoBar').classList.contains('hidden')), hl1=await p.evaluate(()=>state.hl);
@@ -486,9 +487,9 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  const d0=await p.evaluate(()=>state.result.duty.join());
  const sb=await (await p.$('#cal [data-day="1"] .duty-name')).boundingBox();
  await p.mouse.move(sb.x+5,sb.y+5);await p.mouse.down();await p.mouse.move(sb.x+15,sb.y+8,{steps:3});await p.mouse.up();await p.waitForTimeout(150);
- log('AA6 같은 칸에 놓으면 변화 없음(강조만)',(await p.evaluate(()=>state.result.duty.join()))===d0&&(await p.evaluate(()=>state.hl===state.result.duty[1])),'');
+ log('AA6 같은 칸에 놓으면 변화 없음(강조만)',(await p.evaluate(()=>state.result.duty.join()))===d0&&(await p.evaluate(()=>state.hl===state.result.duty[1][0])),'');
  // ✎ 수동 교체: 전날 당직자(레벨 2~3)를 다음 날에 넣으면 배정 제외일 위반 → 빨간 테두리
- const tgt=await p.evaluate(()=>{const R=state.result,P=R.cfg.people;for(let d=2;d<=R.cal.N;d++){const k=R.duty[d-1];if(k>=0&&P[k].level>1&&P[k].level<4&&R.duty[d]!==k&&!R.flags.has(d))return [d,k];}return null;});
+ const tgt=await p.evaluate(()=>{const R=state.result,P=R.cfg.people;for(let d=2;d<=R.cal.N;d++){const k=R.duty[d-1][0];if(k>=0&&P[k].level>1&&P[k].level<4&&R.duty[d][0]!==k&&!R.flags.has(d))return [d,k];}return null;});
  await p.click(`#cal [data-edit="${tgt[0]}"]`); await p.waitForTimeout(150);
  await p.selectOption('#editDuty',String(tgt[1])); await p.click('#editApply'); await p.waitForTimeout(200);
  log('AA7 ✎ 수동 교체 위반도 빨간 테두리',await p.evaluate(d=>document.querySelector(`#cal [data-day="${d}"]`).classList.contains('violate'),tgt[0]),`${tgt[0]}일`);
@@ -515,13 +516,13 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
 // AC. v1.20.1: 끌기 시작 시 강조 · 출력 옵션 기본값
 {const p=await fresh(b); await p.click('#wClose'); await p.click('#btnSample'); await p.waitForTimeout(300); await gen(p);
  await p.evaluate(()=>document.querySelector('#cal').scrollIntoView({block:'center'})); await p.waitForTimeout(150);
- const pid=await p.evaluate(()=>state.result.duty[3]);
+ const pid=await p.evaluate(()=>state.result.duty[3][0]);
  const sb=await (await p.$('#cal [data-day="3"] .duty-name')).boundingBox();
  await p.mouse.move(sb.x+sb.width/2,sb.y+sb.height/2); await p.mouse.down(); await p.mouse.move(sb.x+30,sb.y+20,{steps:4});
  const mid=await p.evaluate(id=>({hl:state.hl,bold:[...document.querySelectorAll('#cal .duty-name.highlight-bold')].every(e=>+e.dataset.pid===id),n:document.querySelectorAll('#cal .highlight-bold').length,dim:document.querySelector('#cal').classList.contains('has-hl')}),pid);
  await p.keyboard.press('Escape'); await p.mouse.up(); await p.waitForTimeout(150);
  log('AC1 끌기 시작하면 그 사람의 근무일 강조',mid.hl===pid&&mid.bold&&mid.n>=1&&mid.dim,`${mid.n}일 강조`);
- log('AC2 Esc로 끌기 취소 시 배정 그대로',await p.evaluate(id=>state.result.duty[3]===id,pid),'');
+ log('AC2 Esc로 끌기 취소 시 배정 그대로',await p.evaluate(id=>state.result.duty[3][0]===id,pid),'');
  const po=await p.evaluate(()=>['poStats','poDFI','poHL','poSign'].map(i=>document.getElementById(i).checked));
  log('AC3 출력 옵션 기본값: 통계표만 켬',JSON.stringify(po)==='[true,false,false,false]',JSON.stringify(po));
  const doc=await p.evaluate(()=>buildPrintDoc(false));
@@ -606,7 +607,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
 // AG. v1.24: 캘린더 파일(.ics) — 종일 일정, '[당직] 이름'·'[백업] 이름', 전체/한 사람, 백업 포함 선택, 형식(CRLF·75바이트 접기·이스케이프)
 {const p=await fresh(b); await p.click('#wClose'); await p.click('#btnSample'); await p.waitForTimeout(300);
  await p.evaluate(()=>{state.people[0].name='김,민;정';scheduleSave();}); await p.waitForTimeout(450); await gen(p);
- const R=await p.evaluate(()=>({duty:state.result.duty,assist:state.result.assist,names:state.result.cfg.people.map(x=>x.name)}));
+ const R=await p.evaluate(()=>({duty:state.result.duty.map((r,d)=>d?r[0]:-1),assist:state.result.assist.map((r,d)=>d?r[0]:-1),names:state.result.cfg.people.map(x=>x.name)}));
  const get=async()=>{const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#icsSave')]);return require('fs').readFileSync(await dl.path(),'utf8');};
  const evs=txt=>txt.split('BEGIN:VEVENT').slice(1).map(x=>{const un=x.replace(/\r\n /g,'');return {start:(un.match(/DTSTART;VALUE=DATE:(\d+)/)||[])[1],end:(un.match(/DTEND;VALUE=DATE:(\d+)/)||[])[1],sum:((un.match(/SUMMARY:(.*)\r\n/)||[])[1]||'')};});
  await p.click('#btnIcs'); await p.waitForTimeout(150);
@@ -633,6 +634,55 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  const sel=await q.evaluate(()=>[document.querySelector('input[name="icsWho"][value="one"]').checked,document.querySelector('#icsPerson').value]);
  log('AG7 공유받은 화면 [캘린더에 추가] → 강조한 사람 기본 선택',sel[0]&&+sel[1]===who,'');
  errsOK(p,'AG'); errsOK(q,'AG-q'); await q.context().close(); await p.context().close();}
+
+// AH. v1.25: 하루 여러 명(슬롯) — 설정 화면, 엔진 규칙, 통계, 교체, 출력·CSV·캘린더·QR, 사전 점검
+{const p=await fresh(b); await p.click('#wClose'); await p.click('#btnSample'); await p.waitForTimeout(300);
+ // 월요일: 2명, 상급 = Lv1·2, 하급 = Lv3·4 → 월~금 적용, 이름 입력
+ await p.selectOption('[data-slot-n="1"]','2');
+ for(const l of [3,4]) await p.click(`[data-slot-row="1"][data-slot="0"][data-lv="${l}"]`);
+ for(const l of [1,2]) await p.click(`[data-slot-row="1"][data-slot="1"][data-lv="${l}"]`);
+ await p.click('#slotCopyWk'); await p.fill('[data-slot-name="0"]','상급'); await p.fill('[data-slot-name="1"]','하급'); await p.waitForTimeout(600);
+ const cfg=await p.evaluate(()=>buildCfg().slots);
+ log('AH1 설정: 월~금 2명(Lv1·2 / Lv3·4), 주말·공휴일 1명',JSON.stringify(cfg.pat)==='[[15],[3,12],[3,12],[3,12],[3,12],[3,12],[15],[15]]'&&cfg.names[0]==='상급',JSON.stringify(cfg.pat));
+ await p.reload(); await p.waitForTimeout(400);
+ log('AH2 새로 고침 후 설정 유지',await p.evaluate(()=>JSON.stringify(buildCfg().slots.pat)==='[[15],[3,12],[3,12],[3,12],[3,12],[3,12],[15],[15]]'&&(document.querySelector('[data-slot-name="1"]').value==='하급')),'');
+ await gen(p);
+ const chk=await p.evaluate(()=>{const R=state.result,P=R.cfg.people,M=Engine.slotMasks(R.cfg,R.cal);let bad=[];
+   for(let d=1;d<=R.cal.N;d++){const row=R.duty[d],seen=new Set();if(row.length!==M[d].length)bad.push(d+':len');
+     row.forEach((k,s)=>{if(k<0)return;if(!((M[d][s]>>(P[k].level-1))&1))bad.push(d+':lv');if(seen.has(k))bad.push(d+':dup');seen.add(k);
+       const a=R.assist[d][s];if(P[k].level>=4){if(a<0||P[a].level!==3||seen.has(a))bad.push(d+':bk');seen.add(a);}});}
+   const st=getStats(R),fill=R.duty.reduce((n,r,d)=>n+(d?r.filter(k=>k>=0).length:0),0),es=st.reduce((a,x)=>a+x.exp,0);
+   return {bad,wk:R.duty.filter((r,d)=>d&&!R.cal.days[d].isHol).every(r=>r.length===2),we:R.duty.filter((r,d)=>d&&R.cal.days[d].isHol).every(r=>r.length===1),expOK:Math.abs(es-fill)<1e-6};});
+ log('AH3 생성: 평일 2명·휴일 1명, 슬롯 레벨·중복·레벨 4 백업 규칙',!chk.bad.length&&chk.wk&&chk.we,chk.bad.slice(0,3).join(' ')||'규칙 위반 0');
+ log('AH4 기대 근무수 합 = 채운 자리 수',chk.expOK,'');
+ const th=await p.$$eval('#stats thead th',x=>x.map(e=>e.textContent.trim()));
+ log('AH5 통계표 슬롯별 열',th.includes('상급')&&th.includes('하급'),th.slice(8,11).join(' '));
+ const wd=await p.evaluate(()=>{for(let d=1;d<=state.result.cal.N;d++) if(state.result.duty[d].length===2) return d;});
+ await p.click(`#cal [data-edit="${wd}"]`); await p.waitForTimeout(150);
+ const nSel=await p.$$eval('#editRows .ed-duty',x=>x.length);
+ // 상급 자리에 레벨 3 사람을 넣으면 경고
+ const lv3=await p.evaluate(()=>state.result.cfg.people.findIndex(x=>x.level===3));
+ await p.selectOption('#editDuty',String(lv3)); await p.waitForTimeout(100);
+ const warn=await p.textContent('#editWarn');
+ log('AH6 수동 교체: 자리마다 선택칸·슬롯 레벨 경고',nSel===2&&/Lv1·2/.test(warn),warn.replace(/\s+/g,' ').slice(0,50));
+ await p.click('#editApply'); await p.waitForTimeout(200);
+ log('AH7 적용 후 그날 빨간 테두리',await p.evaluate(d=>document.querySelector(`#cal [data-day="${d}"]`).classList.contains('violate'),wd),'');
+ await p.click('#undoBtn'); await p.waitForTimeout(150);
+ const csv=await p.evaluate(()=>buildCSV(state.result)), ics=await p.evaluate(()=>buildICS(state.result,-1,true));
+ log('AH8 CSV 자리 열·캘린더 제목 [슬롯 이름]',/"자리"/.test(csv.split('\r\n')[0])&&/SUMMARY:\[상급\] /.test(ics)&&/SUMMARY:\[하급\] /.test(ics),'');
+ await p.click('#btnShare'); await p.waitForTimeout(150); const url=await p.inputValue('#shareLink'); await p.click('#shareClose');
+ const q=await fresh(b); await q.goto(FILE+url.slice(url.indexOf('#'))); await q.waitForTimeout(400);
+ const sh=await q.evaluate(()=>({mode:document.body.classList.contains('shared-mode'),two:[...document.querySelectorAll('#shCal .cell')].filter(c=>c.querySelectorAll('.slot-line').length===2).length,tag:(document.querySelector('#shCal .slot-tag')||{}).textContent}));
+ log('AH9 QR(v2) 공유받은 화면: 평일 칸에 2명·슬롯 이름',sh.mode&&sh.two>=15&&sh.tag==='상급',`${sh.two}칸`);
+ const doc=await p.evaluate(()=>buildPrintDoc(false));
+ log('AH10 출력물: 슬롯 꼬리표',/class="ps-slot">상급</.test(doc),'');
+ // 사전 점검: 레벨을 모두 끈 슬롯
+ for(const l of [3,4]) await p.click(`[data-slot-row="2"][data-slot="1"][data-lv="${l}"]`);
+ await p.waitForTimeout(600);
+ log('AH11 사전 점검: 레벨 없는 슬롯 경고',/레벨을 하나 이상/.test(await p.textContent('#precheck')),'');
+ await p.click('#slotReset'); await p.waitForTimeout(500);
+ log('AH12 초기화 → 매일 1명·모든 레벨(이름은 유지)',await p.evaluate(()=>JSON.stringify(buildCfg().slots.pat)===JSON.stringify(Array(8).fill([15]))&&buildCfg().slots.names[0]==='상급'),'');
+ errsOK(p,'AH'); errsOK(q,'AH-q'); await q.context().close(); await p.context().close();}
 
 await b.close();
 const f=results.filter(r=>!r.ok); console.log(`\n총 ${results.length}건 · 통과 ${results.length-f.length} · 실패 ${f.length}`);
