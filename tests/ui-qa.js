@@ -2,7 +2,7 @@
  * 인터페이스 오류 탐색 테스트 (Playwright, Chromium)
  * 실행: npx playwright install chromium   (최초 1회)
  *       node tests/ui-qa.js [index.html 경로]
- * 34개 범주(A~Z, AA~AH) 211개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
+ * 35개 범주(A~Z, AA~AI) 224개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
  * 숫자 경계값, 극단적 명단, 날짜 팝오버, 연타·중단, Worker 차단 환경, 수동 교체, 프로필 이름,
  * 저장 전 입력 보존, 대규모 명단, 모바일 배치, 키보드 조작, 출력, 공휴일 입력, 손상된 저장값, 이전 결과 조작,
  * 기간 입력(~와 -의 변형, 날짜 형식 기간, 열린 기간 -5·20-), 실행 요약(소요 시간·개선 기록),
@@ -18,7 +18,8 @@
  * v1.21(AE: QR 공유 링크, 출력물 QR 옵션, 공유받은 보기 전용 화면·강조·저장 데이터 불변·번역·닫기, 깨진 링크),
  * v1.23(AF: 익명 사용 통계 — https에서만 로드, 기능 이름만 전송, 이름 미포함, 공유 링크는 ?shared, file:// 미요청, 번역),
  * v1.24(AG: 캘린더 파일(.ics) — 일정 수·종일·형식·제목·이스케이프, 한 사람·백업 선택, 번역, 공유받은 화면의 기본 선택),
- * v1.25(AH: 하루 여러 명 — 설정·저장, 슬롯 레벨·중복·백업 규칙, 기대 근무수, 통계 열, 교체 경고, CSV·캘린더·QR v2·출력, 사전 점검, 초기화). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
+ * v1.25(AH: 하루 여러 명 — 설정·저장, 슬롯 레벨·중복·백업 규칙, 기대 근무수, 통계 열, 교체 경고, CSV·캘린더·QR v2·출력, 사전 점검, 초기화),
+ * v1.26(AI: 미국 연방 공휴일·대체 휴일, Letter 용지, ACGME 근무시간 점검·뉴욕주 405, 한국 사용자 기본값 유지). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
  * 각 항목은 JS 예외·콘솔 오류·브라우저 기본 대화상자 발생도 함께 실패로 기록합니다.
  */
 
@@ -375,7 +376,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  await p.selectOption('#langSelect','en'); await p.waitForTimeout(150);
  await p.selectOption('#ym','2026-10'); await p.waitForTimeout(300);
  const enH=await p.inputValue('#holidays'); const hint=await p.textContent('#holHint').catch(()=>'');
- log('X2 영어: 공휴일 자동 입력 안 함',enH.trim()===''&&/Korean/.test(hint),(enH||'(비어 있음)')+' · '+(hint||'').slice(0,60));
+ log('X2 영어(한국 지역): 공휴일 자동 입력 안 함',enH.trim()===''&&/Built-in holidays are off/.test(hint),(enH||'(비어 있음)')+' · '+(hint||'').slice(0,60));
  await p.fill('#holidays','12'); await p.waitForTimeout(450);
  {const h3=await p.textContent('#holHint'); log('X3 영어: 직접 입력한 공휴일 유지·안내 숨김',(await p.inputValue('#holidays'))==='12'&&!h3.trim(),'12 · '+(h3||'(안내 없음)'));}
  await p.selectOption('#langSelect','ko'); await p.waitForTimeout(150);
@@ -689,6 +690,47 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  await p.click('#slotReset'); await p.waitForTimeout(500);
  log('AH12 초기화 → 매일 1명·모든 레벨(이름은 유지)',await p.evaluate(()=>JSON.stringify(buildCfg().slots.pat)===JSON.stringify(Array(8).fill([15]))&&buildCfg().slots.names[0]==='상급'),'');
  errsOK(p,'AH'); errsOK(q,'AH-q'); await q.context().close(); await p.context().close();}
+
+// AI. v1.26: 미국 사용자 — 미국 연방 공휴일(대체 휴일), Letter 용지, ACGME 근무시간 점검
+{const p=await fresh(b,{locale:'en-US',init:()=>localStorage.setItem('dfiDuty:welcomeDone','1')}); await p.waitForTimeout(300);
+ const d0=await p.evaluate(()=>({c:holCountry(),paper:document.querySelector('#poPaper').value,acg:state.settings.acgme.on,sel:document.querySelector('#holCountry').value}));
+ log('AI1 미국 지역(en-US) 기본값: 미국 공휴일·Letter·ACGME 켬',d0.c==='US'&&d0.sel==='US'&&d0.paper==='Letter'&&d0.acg,JSON.stringify(d0));
+ const hol=await p.evaluate(()=>{const g=(y,m)=>(builtinHolidays(y,m)||[]).map(x=>x[0]+(x[2]?'*':'')).join(',');return [g(2026,7),g(2026,11),g(2027,6),g(2027,7),g(2027,12),g(2027,1),holName(2026,7,3)];});
+ log('AI2 연방 공휴일·대체 휴일(토→금, 일→월, 다음 해 1/1 → 12/31)',hol[0]==='3*,4'&&hol[1]==='11,26'&&hol[2]==='18*,19'&&hol[3]==='4,5*'&&hol[4]==='24*,25,31*'&&hol[5]==='1,18'&&hol[6]==='Independence Day (observed)',hol.join(' | '));
+ await p.selectOption('#ym','2026-11'); await p.waitForTimeout(200);
+ log('AI3 달 바꾸면 미국 공휴일 자동 입력(11월: 11, 26)',(await p.inputValue('#holidays'))==='11, 26',await p.inputValue('#holidays'));
+ await p.click('#btnSample'); await p.waitForTimeout(300); await gen(p);
+ const r=await p.evaluate(()=>{const R=state.result,E=acgOf(R);let q=0,b2=0;
+   const P=R.cfg.people;P.forEach((x,i)=>{if(x.level<2)return;const c=[];for(let d=1;d<=R.cal.N;d++)if(R.duty[d].includes(i)||R.assist[d].includes(i))c.push(d);
+     for(let k=1;k<c.length;k++)if(c[k]-c[k-1]===1)b2++;for(let a=1;a+27<=R.cal.N;a++){const n=c.filter(d=>d>=a&&d<a+28).length;if(n>9)q++;}});
+   return {card:!document.querySelector('#acgCard').classList.contains('hidden'),rows:document.querySelectorAll('#acgBody tr').length,viol:E.viol,q,b2,badge:document.querySelector('.cand-acg')?.textContent};});
+ log('AI4 생성: 원내 당직 28일 9회 이하·연속 당직 없음, 결과 카드·후보 표시',r.card&&r.rows>1&&r.q===0&&r.b2===0&&/ACGME/.test(r.badge||''),JSON.stringify(r));
+ const doc=await p.evaluate(()=>buildPrintDoc(false));
+ log('AI5 출력: Letter 용지·1장 맞춤 261mm·ACGME 한 줄',/size:letter portrait/.test(doc)&&/data-fit="261"/.test(doc)&&/ACGME check \(estimated\)/.test(doc),'');
+ await p.selectOption('#poPaper','A4'); const doc2=await p.evaluate(()=>buildPrintDoc(false));
+ log('AI6 A4로 바꾸면 A4 양식(선택 저장)',/size:A4 portrait/.test(doc2)&&/data-fit="279"/.test(doc2)&&await p.evaluate(()=>localStorage.getItem('dfiDuty:paper'))==='A4','');
+ // 사전 점검: 28시간 초과 → 오류, 뉴욕주 27시간
+ await p.click('#acgFold > summary'); await p.fill('#acgShift','30'); await p.waitForTimeout(600);
+ log('AI7 사전 점검: 28시간 초과 오류',/may not exceed 24 h \+ up to 4 h/.test(await p.textContent('#precheck')),'');
+ await p.fill('#acgShift','28'); await p.check('#acgNY'); await p.waitForTimeout(600);
+ log('AI8 뉴욕주 405: 28시간 → 27시간 초과 오류',/New York 405/.test(await p.textContent('#precheck')),'');
+ await p.fill('#acgShift','24'); await p.waitForTimeout(300); await gen(p);
+ log('AI9 뉴욕주 405 켜면 "휴무 없는 주" 열',/Weeks without a day off/.test(await p.textContent('#acgBody')),'');
+ // 수동 교체 뒤 다시 계산: 같은 사람을 연속 이틀에 넣으면 연속 당직 위반
+ const bb=await p.evaluate(()=>{const R=state.result;const i=R.cfg.people.findIndex(x=>x.level===2);R.duty[10][0]=i;R.duty[11][0]=i;R.assist[10][0]=-1;R.assist[11][0]=-1;renderResults();return acgOf(R).list.find(x=>x.i===i).b2b;});
+ log('AI10 수동 교체 뒤 재점검: 연속 당직 표시',bb.includes(10)&&/10~11/.test(await p.textContent('#acgBody')),JSON.stringify(bb));
+ // 끄면 카드 숨김·엔진 제약 없음
+ await p.uncheck('#acgOn'); await p.waitForTimeout(300); await gen(p);
+ log('AI11 ACGME 끄면 결과 카드 숨김',await p.evaluate(()=>document.querySelector('#acgCard').classList.contains('hidden')&&!state.result.cfg.acgme),'');
+ // 국가 선택: 사용 안 함 → 공휴일 비움, 한국 → 한국 공휴일
+ await p.selectOption('#ym','2026-12'); await p.selectOption('#holCountry',''); await p.waitForTimeout(200);
+ const h0=await p.inputValue('#holidays'); await p.selectOption('#holCountry','KR'); await p.waitForTimeout(200);
+ log('AI12 내장 공휴일 국가 바꾸기(없음 → 한국)',h0===''&&(await p.inputValue('#holidays'))==='25',h0+' → '+await p.inputValue('#holidays'));
+ errsOK(p,'AI'); await p.context().close();}
+// AI13: 한국어 사용자는 그대로 (한국 공휴일·A4·ACGME 끔)
+{const p=await fresh(b); await p.waitForTimeout(300);
+ const d=await p.evaluate(()=>({c:holCountry(),paper:document.querySelector('#poPaper').value,acg:state.settings.acgme.on}));
+ log('AI13 한국 사용자 기본값 유지(한국 공휴일·A4·ACGME 끔)',d.c==='KR'&&d.paper==='A4'&&!d.acg,JSON.stringify(d)); errsOK(p,'AI13'); await p.context().close();}
 
 await b.close();
 const f=results.filter(r=>!r.ok); console.log(`\n총 ${results.length}건 · 통과 ${results.length-f.length} · 실패 ${f.length}`);

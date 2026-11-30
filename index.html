@@ -128,8 +128,22 @@ button.big{padding:10px 22px;font-size:15px}
 .profile-actions{display:flex;flex-wrap:wrap;gap:6px}
 @media (min-width:761px){
   .set-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .sg-profile,.sg-slots{grid-column:1/-1}
+  .sg-profile,.sg-slots,.sg-acgme{grid-column:1/-1}
 }
+/* ACGME 설정 */
+.acg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px}
+.acg-grid input[type=number]{width:90px}
+#acgFold:not(.on) .acg-grid,#acgFold:not(.on) #acgNY{opacity:.5}
+#acgFold.home .acg-in,#acgFold:not(.home) .acg-home{display:none}
+.acg-card table{border-collapse:collapse;width:100%;font-size:13px}
+.acg-card th,.acg-card td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:center;white-space:nowrap}
+.acg-card th{font-size:12px;color:var(--sub);font-weight:600}
+.acg-card td:first-child,.acg-card th:first-child{text-align:left}
+.acg-card td.bad{color:var(--bad);font-weight:800;background:#fff1f1}
+.acg-card .acg-ok{color:var(--ok,#1b7f3b);font-weight:700}
+.acg-card .acg-ng{color:var(--bad);font-weight:700}
+.acg-note{font-size:12px;color:var(--sub);margin:6px 0 0}
+.cand-acg{font-size:12px;font-weight:700;margin-top:2px} .cand-acg.ok{color:#1b7f3b} .cand-acg.ng{color:var(--bad)}
 /* 하루 당직 인원·레벨 (요일 7개 + 공휴일) */
 .slot-tbl{border-collapse:collapse;width:auto;min-width:100%}
 .slot-tbl th,.slot-tbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-size:13px}
@@ -420,6 +434,8 @@ dialog::backdrop{background:rgba(20,24,33,.45)}
 .app-foot .guide-link{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;color:var(--accent);font-weight:600}
 .app-foot .guide-link:hover{background:#eef4ff}
 .app-foot .stats-note{flex-basis:100%;text-align:center;font-size:11px;color:var(--sub)}
+.app-foot .foot-info{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--sub)}
+.app-foot .foot-info a{color:var(--accent)}
 dialog.video-dlg{max-width:min(1100px,96vw);width:96vw;padding:0;background:#0f1218;color:#fff;overflow:hidden}
 dialog.video-dlg::backdrop{background:rgba(8,10,14,.82)}
 .video-dlg .vd-head{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px}
@@ -549,6 +565,8 @@ body.printing-sheet #printSheet{display:block}
     <fieldset class="set-group sg-period">
       <legend>대상 기간</legend>
       <div class="field"><label for="ym">대상 연월</label><select id="ym"></select></div>
+      <div class="field"><label for="holCountry">내장 공휴일</label>
+        <select id="holCountry"><option value="KR">한국</option><option value="US">미국(연방 공휴일)</option><option value="">사용 안 함(직접 입력)</option></select></div>
       <div class="field">
         <label for="holidays">공휴일 <span class="set-sub">— 달력을 눌러 추가·해제할 수 있습니다</span></label>
         <input type="text" id="holidays" data-s="holidays" placeholder="예: 25 또는 1, 28~30">
@@ -571,6 +589,21 @@ body.printing-sheet #printSheet{display:block}
         <div class="field"><label for="minDFI" class="range-label"><span>목표 DFI</span><b class="range-val" id="minDFIVal" data-i18n-skip>75점</b></label><input type="range" id="minDFI" data-s="minDFI" min="50" max="100" step="5" aria-describedby="minDFIEx"><div class="range-ticks"><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div><div class="range-ex" id="minDFIEx"></div></div>
       </fieldset>
     </div>
+    <fieldset class="set-group sg-acgme">
+      <legend>미국 전공의 근무시간 규정 (ACGME)</legend>
+      <details class="slot-fold" id="acgFold">
+        <summary><span class="slot-sum" id="acgSum" data-i18n-skip></span><span class="fold-open">▸ 펼쳐서 변경</span><span class="fold-close">▾ 접기</span></summary>
+      <label class="acg-on"><input type="checkbox" id="acgOn"> ACGME 근무시간 점검 사용 (레벨 2~4 = 전공의·전임의, 레벨 1 = 교수급은 점검 안 함)</label>
+      <div class="acg-grid">
+        <div class="field"><label for="acgType">당직 형태</label><select id="acgType" data-acg="type"><option value="in">원내 당직 (in-house)</option><option value="home">자택 대기 (at-home call)</option></select></div>
+        <div class="field acg-in"><label for="acgShift">원내 당직 1회 근무시간 (인계 포함)</label><input type="number" id="acgShift" data-acg="shift" min="12" max="36" step="1"></div>
+        <div class="field"><label for="acgWk">평일 정규 근무시간 (당직 없는 날)</label><input type="number" id="acgWk" data-acg="wk" min="0" max="16" step="0.5"></div>
+        <div class="field acg-home"><label for="acgHome">자택 대기 1회당 예상 병원 근무시간</label><input type="number" id="acgHome" data-acg="home" min="0" max="24" step="0.5"></div>
+      </div>
+      <label><input type="checkbox" id="acgNY" data-acg="ny"> 뉴욕주 405 규정도 적용 (매주 24시간 휴무, 인계 포함 최대 27시간)</label>
+      <p class="set-note" data-i18n-html>생성할 때 원내 당직은 <b>28일에 9회 이하(3일에 1번)</b>, <b>당직 다음 날 당직 없음(14시간 휴식)</b>을 지키고, 결과마다 <b>주 80시간(4주 평균)</b>·<b>7일 중 1일 휴무(4주 평균)</b>를 점검해 위반이 적은 안을 먼저 보여 줍니다. 근무시간은 위 값으로 추정하며, 이전 달 근무는 반영하지 않습니다. 근거: ACGME Common Program Requirements VI.F.</p>
+      </details>
+    </fieldset>
     <fieldset class="set-group sg-slots">
       <legend>하루 당직 인원·레벨</legend>
       <!-- 기본은 접힘: 현재 설정 요약만 보이고, 바꾸려면 펼침 (열림 상태는 저장하지 않음) -->
@@ -658,6 +691,10 @@ body.printing-sheet #printSheet{display:block}
     <div class="warn-list" id="dfiWarn"></div>
   </section>
   </div>
+  <section class="card acg-card hidden" id="acgCard">
+    <h2>🇺🇸 ACGME 근무시간 점검 <span class="muted" id="acgHead" data-i18n-skip></span></h2>
+    <div id="acgBody"></div>
+  </section>
   <section class="card">
     <h2>📊 근무자별 통계 <span class="muted">행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다</span></h2>
     <div class="table-wrap"><table id="stats"></table></div>
@@ -678,6 +715,7 @@ body.printing-sheet #printSheet{display:block}
         <label><input type="checkbox" id="poHL"> 강조한 근무자 표시</label>
         <label><input type="checkbox" id="poSign"> 결재란</label>
         <label><input type="checkbox" id="poQR"> QR코드(휴대폰으로 보기)</label>
+        <label>용지 <select id="poPaper"><option value="A4">A4</option><option value="Letter">Letter (8.5×11 in)</option></select></label>
       </div>
       <!-- data-needs-result: 결과가 없으면 비활성화 (updateOutBar) -->
       <div class="row">
@@ -705,6 +743,8 @@ body.printing-sheet #printSheet{display:block}
   <span>30초 · 음성 안내</span>
   <!-- 익명 사용 통계(GoatCounter, 공개 사이트에서만): 방문 수와 기능 사용 횟수만. 명단·배정·설정은 보내지 않음 -->
   <div class="stats-note"><span>익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.</span></div>
+  <div class="foot-info"><span>모든 데이터는 서버에 저장하지 않고 로컬 브라우저에서 처리됩니다.</span>
+    <span><span>문의</span> <a href="mailto:onlymarch+dutyweb@gmail.com" data-i18n-skip>onlymarch+dutyweb@gmail.com</a></span></div>
 </footer>
 
 <!-- ===================== 모달·떠 있는 요소 ===================== -->
@@ -913,7 +953,59 @@ function precompute(cfg, cal){
     // 작업용 배열: 시도마다 새로 만들지 않고 0으로 되돌려 씀 (가비지 컬렉션 감소)
     w: { count: new Int16Array(n), last: new Int16Array(n), lastAny: new Int16Array(n), lastWasHol: new Uint8Array(n),
          assistCnt: new Int16Array(n), catCnt: new Int16Array(n * 3), dowCnt: new Int16Array(n * 7), rank: new Int8Array(n), base: [], quota: [],
-         usedDay: new Int16Array(n), bases: [[], [], []], prevDuty: [] } };
+         usedDay: new Int16Array(n), bases: [[], [], []], prevDuty: [],
+         callDays: Array.from({ length: n }, () => []) } };   // ACGME: 사람별 당직(정규·백업)일 목록
+}
+
+/**
+ * 미국 전공의 근무시간 규정 점검 (cfg.acgme가 있을 때만). 레벨 2~4 = 전공의·전임의, 레벨 1 = 교수급은 점검하지 않습니다.
+ *   ACGME Common Program Requirements(Residency) VI.F (2025 재구성판에서는 6.21.a·6.22.a 등으로 번호만 바뀜):
+ *     - 주 80시간 이하 (4주 평균, 원내 당직 포함)
+ *     - 7일 중 1일 휴무 (4주 평균, 휴무일에는 자택 대기도 배정 불가) → 28일에 4일 이상
+ *     - 원내 당직은 3일에 1번보다 자주 서지 않음 (4주 평균) → 28일에 9회 이하
+ *     - 연속 근무 24시간 + 인계 등 최대 4시간 = 28시간 이하 (설정값 점검은 앱의 사전 점검)
+ *     - 24시간 원내 당직 후 14시간 휴식 → 원내 당직 다음 날 당직 불가 (연속 당직 점검)
+ *   뉴욕주 10 NYCRR 405.4 (cfg.acgme.ny): 매주 24시간 휴무(평균 아님) → 일~토 한 주에 휴무일 1일 이상, 인계 최대 3시간(27시간).
+ * 근무시간 모델 (추정): 당직(정규·백업) 날 = 원내 shift시간 (자택 대기는 평일 wk + home시간, 휴일 home시간)
+ *   원내 당직 다음 날(post-call) = 0시간이지만 휴무일 아님 · 그 밖의 평일 = wk시간 · 휴일(주말·공휴일) = 0시간·휴무일
+ *   4주 평균은 이 달 안의 연속 28일 구간마다 확인합니다(이전 달 근무는 모름).
+ * @returns {{viol:number, list:{i, wk:number, off:number, calls:number, b2b:number[], nyWeeks:number[], bad:string[]}[]}}
+ */
+function acgmeEval(cfg, cal, duty, assist){
+  const A = cfg.acgme; if (!A) return null;
+  const N = cal.N, P = cfg.people, inH = A.type !== 'home', W = Math.min(28, N);
+  const list = []; let viol = 0;
+  const call = new Uint8Array(N + 2), h = new Float64Array(N + 1), off = new Uint8Array(N + 1);
+  for (let i = 0; i < P.length; i++){
+    if (P[i].level < 2) continue;
+    call.fill(0);
+    for (let d = 1; d <= N; d++){ if (duty[d].indexOf(i) >= 0 || assist[d].indexOf(i) >= 0) call[d] = 1; }
+    for (let d = 1; d <= N; d++){
+      const work = !cal.days[d].isHol;
+      if (call[d]){ h[d] = inH ? A.shift : (work ? A.wk : 0) + A.home; off[d] = 0; }
+      else if (inH && call[d - 1]){ h[d] = 0; off[d] = 0; }
+      else if (work){ h[d] = A.wk; off[d] = 0; }
+      else { h[d] = 0; off[d] = 1; }
+    }
+    let wk = 0, minOff = 99, maxCalls = 0;
+    for (let a = 1; a + W - 1 <= N; a++){
+      let sh = 0, so = 0, sc = 0;
+      for (let d = a; d < a + W; d++){ sh += h[d]; so += off[d]; sc += call[d]; }
+      wk = Math.max(wk, sh * 7 / W); minOff = Math.min(minOff, so * 28 / W); if (inH) maxCalls = Math.max(maxCalls, sc);
+    }
+    const b2b = []; if (inH) for (let d = 1; d < N; d++) if (call[d] && call[d + 1]) b2b.push(d);
+    const nyWeeks = [];
+    if (A.ny) for (let d = 1; d <= N; d++) if (cal.days[d].dow === 0 && d + 6 <= N){ let o = 0; for (let k = d; k < d + 7; k++) o += off[k]; if (!o) nyWeeks.push(d); }
+    const bad = [];
+    if (wk > 80 + 1e-9) bad.push('h80');
+    if (minOff < 4 - 1e-9) bad.push('off');
+    if (inH && maxCalls > 9) bad.push('q3');
+    if (b2b.length) bad.push('b2b');
+    if (nyWeeks.length) bad.push('ny');
+    viol += bad.length;
+    list.push({ i, wk: Math.round(wk * 10) / 10, off: Math.round(minOff * 10) / 10, calls: maxCalls, b2b, nyWeeks, bad });
+  }
+  return { viol, list };
 }
 
 /**
@@ -951,6 +1043,16 @@ function precompute(cfg, cal){
 function runAttempt(cfg, cal, pre){
   const N = cal.N, n = cfg.people.length, S = pre.S, restW = cfg.restW, restH = cfg.restH;
   const { blockedF, isWishF, isAvailF, wishAfterF, wishDowF, maxA, lvA, wtA, catIdx, slotsOn } = pre;
+  // ACGME 원내 당직: 레벨 2~4는 최근 28일(오늘 포함) 당직 9회 이하, 전날 당직(정규·백업)이면 오늘 불가(14시간 휴식)
+  const acgIn = !!(cfg.acgme && cfg.acgme.type !== 'home'), callDays = pre.w.callDays;
+  if (acgIn) for (let i = 0; i < n; i++) callDays[i].length = 0;
+  const acgBlock = (i, d) => {
+    if (lvA[i] < 2) return false;
+    const L = callDays[i], k = L.length;
+    if (k && L[k - 1] === d - 1) return true;
+    let c = 0; for (let j = k - 1; j >= 0 && L[j] > d - 28; j--) c++;
+    return c >= 9;
+  };
 
   // ---- 시도별 상태 (재사용 배열을 초기화) ----
   const { count, last, lastAny, lastWasHol, assistCnt, catCnt, dowCnt, rank, quota, usedDay, bases, prevDuty } = pre.w;
@@ -983,12 +1085,13 @@ function runAttempt(cfg, cal, pre){
           if (usedDay[i] === d) continue;                       // 오늘 이미 다른 자리
           if (count[i] >= maxA[i]) continue;
           if (blockedF[i * S + d]) continue;
+          if (acgIn && acgBlock(i, d)) continue;
           if (lvA[i] !== 1 && last[i] > 0){
             const rest = lastWasHol[i] ? restH : restW;
             if (d - last[i] <= rest) continue;
           }
           if (lvA[i] >= 4){
-            if (anyHelper < 0){ anyHelper = 0; for (let k = 0; k < helpers.length; k++){ const j = helpers[k]; if (usedDay[j] !== d && prevDuty.indexOf(j) < 0){ anyHelper = 1; break; } } }
+            if (anyHelper < 0){ anyHelper = 0; for (let k = 0; k < helpers.length; k++){ const j = helpers[k]; if (usedDay[j] !== d && prevDuty.indexOf(j) < 0 && !(acgIn && acgBlock(j, d))){ anyHelper = 1; break; } } }
             if (!anyHelper) continue;
           }
           base.push(i);
@@ -1026,6 +1129,7 @@ function runAttempt(cfg, cal, pre){
       count[pick]++; last[pick] = d; lastAny[pick] = d; lastWasHol[pick] = day.isHol ? 1 : 0;
       catCnt[pick * 3 + cat]++; dowCnt[pick * 7 + dow]++; usedDay[pick] = d;
       dD[sel] = pick;
+      if (acgIn) callDays[pick].push(d);
 
       // ---- 4단계: 레벨 4의 백업 (슬롯 수와 관계없이 별도 인원) ----
       if (lvA[pick] >= 4){
@@ -1033,13 +1137,14 @@ function runAttempt(cfg, cal, pre){
         for (let k = 0; k < helpers.length; k++){
           const j = helpers[k];
           if (usedDay[j] === d || prevDuty.indexOf(j) >= 0) continue;
+          if (acgIn && acgBlock(j, d)) continue;
           const gap = d - lastAny[j], as = -assistCnt[j], rnd = Math.random();
           // 사전식 비교: 쉰 기간(큰 쪽) → 백업 횟수(적은 쪽) → 무작위
           if (bestH < 0 || gap > bGap || (gap === bGap && (as > bAs || (as === bAs && rnd > bRnd)))){
             bestH = j; bGap = gap; bAs = as; bRnd = rnd;
           }
         }
-        if (bestH >= 0){ aD[sel] = bestH; assistCnt[bestH]++; lastAny[bestH] = d; usedDay[bestH] = d; }
+        if (bestH >= 0){ aD[sel] = bestH; assistCnt[bestH]++; lastAny[bestH] = d; usedDay[bestH] = d; if (acgIn) callDays[bestH].push(d); }
       }
     }
     let unf = false;
@@ -1214,7 +1319,8 @@ function computeDFI(cfg, cal, duty, assist){
  *     { error: 'sumMax', sumMax, N }    : 월 최대 한도 합계(sumMax)가 그 달 일수(N)보다 작음
  *   오류 문구는 앱(simErrorText)이 현재 언어로 만듭니다.
  *
- * 순위 기준: 미배정일이 적은 안 → DFI가 높은 안 → 먼저 찾은 안
+ * 순위 기준: 미배정일이 적은 안 → (ACGME 점검 시) 규정 위반이 적은 안 → DFI가 높은 안 → 먼저 찾은 안
+ *   ACGME 점검 중에는 미배정·위반이 없는 안만 목표 달성으로 셉니다.
  * 같은 배정(정규·백업 모두 동일)은 상위 3개에 한 번만 남깁니다.
  *
  * 개선 기록(hist): 1위 안이 바뀔 때마다 {a: 시도 번호, total: 그 안의 DFI, unf: 미배정일 수}를 남깁니다.
@@ -1234,7 +1340,10 @@ function* simulate(cfg){
   const MAX = cfg.maxAttempts || 50000, MIN = Math.min(cfg.minAttempts || 500, MAX), NEED = cfg.targetHits || 5;
   const LIMIT = cfg.timeLimitMs || 5000, STEP = 100, t0 = Date.now();
   const TOPN = 3, top = [], hist = [], hitKeys = new Set();
-  const better = (x, y) => x.unfilled.length !== y.unfilled.length ? x.unfilled.length < y.unfilled.length : x.dfi.total > y.dfi.total;
+  // 순위: 미배정일 → (ACGME 점검 시) 규정 위반 수 → DFI
+  const ACG = !!cfg.acgme;
+  const better = (x, y) => x.unfilled.length !== y.unfilled.length ? x.unfilled.length < y.unfilled.length
+    : ACG && x.acg.viol !== y.acg.viol ? x.acg.viol < y.acg.viol : x.dfi.total > y.dfi.total;
   // 중복 검사 키: 정규·백업 배정을 한 글자씩(사람 번호 + 2) 이은 문자열. 같은 배정 ⇔ 같은 키 (날짜별 슬롯 수는 고정)
   const kbuf = new Uint16Array(2 * posN);
   const keyOf = r => { let k = 0; for (let d = 1; d <= cal.N; d++){ const a = r.duty[d], b = r.assist[d]; for (let s = 0; s < a.length; s++){ kbuf[k++] = a[s] + 2; kbuf[k++] = b[s] + 2; } } return String.fromCharCode.apply(null, kbuf); };
@@ -1243,7 +1352,7 @@ function* simulate(cfg){
   while (a < MAX){
     a++;
     const r = runAttempt(cfg, cal, pre), dfi = computeDFI(cfg, cal, r.duty, r.assist);
-    const c = { duty: r.duty, assist: r.assist, unfilled: r.unfilled, dfi, attempt: a };
+    const c = { duty: r.duty, assist: r.assist, unfilled: r.unfilled, dfi, attempt: a, acg: ACG ? acgmeEval(cfg, cal, r.duty, r.assist) : null };
     let key = null;
     // 상위권에 들 수 있을 때만 중복 검사용 키(문자열)를 만듭니다. 대부분의 시도는 여기서 걸러집니다.
     if (top.length < TOPN || better(c, top[top.length - 1])){
@@ -1256,7 +1365,7 @@ function* simulate(cfg){
       }
     }
     // 목표 이상인 서로 다른 안 세기 (최소 횟수를 채운 뒤에만 멈춤)
-    if (dfi.total >= cfg.minDFI) hitKeys.add(key || keyOf(r));
+    if (dfi.total >= cfg.minDFI && (!ACG || (!c.acg.viol && !r.unfilled.length))) hitKeys.add(key || keyOf(r));
     if (hitKeys.size >= NEED && a >= MIN){ stop = 'target'; break; }
     if ((a & 63) === 0 && Date.now() - t0 > LIMIT){ stop = 'time'; break; }
     if (a % STEP === 0) yield progress();
@@ -1293,7 +1402,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 575개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 633개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -1363,9 +1472,9 @@ en: {
   "저장 위치: {places}": "Stored in: {places}",
   "쿠키": "cookies",
   "자동 저장 켜짐": "Auto-save on",
-  "생성 후 명단 또는 설정이 바뀌었습니다. 이전 입력 기준 결과를 그대로 출력할까요?": "The roster or settings changed after generation. Print the result based on the previous input anyway?",
+  "생성 후 명단 또는 설정이 바뀌었습니다. 이전 입력 기준 결과를 그대로 출력할까요?": "The staff list or settings changed after generation. Print the result based on the previous input anyway?",
   "그대로 출력": "Print anyway",
-  "생성 후 명단 또는 설정이 바뀌었습니다. 이전 입력 기준 결과를 그대로 저장할까요?": "The roster or settings changed after generation. Save the result based on the previous input anyway?",
+  "생성 후 명단 또는 설정이 바뀌었습니다. 이전 입력 기준 결과를 그대로 저장할까요?": "The staff list or settings changed after generation. Save the result based on the previous input anyway?",
   "그대로 저장": "Save anyway",
   // ── §6 설정 패널: 연월·배정 제외일·목표 DFI·공휴일 ──
   "(이번 달)": "(this month)",
@@ -1374,9 +1483,9 @@ en: {
   "{y}년 내장 공휴일 정보가 없습니다. 직접 입력하십시오.": "No built-in holiday data for {y}. Please enter holidays manually.",
   "{ym} 공휴일을 자동 입력했습니다: {list}.": "Public holidays for {ym} were filled in: {list}.",
   "{ym}에는 내장 공휴일이 없습니다.": "There are no built-in public holidays in {ym}.",
-  "명단의 날짜는 새 달 기준으로 다시 확인하십시오.": "Please re-check the dates in the roster for the new month.",
-  "제외일 없음 · 다음 날 바로 당직 가능": "No rest days · duty possible again the next day",
-  "당직 다음 날부터 {n}일간 배정하지 않음 · 예: 3일 당직 → {d}일부터 가능": "No duty for {n} {n:day|days} after a duty · e.g. duty on the 3rd → available from the {d}th",
+  "명단의 날짜는 새 달 기준으로 다시 확인하십시오.": "Please re-check the dates in the staff list for the new month.",
+  "제외일 없음 · 다음 날 바로 당직 가능": "No rest days · call possible again the next day",
+  "당직 다음 날부터 {n}일간 배정하지 않음 · 예: 3일 당직 → {d}일부터 가능": "No call for {n} {n:day|days} after a call · e.g. call on the 3rd → available from the {d}th",
   "시도 횟수는 자동입니다. 최소 {min}회를 시도한 뒤 {target}점 이상인 서로 다른 안이 {need}개 모이면 멈추고, 아니면 최대 {max}회까지 시도합니다. 목표가 높을수록 오래 찾습니다. 브라우저가 느려 {sec}초가 지나면 그때까지의 결과로 멈춥니다.": "The number of attempts is automatic. After at least {min} attempts it stops once {need} distinct plans score {target} or more; otherwise it tries up to {max} times. The higher the target, the longer the search. If the browser is slow, it stops after {sec} seconds with the results so far.",
   "{name} · 눌러서 해제": "{name} · click to remove",
   "눌러서 공휴일로 지정": "Click to mark as a public holiday",
@@ -1392,22 +1501,22 @@ en: {
   "예: 가정의학과 전공의": "e.g. Family medicine residents",
   "이름을 입력하십시오.": "Please enter a name.",
   "'{name}' 프로필이 이미 있습니다.": "A profile named '{name}' already exists.",
-  "새 프로필 이름 (빈 명단으로 시작합니다)": "New profile name (starts with an empty roster)",
+  "새 프로필 이름 (빈 명단으로 시작합니다)": "New profile name (starts with an empty staff list)",
   "'{name}' 프로필을 만들었습니다.": "Created profile '{name}'.",
-  "현재 설정과 명단을 복사해 저장할 이름": "Name for a copy of the current settings and roster",
+  "현재 설정과 명단을 복사해 저장할 이름": "Name for a copy of the current settings and staff list",
   "{name} 사본": "{name} copy",
   "'{name}' 프로필로 저장했습니다.": "Saved as profile '{name}'.",
   "저장된 프로필이 없습니다.": "There is no saved profile.",
   "'{name}' 프로필의 새 이름": "New name for profile '{name}'",
   "'{old}' → '{name}'(으)로 이름을 바꿨습니다.": "Renamed '{old}' → '{name}'.",
-  "'{name}' 프로필을 삭제할까요? 설정과 명단이 이 브라우저에서 지워집니다.": "Delete profile '{name}'? Its settings and roster will be removed from this browser.",
+  "'{name}' 프로필을 삭제할까요? 설정과 명단이 이 브라우저에서 지워집니다.": "Delete profile '{name}'? Its settings and staff list will be removed from this browser.",
   "'{name}' 프로필을 삭제했습니다.": "Deleted profile '{name}'.",
   // ── §8 명단 표 ──
   "{d}요일 제외": "{d}: unavailable",
   "{d}요일 희망": "{d}: preferred",
   "총 {n}명 · 한도 합계 {sum} / {days}": "{n} staff · total monthly max {sum} / {days}",
   "무제한 포함": "includes unlimited",
-  "명단이 비어 있습니다": "The roster is empty",
+  "명단이 비어 있습니다": "The staff list is empty",
   "샘플로 시작": "Start with sample",
   "＋ 직접 추가": "+ Add manually",
   "JSON 복원": "Restore JSON",
@@ -1429,8 +1538,8 @@ en: {
   "제외일(불가)": "Unavailable dates",
   "제외요일(불가)": "Unavailable weekdays",
   "{d}요일은 희망요일과 제외요일에 동시에 넣을 수 없어 반대쪽을 해제했습니다.": "{d} cannot be both a preferred and an unavailable weekday, so the other setting was turned off.",
-  "{name} 근무자를 삭제했습니다.": "Removed {name} from the roster.",
-  "명단이 바뀌어 삭제를 되돌릴 수 없습니다.": "The roster has changed, so the deletion cannot be undone.",
+  "{name} 근무자를 삭제했습니다.": "Removed {name} from the staff list.",
+  "명단이 바뀌어 삭제를 되돌릴 수 없습니다.": "The staff list has changed, so the deletion cannot be undone.",
   // ── §9 날짜 선택 팝오버 ──
   "지우기": "Clear",
   "지정할 항목": "Item to set",
@@ -1438,11 +1547,11 @@ en: {
   "위에서 항목을 고른 뒤 날짜를 누르면 지정되고, 다시 누르면 해제됩니다. 빗금은 제외요일입니다.": "Choose an item above, then click a date to set it; click again to clear. Hatched days are unavailable weekdays.",
   "희망 {w} · 가능 {a} · 제외 {x}": "Preferred {w} · Available {a} · Unavailable {x}",
   // ── §10 샘플 데이터 ──
-  "현재 명단을 샘플 데이터로 바꿀까요?": "Replace the current roster with sample data?",
+  "현재 명단을 샘플 데이터로 바꿀까요?": "Replace the current staff list with sample data?",
   "샘플 데이터({ym}, {n}명)를 불러왔습니다.": "Loaded sample data ({ym}, {n} staff).",
   // ── §11 사전 점검 ──
   "근무자를 1명 이상 추가하십시오.": "Add at least one staff member.",
-  "월 최대 한도 합계({sum})가 {days}보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원을 추가하십시오.": "The total monthly maximum ({sum}) is less than {days}, so a roster cannot be generated. Raise the limits or add staff.",
+  "월 최대 한도 합계({sum})가 {days}보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원을 추가하십시오.": "The total monthly maximum ({sum}) is less than {days}, so a schedule cannot be generated. Raise the limits or add staff.",
   "공휴일: 해석할 수 없는 값 {list} — 무시됩니다.": "Public holidays: unrecognized value(s) {list} — ignored.",
   "{n}번 근무자의 이름이 비어 있습니다. '{auto}'(으)로 표시됩니다.": "Staff member #{n} has no name and will be shown as '{auto}'.",
   "{name} {field}: 해석할 수 없는 값 {list} — 무시됩니다.": "{name} — {field}: unrecognized value(s) {list} — ignored.",
@@ -1463,7 +1572,7 @@ en: {
   "시간 제한 {n}초 도달": "hit {n}-second time limit",
   "엔진: 메인 스레드 분할 실행(Worker 사용 불가)": "Engine: split run on main thread (Web Worker unavailable)",
   "생성: {time}": "Generated: {time}",
-  "근무자 명단이 비어 있습니다.": "The staff roster is empty.",
+  "근무자 명단이 비어 있습니다.": "The staff list is empty.",
   "월 최대 한도 합계({sum})가 해당 월 총 일수({days})보다 작습니다. 한도를 늘리거나 인원을 추가하십시오.": "The total monthly maximum ({sum}) is less than the number of days in the month ({days}). Raise the limits or add staff.",
   "{n}회 · 목표 이상 {hits}/{need}안 · {sec} · 현재 최고 DFI {best} ({imp}번째 시도)": "{n} attempts · {hits}/{need} plans at target · {sec} · best DFI so far {best} (attempt #{imp})",
   "중단: 사전 검증 실패": "Stopped: validation failed",
@@ -1475,7 +1584,7 @@ en: {
   "브라우저 처리 속도가 느려 {sec}초 제한에서 {n}회 만에 멈췄습니다 (최소 {min}회 미만). 목표 {target}점 이상 안은 {hits}개였습니다. 다른 탭을 닫거나 더 빠른 기기·브라우저에서 다시 생성하면 더 많이 시도할 수 있습니다.": "The browser was slow, so the search stopped at the {sec}-second limit after {n} attempts (fewer than the minimum of {min}). {hits} plan(s) reached the target of {target}. Close other tabs or regenerate on a faster device or browser to try more.",
   "브라우저 처리 속도가 느려 {sec}초 제한에서 {n}회 만에 멈췄습니다. 목표 {target}점 이상 안은 {hits}개였습니다. 다른 탭을 닫거나 더 빠른 기기·브라우저에서 다시 생성하면 더 많이 시도할 수 있습니다.": "The browser was slow, so the search stopped at the {sec}-second limit after {n} attempts. {hits} plan(s) reached the target of {target}. Close other tabs or regenerate on a faster device or browser to try more.",
   "{n}회 시도에서 목표 {target}점 이상인 서로 다른 안 {hits}개를 확보해 멈췄습니다(최소 {min}회 시도 후 {need}개 이상이면 멈춤). 더 높은 점수를 원하면 목표 DFI를 올리십시오. 목표가 높을수록 더 많이 시도합니다.": "Stopped after {n} attempts with {hits} distinct plans scoring {target} or more (stops once there are {need}+ after at least {min} attempts). For a higher score, raise the target DFI; a higher target means more attempts.",
-  "목표 {target}점 이상인 안이 {hits}개뿐이라({need}개 미만) 최대 {n}회까지 시도했습니다. 목표가 이 명단 조건의 한계에 가깝습니다.": "Only {hits} plan(s) reached {target} (fewer than {need}), so it tried the maximum of {n} times. The target is close to what this roster allows.",
+  "목표 {target}점 이상인 안이 {hits}개뿐이라({need}개 미만) 최대 {n}회까지 시도했습니다. 목표가 이 명단 조건의 한계에 가깝습니다.": "Only {hits} plan(s) reached {target} (fewer than {need}), so it tried the maximum of {n} times. The target is close to what this staff list allows.",
   "최대 {n}회를 시도했지만 목표 {target}점에 못 미쳤고, 앞쪽 절반 안에서 최고점이 나온 뒤 {idle}회 동안 더 오르지 않았습니다. 목표를 낮추거나 입력 조건(희망일 충돌, 제외요일, 한도 등)을 조정하십시오.": "Tried the maximum of {n} times without reaching {target}; the best score appeared in the first half and did not improve for {idle} attempts. Lower the target or adjust the inputs (conflicting preferred dates, unavailable weekdays, limits, etc.).",
   "최대 {n}회를 시도했지만 목표 {target}점에 못 미쳤습니다. 후반까지 점수가 오르고 있었으므로 다시 생성하면 더 높은 안이 나올 수 있습니다.": "Tried the maximum of {n} times without reaching {target}. The score was still improving late in the run, so regenerating may find a better plan.",
   "시도 횟수": "Attempts",
@@ -1500,25 +1609,25 @@ en: {
   "미배정 {n}": "{n} unassigned",
   // ── §13 DFI 지표 이름·설명 (metricText) ──
   "양적 정확도": "Workload accuracy",
-  "가중치 비례 근무량": "Duty count proportional to weight",
+  "가중치 비례 근무량": "Call count proportional to weight",
   "각자 가중치에 비례한 몫만큼 근무했는가": "Whether everyone worked a share proportional to their weight",
-  "기대 근무수(배정일수 × 본인 가중치 ÷ 가중치 합)와 실제 근무수의 차이를 RMSE로 계산합니다. 25 − RMSE × 8.": "RMSE between expected duties (assigned days × own weight ÷ total weight) and actual duties. 25 − RMSE × 8.",
+  "기대 근무수(배정일수 × 본인 가중치 ÷ 가중치 합)와 실제 근무수의 차이를 RMSE로 계산합니다. 25 − RMSE × 8.": "RMSE between expected calls (assigned days × own weight ÷ total weight) and actual calls. 25 − RMSE × 8.",
   "질적 배분성": "Holiday fairness",
-  "휴일 근무 균등": "Even holiday duty",
-  "부담이 큰 주말·공휴일 근무가 고르게 나뉘었는가": "Whether the heavier weekend and holiday duties were shared evenly",
-  "개인별 휴일(토·일·공휴일) 근무수의 표준편차입니다. 25 − SD × 12.": "Standard deviation of each person's holiday (Sat, Sun, public holiday) duties. 25 − SD × 12.",
+  "휴일 근무 균등": "Even holiday calls",
+  "부담이 큰 주말·공휴일 근무가 고르게 나뉘었는가": "Whether the heavier weekend and holiday calls were shared evenly",
+  "개인별 휴일(토·일·공휴일) 근무수의 표준편차입니다. 25 − SD × 12.": "Standard deviation of each person's holiday (Sat, Sun, public holiday) calls. 25 − SD × 12.",
   "선호도 충족률": "Preference fulfillment",
   "희망·제외 반영": "Preferences & exclusions honored",
   "희망일·희망요일·가능일을 얼마나 반영하고 제외일을 피했는가": "How well preferred dates, preferred weekdays and available dates were honored and unavailable dates avoided",
   "희망일 8점 + 희망요일 4점 + 가능일 4점 + 제외일 회피 4점의 반영률 합입니다.": "Sum of fulfillment rates: preferred dates 8 pts + preferred weekdays 4 pts + available dates 4 pts + unavailable dates avoided 4 pts.",
   "간격 규칙성": "Spacing regularity",
-  "근무 간격 일정": "Even spacing between duties",
-  "한 사람의 당직이 몰리지 않고 일정한 간격으로 배치되었는가": "Whether each person's duties are spread at regular intervals rather than bunched together",
-  "3회 이상 근무한 사람의 근무 간격 표준편차 평균입니다. 15 − 평균 SD × 3.": "Average standard deviation of the gaps between duties for people with 3 or more duties. 15 − mean SD × 3.",
+  "근무 간격 일정": "Even spacing between calls",
+  "한 사람의 당직이 몰리지 않고 일정한 간격으로 배치되었는가": "Whether each person's calls are spread at regular intervals rather than bunched together",
+  "3회 이상 근무한 사람의 근무 간격 표준편차 평균입니다. 15 − 평균 SD × 3.": "Average standard deviation of the gaps between calls for people with 3 or more calls. 15 − mean SD × 3.",
   "요일 다양성": "Weekday variety",
   "요일 분산": "Spread across weekdays",
   "한 사람이 특정 요일에만 반복 배정되지 않았는가": "Whether anyone is repeatedly assigned to the same weekday",
-  "개인별 7개 요일 근무수 분포의 표준편차 평균입니다. 15 − 평균 SD × 5.": "Average standard deviation of each person's duty counts across the 7 weekdays. 15 − mean SD × 5.",
+  "개인별 7개 요일 근무수 분포의 표준편차 평균입니다. 15 − 평균 SD × 5.": "Average standard deviation of each person's call counts across the 7 weekdays. 15 − mean SD × 5.",
   "RMSE {v}": "RMSE {v}",
   "휴일 SD {v}": "Holiday SD {v}",
   "희망일 {a}/8 · 희망요일 {b}/4 · 가능일 {c}/4 · 제외일 회피 {d}/4": "Preferred dates {a}/8 · Preferred weekdays {b}/4 · Available dates {c}/4 · Unavailable avoided {d}/4",
@@ -1531,7 +1640,7 @@ en: {
   "{n}번째 시도에서 발견": "Found at attempt #{n}",
   "{plan} DFI {v} {g}등급": "{plan} DFI {v} grade {g}",
   "선택됨": "selected",
-  "정규 {a}~{b}회 · 휴일 {c}~{d}회 · 백업 {e}회 · 미배정 {f}": "Regular {a}–{b} · Holiday {c}–{d} · Backup {e} · Unassigned {f}",
+  "정규 {a}~{b}회 · 휴일 {c}~{d}회 · 백업 {e}회 · 미배정 {f}": "Primary {a}–{b} · Holiday {c}–{d} · Backup {e} · Unassigned {f}",
   "수정 {n}건": "{n} edited",
   "✓ 출력 선택됨": "✓ Selected for output",
   "눌러서 선택": "Click to select",
@@ -1541,23 +1650,23 @@ en: {
   "수동 교체": "Manual swap",
   "{date} 수동 교체": "Manual swap for {date}",
   "(백업 없음)": "(no backup)",
-  "정규": "Regular",
+  "정규": "Primary",
   "기대": "Expected",
   "차이": "Diff.",
   "백업": "Backup",
   // ── §13-4 DFI 카드·개선 안내·툴팁 ──
-  "가중치 대비 실제 근무수 편차가 큽니다. 아래 통계표의 \"차이\" 열에서 많이·적게 배정된 사람을 확인하십시오. 제외일·제외요일·월 최대 한도가 특정 인원의 근무를 막고 있는지 보고 가중치를 조정하십시오.": "Actual duties deviate strongly from the weighted share. Check who got too many or too few in the \"Diff.\" column of the statistics table below. See whether unavailable dates/weekdays or monthly max limits are blocking certain people, and adjust weights.",
-  "휴일 근무가 일부 인원에 쏠렸습니다. 주말 제외요일 설정을 줄이거나 휴일 당직 후 배정 제외일을 줄이면 휴일 배분 후보가 늘어납니다.": "Holiday duties are concentrated on a few people. Reducing weekend unavailable weekdays or the rest days after holiday duty gives more candidates for holidays.",
+  "가중치 대비 실제 근무수 편차가 큽니다. 아래 통계표의 \"차이\" 열에서 많이·적게 배정된 사람을 확인하십시오. 제외일·제외요일·월 최대 한도가 특정 인원의 근무를 막고 있는지 보고 가중치를 조정하십시오.": "Actual calls deviate strongly from the weighted share. Check who got too many or too few in the \"Diff.\" column of the statistics table below. See whether unavailable dates/weekdays or monthly max limits are blocking certain people, and adjust weights.",
+  "휴일 근무가 일부 인원에 쏠렸습니다. 주말 제외요일 설정을 줄이거나 휴일 당직 후 배정 제외일을 줄이면 휴일 배분 후보가 늘어납니다.": "Holiday calls are concentrated on a few people. Reducing weekend unavailable weekdays or the post-call rest days after a holiday call gives more candidates for holidays.",
   "희망일이 서로 겹치거나 한도보다 많습니다. 사전 점검의 희망일 충돌 항목을 조정하고 가능일 범위를 넓히십시오.": "Preferred dates overlap or exceed the limits. Resolve the preferred-date conflicts listed in the pre-check and widen the available dates.",
-  "개인별 근무 간격이 불규칙합니다. 배정 제외일을 1일씩 늘리거나 다시 생성해 보십시오.": "Duty spacing is irregular. Try increasing the rest days after duty by one, or regenerate.",
-  "근무가 특정 요일에 몰렸습니다. 희망요일·제외요일 지정을 줄이면 요일 분산이 개선됩니다.": "Duties are concentrated on certain weekdays. Using fewer preferred/unavailable weekdays improves the spread.",
+  "개인별 근무 간격이 불규칙합니다. 배정 제외일을 1일씩 늘리거나 다시 생성해 보십시오.": "Call spacing is irregular. Try increasing the post-call rest days by one, or regenerate.",
+  "근무가 특정 요일에 몰렸습니다. 희망요일·제외요일 지정을 줄이면 요일 분산이 개선됩니다.": "Calls are concentrated on certain weekdays. Using fewer preferred/unavailable weekdays improves the spread.",
   "S 90점 이상(매우 공정)": "S 90 or more (very fair)",
   "A 80점 이상(공정)": "A 80 or more (fair)",
   "B 70점 이상(보통, 일부 쏠림)": "B 70 or more (average, some imbalance)",
   "C 70점 미만(불균형, 조정 권장)": "C below 70 (unbalanced, adjustment recommended)",
   "당직 공정성 지수 (DFI · Duty Fairness Index)": "Duty Fairness Index (DFI)",
-  "당직이 근무자 사이에 <b>얼마나 공정하게</b> 나뉘었는지를 100점 만점으로 나타낸 점수입니다.": "A score out of 100 showing <b>how fairly</b> duties were shared among staff.",
-  "근무량(M1), 휴일 부담(M2), 개인 선호(M3), 근무 간격(M4), 요일 분포(M5)의 5개 지표를 더합니다.": "It adds up 5 metrics: workload (M1), holiday burden (M2), personal preferences (M3), duty spacing (M4) and weekday spread (M5).",
+  "당직이 근무자 사이에 <b>얼마나 공정하게</b> 나뉘었는지를 100점 만점으로 나타낸 점수입니다.": "A score out of 100 showing <b>how fairly</b> calls were shared among staff.",
+  "근무량(M1), 휴일 부담(M2), 개인 선호(M3), 근무 간격(M4), 요일 분포(M5)의 5개 지표를 더합니다.": "It adds up 5 metrics: workload (M1), holiday burden (M2), personal preferences (M3), call spacing (M4) and weekday spread (M5).",
   "미배정일이 있으면 총점에 배정률을 곱합니다.": "If some days are unassigned, the total is multiplied by the coverage rate.",
   "등급": "Grades",
   "각 지표 막대에 마우스를 올리면 계산 방법과 현재 값을 볼 수 있습니다. SD는 표준편차, RMSE는 평균제곱근오차이며 작을수록 고르게 나뉜 것입니다.": "Hover over each metric bar to see how it is calculated and its current value. SD is standard deviation and RMSE is root-mean-square error; smaller means more even.",
@@ -1574,20 +1683,20 @@ en: {
   "개선 방법 — {key} {name} {score}/{max}": "How to improve — {key} {name} {score}/{max}",
   "수동 교체로 점수가 목표 아래로 내려갔을 수 있습니다. 교체를 되돌리거나 다른 안을 선택하십시오.": "Manual swaps may have pushed the score below the target. Undo the swaps or choose another plan.",
   "최대 {n}회를 시도해도 목표에 못 미쳤습니다. 입력 조건을 조정하거나 목표 DFI를 낮추십시오.": "The target was not reached even after up to {n} attempts. Adjust the inputs or lower the target DFI.",
-  "현재 명단 조건에서 목표가 과도할 수 있습니다. 목표 DFI를 낮추는 것도 검토하십시오.": "The target may be too high for this roster. Consider lowering the target DFI.",
+  "현재 명단 조건에서 목표가 과도할 수 있습니다. 목표 DFI를 낮추는 것도 검토하십시오.": "The target may be too high for this staff list. Consider lowering the target DFI.",
   "{key} {name} ({max}점 만점) — {score}점": "{key} {name} (out of {max}) — {score} pts",
   "현재 값: {v}": "Current value: {v}",
   "{key} {name} {score}점 / {max}점": "{key} {name} {score} / {max} pts",
   "미배정일: {days}일 — 총점에 배정률이 곱해집니다.": "Unassigned days: {days} — the total is multiplied by the coverage rate.",
   // ── §13-5 근무자 강조·출력 대상 ──
-  "{ym} 당직 {name}: {days} (정규 {n}회)": "{ym} duty — {name}: {days} ({n} regular)",
+  "{ym} 당직 {name}: {days} (정규 {n}회)": "{ym} call schedule — {name}: {days} ({n} primary)",
   "백업 {days} ({n}회)": "backup {days} ({n})",
   "복사": "Copy",
   "강조 해제": "Clear highlight",
   "— 출력 대상: <b>{plan}</b> (DFI {v}, {g}) · 4단계에서 다른 안을 누르면 바뀝니다": "— Output: <b>{plan}</b> (DFI {v}, {g}) · click another plan in step 4 to change",
   "이전 입력 기준 결과": "result based on previous input",
-  "— 생성된 당직표가 없습니다": "— No roster generated yet",
-  "{ym} 당직": "{ym} duty",
+  "— 생성된 당직표가 없습니다": "— No schedule generated yet",
+  "{ym} 당직": "{ym} call schedule",
   "{plan}을 선택했습니다. 출력·CSV·수동 교체는 이 안에 적용됩니다.": "{plan} selected. Printing, CSV and manual swaps apply to this plan.",
   // ── §14 수동 교체 ──
   "{date} ({dow}) 수동 교체": "Manual swap — {date} ({dow})",
@@ -1596,25 +1705,25 @@ en: {
   "— 없음 —": "— None —",
   "제외일입니다.": "This is an unavailable date for this person.",
   "제외요일입니다.": "This is an unavailable weekday for this person.",
-  "월 최대 한도({max}) 초과: {n}회": "Exceeds monthly max ({max}): {n} duties",
-  "배정 제외일 위반: {j}일 당직 후 {rest}일간 제외 기간입니다 ({k}일째).": "Rest-day violation: within the {rest}-day rest period after the duty on day {j} (day {k} of it).",
-  "배정 제외일 위반: 이 날 당직 후 {rest}일간 제외 기간에 {j}일 당직이 있습니다.": "Rest-day violation: the duty on day {j} falls within the {rest}-day rest period after this day.",
+  "월 최대 한도({max}) 초과: {n}회": "Exceeds monthly max ({max}): {n} calls",
+  "배정 제외일 위반: {j}일 당직 후 {rest}일간 제외 기간입니다 ({k}일째).": "Rest-day violation: within the {rest}-day rest period after the call on day {j} (day {k} of it).",
+  "배정 제외일 위반: 이 날 당직 후 {rest}일간 제외 기간에 {j}일 당직이 있습니다.": "Rest-day violation: the call on day {j} falls within the {rest}-day rest period after this day.",
   "레벨 4는 백업이 필요합니다.": "Level 4 staff need a backup.",
-  "백업이 전날 정규 당직자입니다.": "The backup was on regular duty the previous day.",
+  "백업이 전날 정규 당직자입니다.": "The backup was on primary call the previous day.",
   "경고가 있어도 적용할 수 있습니다. 적용 후 실행 취소할 수 있습니다.": "You can apply it despite the warnings, and undo it afterwards.",
   "{d}일 교체 · DFI {a} → {b}": "Day {d} swapped · DFI {a} → {b}",
   "{d}일 교체를 취소했습니다.": "Undid the swap on day {d}.",
   // ── §15 알림 모달 ──
   "⚠️ 미배정일이 있습니다": "⚠️ Some days are unassigned",
-  "<b>{days}일 ({n})</b>에 배정 제외일(당직 후)·제외일·제외요일·한도를 모두 통과한 후보가 없었습니다.": "On <b>{days} ({n})</b>, no candidate satisfied all of the rest days after duty, unavailable dates/weekdays and limits.",
-  "레벨 1 인원을 늘리거나 배정 제외일을 줄이십시오.": "Add Level 1 staff or reduce the rest days after duty.",
+  "<b>{days}일 ({n})</b>에 배정 제외일(당직 후)·제외일·제외요일·한도를 모두 통과한 후보가 없었습니다.": "On <b>{days} ({n})</b>, no candidate satisfied all of the post-call rest days, unavailable dates/weekdays and limits.",
+  "레벨 1 인원을 늘리거나 배정 제외일을 줄이십시오.": "Add Level 1 staff or reduce the post-call rest days.",
   "해당 날짜의 제외일·제외요일 설정을 확인하십시오(3단계 사전 점검 참고).": "Check the unavailable dates and weekdays for those days (see the pre-check in step 3).",
   "달력의 ✎ 버튼으로 직접 채울 수 있습니다.": "You can fill them in yourself with the ✎ button on the calendar.",
   "⚠️ 생성할 수 없습니다": "⚠️ Cannot generate",
   // ── §16 내보내기: JSON·CSV ──
-  "당직설정_{name}_{ym}.json": "duty-settings_{name}_{ym}.json",
+  "당직설정_{name}_{ym}.json": "call-settings_{name}_{ym}.json",
   "올바른 백업 파일이 아닙니다.": "This is not a valid backup file.",
-  "현재 프로필 '{name}'의 설정과 명단을 백업 내용으로 바꿀까요?": "Replace the settings and roster of the current profile '{name}' with the backup?",
+  "현재 프로필 '{name}'의 설정과 명단을 백업 내용으로 바꿀까요?": "Replace the settings and staff list of the current profile '{name}' with the backup?",
   "백업의 '{name}' 프로필이 이 브라우저에 이미 있습니다. 덮어쓸까요? [취소]를 누르면 새 이름으로 복원합니다.": "Profile '{name}' from the backup already exists in this browser. Overwrite it? Click [Cancel] to restore under a new name.",
   "덮어쓰기": "Overwrite",
   "복원할 새 프로필 이름": "New profile name for the restore",
@@ -1623,16 +1732,16 @@ en: {
   "날짜": "Date",
   "요일": "Weekday",
   "구분": "Type",
-  "정규 당직자": "Regular duty",
+  "정규 당직자": "Primary call",
   "백업": "Backup",
   "주말": "Weekend",
   "평일": "Weekday",
-  "먼저 당직표를 생성하십시오.": "Generate a roster first.",
-  "당직표_{ym}_{plan}.csv": "duty-roster_{ym}_{plan}.csv",
+  "먼저 당직표를 생성하십시오.": "Generate a schedule first.",
+  "당직표_{ym}_{plan}.csv": "call-schedule_{ym}_{plan}.csv",
   // ── §17 당직표 출력 (A4) ──
   "생성 {time}": "Generated {time}",
   "DFI {v}점 ({g})": "DFI {v} pts ({g})",
-  "배정 제외일: 평일 당직 후 {w} · 휴일 당직 후 {h}": "Rest days after duty: weekday duty {w} · holiday duty {h}",
+  "배정 제외일: 평일 당직 후 {w} · 휴일 당직 후 {h}": "Post-call rest days: weekday call {w} · holiday call {h}",
   "백업: {name}": "backup: {name}",
   "( ) 안은 레벨 4 근무자의 백업입니다.": "Names in ( ) are the backups of Level 4 staff.",
   "강조 표시: <b>{name}</b>": "Highlighted: <b>{name}</b>",
@@ -1642,40 +1751,40 @@ en: {
   "지표": "Metric",
   "점수": "Score",
   "세부": "Details",
-  "DFI(Duty Fairness Index): 근무량·휴일 부담·선호 반영·근무 간격·요일 분포로 당직 배분의 공정성을 100점 만점으로 평가한 지수 · 등급 S≥90, A≥80, B≥70, C<70": "DFI (Duty Fairness Index): rates the fairness of duty allocation out of 100 from workload, holiday burden, preferences, duty spacing and weekday spread · grades S≥90, A≥80, B≥70, C<70",
+  "DFI(Duty Fairness Index): 근무량·휴일 부담·선호 반영·근무 간격·요일 분포로 당직 배분의 공정성을 100점 만점으로 평가한 지수 · 등급 S≥90, A≥80, B≥70, C<70": "DFI (Duty Fairness Index): rates the fairness of call allocation out of 100 from workload, holiday burden, preferences, call spacing and weekday spread · grades S≥90, A≥80, B≥70, C<70",
   "작성": "Prepared",
   "검토": "Reviewed",
   "승인": "Approved",
-  "{ym} 당직표": "Duty roster — {ym}",
+  "{ym} 당직표": "Call schedule — {ym}",
   "🖨 인쇄 / PDF 저장": "🖨 Print / Save as PDF",
   "이 화면에서는 인쇄가 차단되었습니다. [인쇄용 파일 저장]을 이용하십시오.": "Printing is blocked on this page. Use [Save printable file].",
   "{plan}을 출력합니다.": "Printing {plan}.",
-  "당직표_{ym}_{plan}_인쇄용.html": "duty-roster_{ym}_{plan}_print.html",
+  "당직표_{ym}_{plan}_인쇄용.html": "call-schedule_{ym}_{plan}_print.html",
   "인쇄용 파일을 저장했습니다. 열어서 [인쇄 / PDF 저장]을 누르십시오.": "Saved the printable file. Open it and click [Print / Save as PDF].",
   // ── §18 명단 머리글 툴팁 (TIPS) ──
   "효과: {text}": "Effect: {text}",
-  "레벨 — 숙련도와 근무 규칙": "Level — experience and duty rules",
-  "<b>Lv1 교수급</b>: 배정 제외일을 적용받지 않습니다. 연속 근무가 가능합니다.": "<b>Lv1 Expert</b>: rest days after duty do not apply; consecutive duties are possible.",
-  "<b>Lv2 펠로우급</b>: 단독 정규 근무를 합니다. 배정 제외일을 따릅니다.": "<b>Lv2 Senior</b>: works regular duties alone and follows the rest days after duty.",
-  "<b>Lv3 전공의급</b>: 단독 정규 근무를 합니다. 레벨 4 근무일의 백업 후보가 됩니다.": "<b>Lv3 Regular</b>: works regular duties alone and can be the backup on Level 4 duty days.",
+  "레벨 — 숙련도와 근무 규칙": "Level — experience and call rules",
+  "<b>Lv1 교수급</b>: 배정 제외일을 적용받지 않습니다. 연속 근무가 가능합니다.": "<b>Lv1 Expert</b>: post-call rest days do not apply; consecutive calls are possible.",
+  "<b>Lv2 펠로우급</b>: 단독 정규 근무를 합니다. 배정 제외일을 따릅니다.": "<b>Lv2 Senior</b>: works primary calls alone and follows the post-call rest days.",
+  "<b>Lv3 전공의급</b>: 단독 정규 근무를 합니다. 레벨 4 근무일의 백업 후보가 됩니다.": "<b>Lv3 Regular</b>: works primary calls alone and can be the backup on Level 4 call days.",
   "<b>Lv4 신입(백업 필요)</b>: 그날 백업 가능한 레벨 3 인원이 1명 이상 있을 때만 배정됩니다.": "<b>Lv4 Junior + backup</b>: assigned only when at least one Level 3 staff member is available as backup that day.",
-  "백업은 전날 정규 당직자가 아닌 레벨 3 중 가장 오래 쉰 인원으로 정합니다. 백업 근무는 정규 근무 횟수와 배정 제외일에 반영되지 않습니다.": "The backup is the Level 3 person who has rested longest, excluding the previous day's regular duty. Backup duties do not count toward regular duties or rest days.",
+  "백업은 전날 정규 당직자가 아닌 레벨 3 중 가장 오래 쉰 인원으로 정합니다. 백업 근무는 정규 근무 횟수와 배정 제외일에 반영되지 않습니다.": "The backup is the Level 3 person who has rested longest, excluding the previous day's primary call. Backup calls do not count toward primary calls or rest days.",
   "가중치 — 근무량 배분 비율 (기본 1.0)": "Weight — share of the workload (default 1.0)",
-  "기대 근무수는 <b>배정일수 × 본인 가중치 ÷ 전체 가중치 합</b>으로 계산합니다. 결과 통계표의 \"기대\" 열입니다.": "Expected duties = <b>assigned days × own weight ÷ sum of all weights</b>. This is the \"Expected\" column of the statistics table.",
-  "배정 점수에서 카테고리별(휴일 / 목·금 / 월~수) 누적 근무수를 가중치로 나눕니다. 가중치가 클수록 같은 근무수에서도 먼저 뽑힙니다.": "In the assignment score, the running duty count per category (holiday / Thu–Fri / Mon–Wed) is divided by the weight. With a higher weight, a person is picked earlier for the same number of duties.",
+  "기대 근무수는 <b>배정일수 × 본인 가중치 ÷ 전체 가중치 합</b>으로 계산합니다. 결과 통계표의 \"기대\" 열입니다.": "Expected calls = <b>assigned days × own weight ÷ sum of all weights</b>. This is the \"Expected\" column of the statistics table.",
+  "배정 점수에서 카테고리별(휴일 / 목·금 / 월~수) 누적 근무수를 가중치로 나눕니다. 가중치가 클수록 같은 근무수에서도 먼저 뽑힙니다.": "In the assignment score, the running call count per category (holiday / Thu–Fri / Mon–Wed) is divided by the weight. With a higher weight, a person is picked earlier for the same number of calls.",
   "예: 1.2는 기준보다 약 20% 더 많이, 0.5는 약 절반으로 배정됩니다. 최솟값은 0.1입니다.": "e.g. 1.2 gets about 20% more than the baseline, 0.5 about half. The minimum is 0.1.",
-  "DFI M1(양적 정확도, 25점)은 기대 근무수와 실제 근무수의 차이(RMSE)로 감점합니다.": "DFI M1 (workload accuracy, 25 pts) deducts points for the gap (RMSE) between expected and actual duties.",
+  "DFI M1(양적 정확도, 25점)은 기대 근무수와 실제 근무수의 차이(RMSE)로 감점합니다.": "DFI M1 (workload accuracy, 25 pts) deducts points for the gap (RMSE) between expected and actual calls.",
   "희망일 — 0순위 (최우선)": "Preferred dates — priority 0 (highest)",
   "그날 배정 가능한 후보 중 희망일인 인원을 가장 먼저 고려합니다.": "Among the candidates available that day, people who prefer that date are considered first.",
   "<b>쿼터 보호</b>: 남은 한도가 앞으로 남은 희망일 수 이하가 되면, 희망일이 아닌 날에는 배정을 보류해 한도를 아껴 둡니다. 그날 후보가 아무도 없으면 보호를 풀어 배정합니다.": "<b>Quota protection</b>: when a person's remaining limit is no more than their remaining preferred dates, they are held back on non-preferred days to save the limit. If no one else is available that day, the protection is lifted.",
-  "배정 제외일(당직 후)·한도·제외일 규칙이 희망일보다 우선합니다. 따라서 희망일이 항상 보장되지는 않습니다.": "Rest days after duty, limits and unavailable dates take precedence over preferred dates, so preferred dates are not always guaranteed.",
+  "배정 제외일(당직 후)·한도·제외일 규칙이 희망일보다 우선합니다. 따라서 희망일이 항상 보장되지는 않습니다.": "Post-call rest days, limits and unavailable dates take precedence over preferred dates, so preferred dates are not always guaranteed.",
   "DFI M3(선호도 충족률) 중 8점이 희망일 반영률입니다. 같은 날을 여러 명이 희망하면 반영률이 떨어집니다(사전 점검에 표시).": "8 pts of DFI M3 (preference fulfillment) reflect preferred dates. If several people prefer the same day, the rate drops (shown in the pre-check).",
   "가능일 — 2순위": "Available dates — priority 2",
   "희망일·희망요일에 해당하는 사람이 없을 때 다음으로 고려합니다.": "Considered next when no one has that day as a preferred date or weekday.",
   "지정하지 않은 날도 배정될 수 있습니다(3순위 일반일). 배정을 막으려면 제외일이나 제외요일을 쓰십시오.": "Days not specified can still be assigned (priority 3, regular days). To prevent assignment, use unavailable dates or weekdays.",
-  "DFI M3 중 4점은 본인 근무일 가운데 가능일·희망일에 해당하는 비율입니다.": "4 pts of DFI M3 are the share of a person's duty days that fall on their available or preferred dates.",
+  "DFI M3 중 4점은 본인 근무일 가운데 가능일·희망일에 해당하는 비율입니다.": "4 pts of DFI M3 are the share of a person's call days that fall on their available or preferred dates.",
   "제외일 — 배정 불가 (특정 날짜)": "Unavailable dates — cannot be assigned (specific dates)",
-  "해당 날짜에는 정규 당직에 배정하지 않습니다. 레벨 3이면 그날 백업으로도 배정하지 않습니다.": "The person is not assigned regular duty on these dates. Level 3 staff are not assigned as backups on those days either.",
+  "해당 날짜에는 정규 당직에 배정하지 않습니다. 레벨 3이면 그날 백업으로도 배정하지 않습니다.": "The person is not assigned primary call on these dates. Level 3 staff are not assigned as backups on those days either.",
   "수동 교체로 지정하면 경고가 표시됩니다(적용은 가능).": "Assigning it by manual swap shows a warning (it can still be applied).",
   "제외일이 많으면 후보가 줄어 미배정일이 생기거나 M1·M2 점수가 떨어질 수 있습니다. DFI M3 중 4점이 제외일 회피율입니다. 매주 같은 요일이 안 되면 제외요일을 쓰십시오.": "Many unavailable dates reduce candidates and can leave days unassigned or lower M1/M2. 4 pts of DFI M3 measure how well unavailable dates were avoided. If the same weekday never works, use unavailable weekdays instead.",
   "희망요일 — 1순위": "Preferred weekdays — priority 1",
@@ -1683,14 +1792,14 @@ en: {
   "같은 요일을 제외요일과 동시에 고를 수 없습니다. 한쪽을 켜면 다른 쪽이 꺼집니다.": "A weekday cannot be both preferred and unavailable; turning one on turns the other off.",
   "DFI M3 중 4점이 희망요일 반영률입니다. 한 요일에 몰리면 M5(요일 다양성) 점수가 떨어질 수 있습니다.": "4 pts of DFI M3 reflect preferred weekdays. Concentrating on one weekday can lower M5 (weekday variety).",
   "제외요일 — 배정 불가": "Unavailable weekdays — cannot be assigned",
-  "선택한 요일에는 정규 당직에 배정하지 않습니다. 레벨 3이면 그 요일 백업으로도 배정하지 않습니다.": "The person is not assigned regular duty on the selected weekdays. Level 3 staff are not assigned as backups on those weekdays either.",
-  "예: 토·일을 제외하면 주말 근무가 다른 인원에게 넘어갑니다.": "e.g. excluding Sat and Sun passes weekend duties to other staff.",
+  "선택한 요일에는 정규 당직에 배정하지 않습니다. 레벨 3이면 그 요일 백업으로도 배정하지 않습니다.": "The person is not assigned primary call on the selected weekdays. Level 3 staff are not assigned as backups on those weekdays either.",
+  "예: 토·일을 제외하면 주말 근무가 다른 인원에게 넘어갑니다.": "e.g. excluding Sat and Sun passes weekend calls to other staff.",
   "많은 인원이 같은 요일을 제외하면 그 요일 부담이 일부에게 몰려 M2(휴일 배분)·M5(요일 다양성) 점수가 떨어질 수 있습니다.": "If many people exclude the same weekday, its burden falls on a few and M2 (holiday fairness) and M5 (weekday variety) can drop.",
-  "월 최대 한도 — 정규 근무 상한": "Monthly max — cap on regular duties",
-  "이번 달 정규 당직 횟수의 상한입니다. 백업 근무는 포함하지 않습니다.": "The maximum number of regular duties this month. Backup duties are not included.",
-  "빈칸이면 무제한(999)입니다. 0이면 정규 당직에 배정하지 않습니다.": "Blank means unlimited (999). 0 means no regular duty.",
+  "월 최대 한도 — 정규 근무 상한": "Monthly max — cap on primary calls",
+  "이번 달 정규 당직 횟수의 상한입니다. 백업 근무는 포함하지 않습니다.": "The maximum number of primary calls this month. Backup calls are not included.",
+  "빈칸이면 무제한(999)입니다. 0이면 정규 당직에 배정하지 않습니다.": "Blank means unlimited (999). 0 means no primary call.",
   "희망일 쿼터 보호의 기준이 됩니다.": "It is also the basis for preferred-date quota protection.",
-  "전체 인원의 한도 합계가 그 달 일수보다 작으면 생성을 시작하지 않습니다. 한도가 기대 근무수보다 낮으면 M1 점수가 떨어집니다.": "If the total of all limits is less than the days in the month, generation will not start. A limit below the expected duties lowers M1.",
+  "전체 인원의 한도 합계가 그 달 일수보다 작으면 생성을 시작하지 않습니다. 한도가 기대 근무수보다 낮으면 M1 점수가 떨어집니다.": "If the total of all limits is less than the days in the month, generation will not start. A limit below the expected calls lowers M1.",
   // ── 정적 HTML (마크업에 직접 쓴 문구, collectStatic이 수집) ──
   "🩺 당직배정 웹앱": "🩺 Duty Roster Generator",
   "프로필 선택으로 이동": "Go to profile selection",
@@ -1702,26 +1811,26 @@ en: {
   "＋ 새 프로필": "+ New profile",
   "다른 이름으로 저장": "Save as",
   "이름 변경": "Rename",
-  "설정과 명단은 입력할 때마다 이 브라우저에 자동 저장되고, 다음 실행 때 마지막 프로필을 불러옵니다.": "Settings and the roster are saved automatically in this browser as you type, and the last profile is loaded next time.",
+  "설정과 명단은 입력할 때마다 이 브라우저에 자동 저장되고, 다음 실행 때 마지막 프로필을 불러옵니다.": "Settings and the staff list are saved automatically in this browser as you type, and the last profile is loaded next time.",
   "대상 기간": "Period",
   "대상 연월": "Target month",
   "— 달력을 눌러 추가·해제할 수 있습니다": "— click the calendar to add or remove",
   "예: 25 또는 1, 28~30": "e.g. 25 or 1, 28~30",
   "배정 규칙": "Assignment rules",
-  "<b class=\"day-tag wd\">평일</b> 당직 후 배정 제외일": "<b class=\"day-tag wd\">Weekday</b> duty → rest days",
-  "<b class=\"day-tag hd\">휴일</b> 당직 후 배정 제외일": "<b class=\"day-tag hd\">Holiday</b> duty → rest days",
+  "<b class=\"day-tag wd\">평일</b> 당직 후 배정 제외일": "<b class=\"day-tag wd\">Weekday</b> call → rest days",
+  "<b class=\"day-tag hd\">휴일</b> 당직 후 배정 제외일": "<b class=\"day-tag hd\">Holiday</b> call → rest days",
   "생성 옵션": "Generation options",
   "목표 DFI": "Target DFI",
-  "👥 근무자 명단": "👥 Staff roster",
+  "👥 근무자 명단": "👥 Staff list",
   "날짜 입력 예: 3, 15, 20~22 또는 20-22 · -5는 1~5일, 25-는 25일~말일 · 📅 버튼으로 달력에서 고를 수 있습니다": "Date examples: 3, 15, 20~22 or 20-22 · -5 means days 1–5, 25- means the 25th to month end · use 📅 to pick on a calendar",
   "관리": "Actions",
   "＋ 근무자 추가": "+ Add staff",
   "샘플 데이터 불러오기": "Load sample data",
-  "▶ 당직표 생성": "▶ Generate roster",
+  "▶ 당직표 생성": "▶ Generate schedule",
   "중단": "Stop",
   "🏆 결과": "🏆 Results",
-  "당직표를 생성하면 DFI 상위 3개 안, 월간 달력, 공정성 지수, 근무자별 통계가 여기에 표시됩니다.": "After you generate a roster, the top 3 plans by DFI, the monthly calendar, the fairness index and per-person statistics appear here.",
-  "⚠️ 생성 후 명단 또는 설정이 바뀌었습니다. 아래 결과는 <b>이전 입력 기준</b>입니다.": "⚠️ The roster or settings changed after generation. The results below are <b>based on the previous input</b> (outdated).",
+  "당직표를 생성하면 DFI 상위 3개 안, 월간 달력, 공정성 지수, 근무자별 통계가 여기에 표시됩니다.": "After you generate a schedule, the top 3 plans by DFI, the monthly calendar, the fairness index and per-person statistics appear here.",
+  "⚠️ 생성 후 명단 또는 설정이 바뀌었습니다. 아래 결과는 <b>이전 입력 기준</b>입니다.": "⚠️ The staff list or settings changed after generation. The results below are <b>based on the previous input</b> (outdated).",
   "다시 생성": "Regenerate",
   "🏆 DFI 상위 3개 안": "🏆 Top 3 plans by DFI",
   "카드를 눌러 출력할 안을 선택합니다.": "Click a card to choose the plan to output.",
@@ -1730,17 +1839,17 @@ en: {
   "📊 근무자별 통계": "📊 Statistics by staff",
   "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다": "click a row to highlight that person's days on the calendar · Expected = fair share by weight (see ⓘ) · differences of ±1 or more are colored",
   "🖨 출력 · 저장": "🖨 Print · Save",
-  "당직표 출력": "Print roster",
+  "당직표 출력": "Print schedule",
   "출력 옵션:": "Print options:",
   "통계표": "Statistics table",
   "DFI 요약": "DFI summary",
   "강조한 근무자 표시": "Mark highlighted person",
   "결재란": "Approval box",
-  "🖨 당직표 출력": "🖨 Print roster",
+  "🖨 당직표 출력": "🖨 Print schedule",
   "인쇄용 HTML을 내려받습니다. 열어서 인쇄하거나 PDF로 저장하면 됩니다.": "Downloads a printable HTML file. Open it to print or save as PDF.",
   "인쇄용 파일 저장": "Save printable file",
   "CSV 다운로드": "Download CSV",
-  "설정·명단 백업": "Back up settings & roster",
+  "설정·명단 백업": "Back up settings & staff list",
   "— 다른 기기로 옮기거나 보관할 때": "— to move to another device or keep a copy",
   "JSON 백업": "JSON backup",
   "⚠️ 확인이 필요합니다": "⚠️ Please check",
@@ -1752,49 +1861,49 @@ en: {
   "내장 공휴일은 한국어 화면에서만 자동으로 입력됩니다(한국 공휴일). 이 달의 공휴일을 직접 입력하거나 달력을 누르십시오.": "Built-in holidays (Korea) are filled in only when the interface is in Korean. Type this month's public holidays or click them on the calendar.",
   "{ym}: 공휴일을 비웠습니다. 이 달의 공휴일을 직접 입력하십시오.": "{ym}: public holidays cleared. Enter this month's holidays.",
   "원인과 개선 방법 ({n})": "Likely causes and fixes ({n})",
-  "이 명단 조건에서 추정한 최고 가능 점수: 약 {ub}점": "Estimated best possible score with this roster: about {ub}",
+  "이 명단 조건에서 추정한 최고 가능 점수: 약 {ub}점": "Estimated best possible score with this staff list: about {ub}",
   "수동 교체 {n}건 이후 점수가 바뀌었습니다.": "Score changed after {n} manual {n:swap|swaps}.",
   "교체를 되돌리거나(실행 취소) 다른 안을 선택하십시오.": "Undo the swaps or choose another plan.",
   "브라우저가 느려 {n}회에서 시간 제한으로 멈췄습니다.": "The browser was slow, so the run stopped at the time limit after {n} attempts.",
   "다른 탭을 닫고 다시 생성하면 더 많이 시도합니다.": "Close other tabs and generate again to try more plans.",
   "{n}일이 미배정입니다. 그날 규칙을 모두 만족하는 사람이 없었습니다: {days}일.": "Unassigned: {n} {n:day|days} ({days}) — nobody met all the rules on those days.",
-  "그날의 제외일·제외요일을 줄이거나 배정 제외일을 줄이십시오. 레벨 1(교수급) 인원을 늘려도 됩니다.": "Reduce unavailable dates/weekdays on those days or shorten rest days after duty; adding Level 1 (expert) staff also helps.",
-  "이 명단 조건에서 기대할 수 있는 최고점은 약 {ub}점입니다. 근무 횟수는 정수라서 가중치대로 정확히 나눌 수 없고(M1), 휴일 수가 인원으로 나누어떨어지지 않으며(M2), 1인당 근무가 적으면 요일이 고르게 퍼질 수 없습니다(M5).": "With this roster, the highest score you can expect is about {ub}. Duty counts are whole numbers so they can't match the weights exactly (M1), holidays don't divide evenly among staff (M2), and with few duties per person weekdays can't spread evenly (M5).",
+  "그날의 제외일·제외요일을 줄이거나 배정 제외일을 줄이십시오. 레벨 1(교수급) 인원을 늘려도 됩니다.": "Reduce unavailable dates/weekdays on those days or shorten post-call rest days; adding Level 1 (expert) staff also helps.",
+  "이 명단 조건에서 기대할 수 있는 최고점은 약 {ub}점입니다. 근무 횟수는 정수라서 가중치대로 정확히 나눌 수 없고(M1), 휴일 수가 인원으로 나누어떨어지지 않으며(M2), 1인당 근무가 적으면 요일이 고르게 퍼질 수 없습니다(M5).": "With this staff list, the highest score you can expect is about {ub}. Call counts are whole numbers so they can't match the weights exactly (M1), holidays don't divide evenly among staff (M2), and with few calls per person weekdays can't spread evenly (M5).",
   "목표 DFI를 {ub}점 이하로 낮추십시오.": "Lower the target DFI to {ub} or below.",
   "월 최대 한도가 기대 근무수보다 낮은 사람: {list}.": "Monthly max is below the expected share for: {list}.",
   "한도를 올리거나, 그 사람의 가중치를 한도에 맞게 낮추십시오.": "Raise the limit, or lower that person's weight to match it.",
   "배정 가능한 날이 기대보다 많이 부족한 사람: {list}.": "Too few available days compared with the expected share: {list}.",
   "{name}(가능 {f}일 · 기대 {e})": "{name} ({f} days free · expected {e})",
   "제외일·제외요일을 줄이거나 가중치를 낮추십시오.": "Reduce unavailable dates/weekdays or lower the weight.",
-  "레벨 4는 백업(레벨 3)이 있는 날만 배정되어 기대보다 적게 배정되었습니다: {list}.": "Level 4 staff can only work on days a backup (Level 3) is free, so they got fewer duties: {list}.",
+  "레벨 4는 백업(레벨 3)이 있는 날만 배정되어 기대보다 적게 배정되었습니다: {list}.": "Level 4 staff can only work on days a backup (Level 3) is free, so they got fewer calls: {list}.",
   "레벨 3 인원을 늘리거나 레벨 3의 제외일을 줄이십시오. 또는 레벨 4의 가중치를 낮추십시오.": "Add Level 3 staff or reduce their unavailable dates — or lower Level 4 weights.",
-  "배정 제외일(평일 {w}일·휴일 {h}일)이 길어 근무가 많은 사람을 다 채우기 어렵습니다: {list}.": "Rest days after duty (weekday {w}, holiday {h}) are too long to fit everyone's share: {list}.",
-  "배정 제외일을 1일 줄이십시오.": "Shorten rest days after duty by one day.",
-  "주말을 제외요일로 둔 사람이 {k}명이라 휴일 근무가 나머지 {r}명에게 몰립니다.": "{k} {k:person excludes|people exclude} weekends, so holiday duties pile up on the other {r}.",
+  "배정 제외일(평일 {w}일·휴일 {h}일)이 길어 근무가 많은 사람을 다 채우기 어렵습니다: {list}.": "Post-call rest days (weekday {w}, holiday {h}) are too long to fit everyone's share: {list}.",
+  "배정 제외일을 1일 줄이십시오.": "Shorten post-call rest days by one day.",
+  "주말을 제외요일로 둔 사람이 {k}명이라 휴일 근무가 나머지 {r}명에게 몰립니다.": "{k} {k:person excludes|people exclude} weekends, so holiday calls pile up on the other {r}.",
   "주말 제외를 줄이고, 근무량 조정은 가중치로 하십시오.": "Use fewer weekend exclusions and balance workload with weights instead.",
-  "휴일 근무가 고르게 나뉘지 않았습니다(휴일 근무 {min}~{max}회).": "Holiday duties are uneven ({min}–{max} per person).",
-  "휴일 당직 후 배정 제외일을 줄이면 휴일 후보가 늘어납니다. 다시 생성해 보십시오.": "Shortening rest days after a holiday duty gives more holiday candidates; try generating again.",
+  "휴일 근무가 고르게 나뉘지 않았습니다(휴일 근무 {min}~{max}회).": "Holiday calls are uneven ({min}–{max} per person).",
+  "휴일 당직 후 배정 제외일을 줄이면 휴일 후보가 늘어납니다. 다시 생성해 보십시오.": "Shortening post-call rest days after a holiday call gives more holiday candidates; try generating again.",
   "희망일이 겹친 날이 {n}일 있어 일부만 반영되었습니다.": "Preferred dates clash on {n} {n:day|days}, so only some could be honoured.",
   "같은 날 희망자를 조정하십시오(사전 점검에 표시).": "Resolve clashes on the same day (listed in the pre-check).",
   "희망일이 한도보다 많거나 제외 조건과 겹치는 사람: {list}.": "Preferred dates exceed the limit or clash with unavailability for: {list}.",
   "희망일을 한도 이내로 줄이고 제외일·제외요일과 겹치지 않게 하십시오.": "Keep preferred dates within the limit and away from unavailable dates/weekdays.",
-  "가능일·희망일이 한쪽 기간에 몰려 근무가 붙어서 배정된 사람: {list}.": "Duties bunched because available/preferred dates sit in one part of the month: {list}.",
-  "근무 간격이 고르지 않습니다. 가능일·희망일이 한쪽 기간에 몰려 있거나 배정 제외일이 짧으면 근무가 붙어서 배정됩니다.": "Duty spacing is uneven — available/preferred dates in one part of the month, or short rest days, make duties bunch up.",
-  "가능일 범위를 넓히거나 배정 제외일을 1일 늘리십시오.": "Widen available-date ranges or add one rest day after duty.",
-  "1인당 근무가 평균 {a}회로 적거나 희망·제외요일 지정이 많아 특정 요일에 몰렸습니다(요일 지정 {k}명).": "Duties cluster on certain weekdays — few duties per person (avg {a}) or many weekday preferences/exclusions ({k} {k:person|people}).",
-  "희망요일·제외요일 지정을 줄이십시오. 1인당 근무가 적은 달은 이 점수가 낮게 나오는 것이 정상입니다.": "Use fewer weekday preferences/exclusions. A lower score here is normal when each person works only a few duties.",
+  "가능일·희망일이 한쪽 기간에 몰려 근무가 붙어서 배정된 사람: {list}.": "Calls bunched because available/preferred dates sit in one part of the month: {list}.",
+  "근무 간격이 고르지 않습니다. 가능일·희망일이 한쪽 기간에 몰려 있거나 배정 제외일이 짧으면 근무가 붙어서 배정됩니다.": "Call spacing is uneven — available/preferred dates in one part of the month, or short rest days, make calls bunch up.",
+  "가능일 범위를 넓히거나 배정 제외일을 1일 늘리십시오.": "Widen available-date ranges or add one rest day after call.",
+  "1인당 근무가 평균 {a}회로 적거나 희망·제외요일 지정이 많아 특정 요일에 몰렸습니다(요일 지정 {k}명).": "Calls cluster on certain weekdays — few calls per person (avg {a}) or many weekday preferences/exclusions ({k} {k:person|people}).",
+  "희망요일·제외요일 지정을 줄이십시오. 1인당 근무가 적은 달은 이 점수가 낮게 나오는 것이 정상입니다.": "Use fewer weekday preferences/exclusions. A lower score here is normal when each person works only a few calls.",
   "월 최대 {max}회가 기대 {e}보다 낮습니다.": "Monthly max {max} is below the expected {e}.",
   "배정 가능한 날이 {f}일뿐입니다(제외일 {a}일, 제외요일 {k}개).": "Only {f} {f:day is|days are} available (unavailable dates: {a}, unavailable weekdays: {k}).",
   "레벨 4라 백업(레벨 3)이 있는 날만 배정됩니다.": "Level 4: only assigned on days a backup (Level 3) is free.",
-  "배정 제외일(평일 {w}·휴일 {h}일) 때문에 연속 배정이 제한됩니다.": "Rest days after duty (weekday {w}, holiday {h}) limit back-to-back assignments.",
+  "배정 제외일(평일 {w}·휴일 {h}일) 때문에 연속 배정이 제한됩니다.": "Post-call rest days (weekday {w}, holiday {h}) limit back-to-back assignments.",
   "다른 사람의 희망일·희망요일이 먼저 배정되어 차례가 밀렸습니다.": "Other people's preferred dates/weekdays were filled first, pushing this person back.",
   "희망일 {n}일이 우선 반영되었습니다.": "{n} preferred {n:date was|dates were} given priority.",
   "희망요일({d})이 우선 반영되었습니다.": "Preferred weekdays ({d}) were given priority.",
-  "레벨 1(교수급)은 배정 제외일이 적용되지 않아 빈 날을 채우는 데 자주 배정됩니다.": "Level 1 (expert) has no rest days after duty, so they often fill the gaps.",
+  "레벨 1(교수급)은 배정 제외일이 적용되지 않아 빈 날을 채우는 데 자주 배정됩니다.": "Level 1 (expert) has no post-call rest days, so they often fill the gaps.",
   "다른 근무자의 제외일·한도 때문에 남은 날을 더 맡았습니다.": "Took on leftover days because of other staff's unavailability and limits.",
-  "기대 근무수": "Expected duties",
+  "기대 근무수": "Expected calls",
   "배정된 날 수 × 본인 가중치 ÷ 전체 가중치 합입니다.": "Assigned days × own weight ÷ total of all weights.",
-  "가중치에 비례한 '공정한 몫'이며, DFI M1이 이 값과 실제 근무수의 차이로 계산됩니다.": "It is the 'fair share' in proportion to weight; DFI M1 is calculated from the gap between this and actual duties.",
+  "가중치에 비례한 '공정한 몫'이며, DFI M1이 이 값과 실제 근무수의 차이로 계산됩니다.": "It is the 'fair share' in proportion to weight; DFI M1 is calculated from the gap between this and actual calls.",
   "차이 = 실제 − 기대": "Difference = actual − expected",
   "±1 이상이면 색으로 표시합니다(주황: 많음, 파랑: 적음).": "Differences of ±1 or more are coloured (orange: more, blue: fewer).",
   "<b>적게</b> 배정되는 경우: 월 최대 한도가 기대보다 낮음 · 제외일·제외요일이 많음 · 레벨 4(백업 있는 날만) · 배정 제외일 때문에 연속 배정이 막힘 · 다른 사람의 희망일에 밀림": "<b>Fewer</b> than expected when: monthly max below the share · many unavailable dates/weekdays · Level 4 (only on days with a backup) · rest days block close assignments · pushed back by others' preferred dates",
@@ -1826,62 +1935,62 @@ en: {
   "✎ 수정 {n}건 적용 중 · 이 카드를 누르면 처음 {plan}으로 되돌립니다": "✎ {n} {n:edit|edits} applied · click this card to go back to the original {plan}",
   "{plan}의 처음 배정으로 되돌렸습니다 (수정 {n}건 취소).": "Back to the original {plan} ({n} {n:edit|edits} discarded).",
   "{plan}을 선택했습니다. 이전 안의 수정 {n}건은 적용되지 않습니다.": "{plan} selected. The {n} {n:edit|edits} to the previous plan are not carried over.",
-  "수정한 당직표를 다시 불러왔습니다.": "Your edited roster is back.",
+  "수정한 당직표를 다시 불러왔습니다.": "Your edited schedule is back.",
   // ── v1.20.2: 실행 그래프의 미배정 표시 ──
   "미배정 {a}→{b}일": "unassigned {a}→{b}",
   "빨간 속빈 점 = 미배정일이 있는 안. 미배정일이 적은 안을 DFI보다 먼저 고르므로, 미배정일이 줄면 점수가 내려갈 수 있습니다(빨간 점선).": "Hollow red dot = plan with unassigned days. Plans with fewer unassigned days are ranked first, ahead of DFI, so the score can drop when unassigned days go down (red dashed line).",
   // ── v1.21: QR 공유·공유받은 당직표 ──
   "QR코드(휴대폰으로 보기)": "QR code (view on phone)",
   "📱 QR로 공유": "📱 Share by QR",
-  "휴대폰 카메라로 찍으면 보기 전용 당직표가 열리는 QR코드와 링크를 만듭니다.": "Creates a QR code and link that open a view-only roster when scanned with a phone camera.",
-  "📩 공유받은 당직표 · 보기 전용": "📩 Shared roster · view only",
+  "휴대폰 카메라로 찍으면 보기 전용 당직표가 열리는 QR코드와 링크를 만듭니다.": "Creates a QR code and link that open a view-only schedule when scanned with a phone camera.",
+  "📩 공유받은 당직표 · 보기 전용": "📩 Shared schedule · view only",
   "🖨 출력": "🖨 Print",
   "닫고 앱 사용하기": "Close and use the app",
-  "이름을 누르면 그 사람의 근무일이 강조됩니다. 이 화면은 이 브라우저의 명단·설정을 바꾸지 않습니다.": "Tap a name to highlight that person's days. This view does not change the roster or settings saved in this browser.",
+  "이름을 누르면 그 사람의 근무일이 강조됩니다. 이 화면은 이 브라우저의 명단·설정을 바꾸지 않습니다.": "Tap a name to highlight that person's days. This view does not change the staff list or settings saved in this browser.",
   "링크 복사": "Copy link",
   "공유 링크": "Share link",
-  "⚠️ 근무자 이름이 QR·링크 안에 들어갑니다. 서버로 전송되지는 않지만, QR 사진이나 링크를 가진 사람은 누구나 볼 수 있습니다. 당직표를 바꾸면 QR을 다시 만들어야 합니다.": "⚠️ Staff names are stored inside the QR code and link. Nothing is sent to a server, but anyone with the QR image or link can see them. If you change the roster, make a new QR code.",
+  "⚠️ 근무자 이름이 QR·링크 안에 들어갑니다. 서버로 전송되지는 않지만, QR 사진이나 링크를 가진 사람은 누구나 볼 수 있습니다. 당직표를 바꾸면 QR을 다시 만들어야 합니다.": "⚠️ Staff names are stored inside the QR code and link. Nothing is sent to a server, but anyone with the QR image or link can see them. If you change the schedule, make a new QR code.",
   "QR 이미지 저장": "Save QR image",
   "휴대폰으로 보기": "View on phone",
-  "{ym} 당직 · {plan}": "{ym} duty · {plan}",
-  "휴대폰 카메라로 찍으면 보기 전용 당직표가 열립니다.": "Scan with a phone camera to open a view-only roster.",
-  "당직표_{ym}_{plan}_QR.png": "roster_{ym}_{plan}_QR.png",
-  "{name}: 정규 {days} ({n}회)": "{name}: duty {days} ({n})",
+  "{ym} 당직 · {plan}": "{ym} call schedule · {plan}",
+  "휴대폰 카메라로 찍으면 보기 전용 당직표가 열립니다.": "Scan with a phone camera to open a view-only schedule.",
+  "당직표_{ym}_{plan}_QR.png": "call-schedule_{ym}_{plan}_QR.png",
+  "{name}: 정규 {days} ({n}회)": "{name}: call {days} ({n})",
   "공유 링크를 읽을 수 없습니다. 링크가 잘렸는지 확인하십시오.": "Couldn't read the shared link. Check that it wasn't cut off.",
   "휴일": "Weekend/holiday",
   // ── v1.23: 익명 사용 통계 ──
-  "익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.": "Anonymous usage stats (no cookies): only visits and feature use are counted; roster data is never sent.",
+  "익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.": "Anonymous usage stats (no cookies): only visits and feature use are counted; schedule data is never sent.",
   // ── v1.24: 캘린더 파일(.ics) ──
-  "당직 일정을 구글·애플·아웃룩 캘린더로 가져올 수 있는 일정 파일(.ics)로 내려받습니다.": "Download the duties as a calendar file (.ics) you can import into Google, Apple or Outlook calendars.",
+  "당직 일정을 구글·애플·아웃룩 캘린더로 가져올 수 있는 일정 파일(.ics)로 내려받습니다.": "Download the calls as a calendar file (.ics) you can import into Google, Apple or Outlook calendars.",
   "📅 캘린더 파일(.ics)": "📅 Calendar file (.ics)",
   "📅 캘린더에 추가": "📅 Add to calendar",
   "📅 캘린더 파일(.ics) 내려받기": "📅 Download calendar file (.ics)",
   "내보낼 일정": "Events to export",
-  "전체 당직표": "Whole roster",
+  "전체 당직표": "Whole schedule",
   "한 사람의 근무일만": "Only one person's days",
   "근무자": "Staff member",
-  "백업 일정도 포함": "Include backup duties",
+  "백업 일정도 포함": "Include backup calls",
   "구글 캘린더로 가져오는 방법": "How to import into Google Calendar",
   "컴퓨터에서 구글 캘린더를 열고 오른쪽 위 ⚙ → <b>설정</b> → <b>가져오기 및 내보내기</b>로 갑니다. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">바로 열기</a>)": "On a computer, open Google Calendar and go to ⚙ (top right) → <b>Settings</b> → <b>Import &amp; export</b>. (<a href=\"https://calendar.google.com/calendar/r/settings/export\" target=\"_blank\" rel=\"noopener\">Open it</a>)",
   "<b>컴퓨터에서 파일 선택</b>을 눌러 내려받은 .ics 파일을 고릅니다.": "Click <b>Select file from your computer</b> and choose the downloaded .ics file.",
   "<b>캘린더에 추가</b>에서 일정을 넣을 캘린더를 고르고 <b>가져오기</b>를 누릅니다.": "Under <b>Add to calendar</b>, choose the calendar for the events and click <b>Import</b>.",
-  "당직 전용 캘린더를 미리 만들어 두고 그곳으로 가져오면, 당직표가 바뀌었을 때 그 캘린더를 비우고 다시 가져오기 쉽습니다. 휴대폰의 구글 캘린더 앱에는 가져오기 기능이 없습니다. 아이폰은 파일을 열면 캘린더 앱에 추가하는 화면이 나옵니다.": "Tip: import into a separate calendar just for duties, so you can clear it and import again if the roster changes. The Google Calendar phone app cannot import files. On an iPhone, opening the file shows a screen for adding it to the Calendar app.",
+  "당직 전용 캘린더를 미리 만들어 두고 그곳으로 가져오면, 당직표가 바뀌었을 때 그 캘린더를 비우고 다시 가져오기 쉽습니다. 휴대폰의 구글 캘린더 앱에는 가져오기 기능이 없습니다. 아이폰은 파일을 열면 캘린더 앱에 추가하는 화면이 나옵니다.": "Tip: import into a separate calendar just for calls, so you can clear it and import again if the schedule changes. The Google Calendar phone app cannot import files. On an iPhone, opening the file shows a screen for adding it to the Calendar app.",
   "📅 내려받기": "📅 Download",
-  "[당직] {name}": "[Duty] {name}",
+  "[당직] {name}": "[Call] {name}",
   "[백업] {name}": "[Backup] {name}",
   "레벨 4 {name}의 백업": "Backup for Level 4 {name}",
   "일정 {n}개를 내려받습니다(종일 일정).": "{n} {n:event|events} will be downloaded (all-day).",
-  "당직표_{ym}_{plan}_{who}.ics": "roster_{ym}_{plan}_{who}.ics",
+  "당직표_{ym}_{plan}_{who}.ics": "call-schedule_{ym}_{plan}_{who}.ics",
   "캘린더 파일을 저장했습니다. 구글 캘린더의 [설정 → 가져오기 및 내보내기]에서 넣을 캘린더를 골라 가져오십시오.": "Calendar file saved. In Google Calendar, go to Settings → Import & export and choose the calendar to import into.",
   "전체": "all",
   // ── v1.25: 하루 여러 명(슬롯) ──
-  "총 {n}명 · 한도 합계 {sum} / 한 달 자리 {pos}개": "{n} staff · total monthly max {sum} / {pos} duty slots this month",
+  "총 {n}명 · 한도 합계 {sum} / 한 달 자리 {pos}개": "{n} staff · total monthly max {sum} / {pos} call slots this month",
   "하루 당직 인원·레벨": "Staff per day & levels",
-  "요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.": "For each weekday, choose how many people are on duty (1–3) and which levels can fill each slot. Example: weekdays = 1 from Lv1·2 + 1 from Lv3·4; weekends = 1 from any level. When a Level 4 person is assigned, a Level 3 backup is added on top of the slots.",
+  "요일마다 하루에 배치할 인원(1~3명)과 각 자리(슬롯)에 들어갈 수 있는 레벨을 고릅니다. 예: 평일 = Lv1·2에서 1명 + Lv3·4에서 1명, 주말 = 모든 레벨에서 1명. 레벨 4가 배정되면 슬롯과 별도로 레벨 3 백업이 붙습니다.": "For each weekday, choose how many people are on call (1–3) and which levels can fill each slot. Example: weekdays = 1 from Lv1·2 + 1 from Lv3·4; weekends = 1 from any level. When a Level 4 person is assigned, a Level 3 backup is added on top of the slots.",
   "월요일 설정을 월~금에 적용": "Apply Monday to Mon–Fri",
   "월요일 설정을 모든 날에 적용": "Apply Monday to all days",
   "초기화(매일 1명·모든 레벨)": "Reset (1 per day, all levels)",
-  "당직 {n}": "Duty {n}",
+  "당직 {n}": "Call {n}",
   "인원": "Staff",
   "슬롯 {n} 이름": "Slot {n} name",
   "{day} 인원": "{day} staff",
@@ -1890,7 +1999,7 @@ en: {
   "월요일 설정을 월~금에 적용했습니다.": "Monday's setting applied to Mon–Fri.",
   "월요일 설정을 모든 날에 적용했습니다.": "Monday's setting applied to all days.",
   "매일 1명·모든 레벨로 되돌렸습니다.": "Reset to 1 per day, all levels.",
-  "월 최대 한도 합계({sum})가 한 달 전체 당직 자리 {n}개보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원·하루 당직 인원을 조정하십시오.": "Total monthly max ({sum}) is less than the {n} duty slots this month, so the roster can't be generated. Raise limits, add staff or reduce staff per day.",
+  "월 최대 한도 합계({sum})가 한 달 전체 당직 자리 {n}개보다 작아 생성할 수 없습니다. 한도를 늘리거나 인원·하루 당직 인원을 조정하십시오.": "Total monthly max ({sum}) is less than the {n} call slots this month, so the schedule can't be generated. Raise limits, add staff or reduce staff per day.",
   "{d}일 희망자 {n}명({names}) — {k}명까지만 반영됩니다.": "Day {d}: {n} people want it ({names}) — only {k} can be honoured.",
   "{day} {slot}: 레벨을 하나 이상 고르십시오.": "{day} {slot}: choose at least one level.",
   "{day} {slot}: Lv{lv}에 해당하는 근무자가 없어 이 자리는 비게 됩니다.": "{day} {slot}: no staff at Lv{lv}, so this slot will stay empty.",
@@ -1898,7 +2007,7 @@ en: {
   "같은 날 다른 자리에도 배정되어 있습니다.": "Also assigned to another slot on the same day.",
   "백업이 같은 날 다른 자리의 당직자입니다.": "The backup is on another slot the same day.",
   "자리": "Slot",
-  "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "For every slot, the duty is shared by weight among the people whose level fits that slot; this is the sum of those shares.",
+  "자리마다, 그 자리에 들어갈 수 있는 레벨의 사람들끼리 가중치 비율로 나눈 몫을 모두 더한 값입니다.": "For every slot, the call is shared by weight among the people whose level fits that slot; this is the sum of those shares.",
   // ── v1.25.1: 하루 인원 설정 접기 ──
   "▸ 펼쳐서 변경": "▸ Expand to change",
   "▾ 접기": "▾ Collapse",
@@ -1906,6 +2015,65 @@ en: {
   "{n}명({list})": "{n} ({list})",
   "모든 레벨": "all levels",
   "매일 {desc}": "Every day: {desc}",
+  // ── v1.26: 미국 공휴일·용지·ACGME ──
+  "새해 첫날": "New Year's Day",
+  "마틴 루서 킹 데이": "MLK Day",
+  "대통령의 날": "Presidents' Day",
+  "메모리얼 데이": "Memorial Day",
+  "준틴스": "Juneteenth",
+  "독립기념일": "Independence Day",
+  "노동절(미국)": "Labor Day",
+  "콜럼버스의 날": "Columbus Day",
+  "재향군인의 날": "Veterans Day",
+  "추수감사절": "Thanksgiving",
+  "크리스마스": "Christmas Day",
+  "{name}(대체 휴일)": "{name} (observed)",
+  "{name}(대체)": "{name} (obs.)",
+  "내장 공휴일을 쓰지 않습니다. 공휴일을 직접 입력하거나 달력을 누르십시오.": "Built-in holidays are off. Type the holidays or click the calendar.",
+  "내장 공휴일을 쓰지 않습니다. 이 달의 공휴일을 직접 입력하거나 달력을 누르십시오.": "Built-in holidays are off. Type this month's holidays or click the calendar.",
+  "미국 연방 공휴일 11일(토요일이면 금요일, 일요일이면 월요일이 대체 휴일). 병원이 쉬지 않는 날은 달력을 눌러 해제하십시오.": "The 11 US federal holidays (Saturday → observed Friday, Sunday → observed Monday). Click a date to remove any your hospital does not observe.",
+  "내장 공휴일": "Built-in holidays",
+  "한국": "Korea",
+  "미국(연방 공휴일)": "United States (federal holidays)",
+  "사용 안 함(직접 입력)": "None (enter manually)",
+  "용지": "Paper",
+  "미국 전공의 근무시간 규정 (ACGME)": "US resident duty-hour rules (ACGME)",
+  "ACGME 근무시간 점검 사용 (레벨 2~4 = 전공의·전임의, 레벨 1 = 교수급은 점검 안 함)": "Check ACGME duty hours (levels 2–4 = residents/fellows; level 1 = attendings, not checked)",
+  "당직 형태": "Call type",
+  "원내 당직 (in-house)": "In-house call",
+  "자택 대기 (at-home call)": "At-home call",
+  "원내 당직 1회 근무시간 (인계 포함)": "Hours per in-house call (incl. handoff)",
+  "평일 정규 근무시간 (당직 없는 날)": "Regular weekday hours (non-call days)",
+  "자택 대기 1회당 예상 병원 근무시간": "Expected in-hospital hours per at-home call",
+  "뉴욕주 405 규정도 적용 (매주 24시간 휴무, 인계 포함 최대 27시간)": "Also apply New York 405 rules (24 h off every week, max 27 h incl. handoff)",
+  "생성할 때 원내 당직은 <b>28일에 9회 이하(3일에 1번)</b>, <b>당직 다음 날 당직 없음(14시간 휴식)</b>을 지키고, 결과마다 <b>주 80시간(4주 평균)</b>·<b>7일 중 1일 휴무(4주 평균)</b>를 점검해 위반이 적은 안을 먼저 보여 줍니다. 근무시간은 위 값으로 추정하며, 이전 달 근무는 반영하지 않습니다. 근거: ACGME Common Program Requirements VI.F.": "While generating, in-house call is kept to <b>at most 9 in any 28 days (every third night)</b> and <b>no call the day after a call (14 h off)</b>; each plan is also checked for <b>80 hours/week (4-week average)</b> and <b>1 day off in 7 (4-week average)</b>, and plans with fewer violations come first. Hours are estimated from the values above; the previous month is not included. Source: ACGME Common Program Requirements VI.F.",
+  "사용 안 함": "Off",
+  "원내 당직 {h}시간": "In-house call {h} h",
+  "평일 정규 {h}시간": "regular weekday {h} h",
+  "뉴욕주 405": "New York 405",
+  "뉴욕주 405: 원내 당직은 24시간 + 인계 3시간(27시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "New York 405: in-house call may not exceed 24 h + 3 h for handoff (27 h). It is set to {h} h.",
+  "ACGME: 연속 근무는 24시간 + 인계 등 4시간(28시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "ACGME: continuous work may not exceed 24 h + up to 4 h for handoff (28 h). It is set to {h} h.",
+  "ACGME: 24시간 원내 당직 뒤에는 14시간 휴식이 필요해 배정 제외일을 최소 1일로 적용합니다.": "ACGME: 14 hours off are required after 24 h of in-house call, so at least 1 rest day after call is applied.",
+  "ACGME: 원내 당직은 28일에 9회까지라 전공의 {r}명이 설 수 있는 당직은 최대 약 {cap}회인데, 전공의가 맡아야 할 자리는 {need}개입니다. 일부 날이 미배정으로 남을 수 있습니다.": "ACGME: in-house call is limited to 9 in 28 days, so {r} residents can cover about {cap} calls at most, but {need} slots need a resident. Some days may stay unfilled.",
+  "ACGME: 레벨 2~4 근무자가 없어 점검할 사람이 없습니다.": "ACGME: there is no level 2–4 staff member to check.",
+  "🇺🇸 ACGME 근무시간 점검": "🇺🇸 ACGME duty-hour check",
+  "ACGME 위반 가능 {n}건": "ACGME: {n} possible {n:violation|violations}",
+  "ACGME ✓": "ACGME ✓",
+  "주 평균 근무(최대)": "Weekly avg hours (max)",
+  "28일 휴무일(최소)": "Days off per 28 days (min)",
+  "28일 원내 당직(최다)": "In-house calls per 28 days (max)",
+  "연속 당직": "Back-to-back calls",
+  "휴무 없는 주": "Weeks without a day off",
+  "{h}시간": "{h} h",
+  "{d}일 주": "week of the {d}th",
+  "점검할 레벨 2~4 근무자가 없습니다.": "There is no level 2–4 staff member to check.",
+  "⚠ 규정 위반 가능 {n}명 — 빨간 칸을 확인하고 교체하거나 인원·한도를 조정하십시오.": "⚠ {n} {n:person|people} may be in violation — check the red cells, then swap shifts or adjust staff and limits.",
+  "✓ 이 당직표는 점검한 규정을 모두 지킵니다.": "✓ This schedule meets every rule checked.",
+  "기준: 주 80시간 이하·28일에 휴무 4일 이상(7일 중 1일)·원내 당직 28일 9회 이하(3일에 1번)·당직 다음 날 당직 없음(14시간 휴식). 근무시간은 설정값으로 추정한 값이며 이전 달 근무와 실제 퇴근 시각은 반영하지 않습니다. 최종 확인은 병원의 근무시간 기록으로 하십시오.": "Rules: ≤80 h/week · ≥4 days off per 28 days (1 in 7) · ≤9 in-house calls per 28 days (every third night) · no call the day after a call (14 h off). Hours are estimates from your settings and do not include the previous month or actual sign-out times. Confirm with your institution's duty-hour logs.",
+  "ACGME 점검(추정): 위반 가능 {n}건": "ACGME check (estimated): {n} possible {n:violation|violations}",
+  "ACGME 점검(추정): 위반 없음": "ACGME check (estimated): no violations",
+  "모든 데이터는 서버에 저장하지 않고 로컬 브라우저에서 처리됩니다.": "All data is processed locally in your browser and never stored on a server.",
+  "문의": "Contact",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -2517,6 +2685,65 @@ ja: {
   "{n}명({list})": "{n}人({list})",
   "모든 레벨": "全レベル",
   "매일 {desc}": "毎日 {desc}",
+  // ── v1.26: 미국 공휴일·용지·ACGME ──
+  "새해 첫날": "元日(米国)",
+  "마틴 루서 킹 데이": "キング牧師記念日",
+  "대통령의 날": "大統領の日",
+  "메모리얼 데이": "戦没将兵追悼記念日",
+  "준틴스": "ジューンティーンス",
+  "독립기념일": "独立記念日",
+  "노동절(미국)": "労働者の日(米国)",
+  "콜럼버스의 날": "コロンブス・デー",
+  "재향군인의 날": "退役軍人の日",
+  "추수감사절": "感謝祭",
+  "크리스마스": "クリスマス",
+  "{name}(대체 휴일)": "{name}(振替休日)",
+  "{name}(대체)": "{name}(振替)",
+  "내장 공휴일을 쓰지 않습니다. 공휴일을 직접 입력하거나 달력을 누르십시오.": "内蔵の祝日を使いません。祝日を直接入力するか、カレンダーを押してください。",
+  "내장 공휴일을 쓰지 않습니다. 이 달의 공휴일을 직접 입력하거나 달력을 누르십시오.": "内蔵の祝日を使いません。この月の祝日を直接入力するか、カレンダーを押してください。",
+  "미국 연방 공휴일 11일(토요일이면 금요일, 일요일이면 월요일이 대체 휴일). 병원이 쉬지 않는 날은 달력을 눌러 해제하십시오.": "米国連邦祝日11日(土曜なら金曜、日曜なら月曜が振替休日)。病院が休まない日はカレンダーを押して解除してください。",
+  "내장 공휴일": "内蔵の祝日",
+  "한국": "韓国",
+  "미국(연방 공휴일)": "米国(連邦祝日)",
+  "사용 안 함(직접 입력)": "使わない(直接入力)",
+  "용지": "用紙",
+  "미국 전공의 근무시간 규정 (ACGME)": "米国レジデント勤務時間規定(ACGME)",
+  "ACGME 근무시간 점검 사용 (레벨 2~4 = 전공의·전임의, 레벨 1 = 교수급은 점검 안 함)": "ACGME勤務時間をチェック(レベル2〜4 = レジデント・フェロー、レベル1 = 指導医はチェックしない)",
+  "당직 형태": "当直の形態",
+  "원내 당직 (in-house)": "院内当直(in-house)",
+  "자택 대기 (at-home call)": "自宅待機(at-home call)",
+  "원내 당직 1회 근무시간 (인계 포함)": "院内当直1回の勤務時間(引き継ぎ含む)",
+  "평일 정규 근무시간 (당직 없는 날)": "平日の通常勤務時間(当直のない日)",
+  "자택 대기 1회당 예상 병원 근무시간": "自宅待機1回あたりの予想院内勤務時間",
+  "뉴욕주 405 규정도 적용 (매주 24시간 휴무, 인계 포함 최대 27시간)": "ニューヨーク州405規定も適用(毎週24時間の休み、引き継ぎ含め最大27時間)",
+  "생성할 때 원내 당직은 <b>28일에 9회 이하(3일에 1번)</b>, <b>당직 다음 날 당직 없음(14시간 휴식)</b>을 지키고, 결과마다 <b>주 80시간(4주 평균)</b>·<b>7일 중 1일 휴무(4주 평균)</b>를 점검해 위반이 적은 안을 먼저 보여 줍니다. 근무시간은 위 값으로 추정하며, 이전 달 근무는 반영하지 않습니다. 근거: ACGME Common Program Requirements VI.F.": "生成時、院内当直は<b>28日に9回以下(3日に1回)</b>、<b>当直翌日は当直なし(14時間休息)</b>を守り、各案で<b>週80時間(4週平均)</b>・<b>7日に1日の休み(4週平均)</b>をチェックして違反の少ない案から表示します。勤務時間は上の値から推定し、前月の勤務は含みません。根拠: ACGME Common Program Requirements VI.F。",
+  "사용 안 함": "使わない",
+  "원내 당직 {h}시간": "院内当直 {h}時間",
+  "평일 정규 {h}시간": "平日通常 {h}時間",
+  "뉴욕주 405": "ニューヨーク州405",
+  "뉴욕주 405: 원내 당직은 24시간 + 인계 3시간(27시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "ニューヨーク州405: 院内当直は24時間+引き継ぎ3時間(27時間)を超えられません。現在 {h}時間です。",
+  "ACGME: 연속 근무는 24시간 + 인계 등 4시간(28시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "ACGME: 連続勤務は24時間+引き継ぎ等4時間(28時間)を超えられません。現在 {h}時間です。",
+  "ACGME: 24시간 원내 당직 뒤에는 14시간 휴식이 필요해 배정 제외일을 최소 1일로 적용합니다.": "ACGME: 24時間の院内当直後は14時間の休息が必要なため、当直後の除外日を最低1日にします。",
+  "ACGME: 원내 당직은 28일에 9회까지라 전공의 {r}명이 설 수 있는 당직은 최대 약 {cap}회인데, 전공의가 맡아야 할 자리는 {need}개입니다. 일부 날이 미배정으로 남을 수 있습니다.": "ACGME: 院内当直は28日に9回までのため、レジデント{r}人で入れる当直は最大約{cap}回ですが、レジデントが担う枠は{need}個です。一部の日が未割り当てになる可能性があります。",
+  "ACGME: 레벨 2~4 근무자가 없어 점검할 사람이 없습니다.": "ACGME: レベル2〜4の勤務者がいないため、チェック対象がいません。",
+  "🇺🇸 ACGME 근무시간 점검": "🇺🇸 ACGME勤務時間チェック",
+  "ACGME 위반 가능 {n}건": "ACGME違反の可能性 {n}件",
+  "ACGME ✓": "ACGME ✓",
+  "주 평균 근무(최대)": "週平均勤務(最大)",
+  "28일 휴무일(최소)": "28日の休日(最少)",
+  "28일 원내 당직(최다)": "28日の院内当直(最多)",
+  "연속 당직": "連続当直",
+  "휴무 없는 주": "休みのない週",
+  "{h}시간": "{h}時間",
+  "{d}일 주": "{d}日の週",
+  "점검할 레벨 2~4 근무자가 없습니다.": "チェック対象のレベル2〜4勤務者がいません。",
+  "⚠ 규정 위반 가능 {n}명 — 빨간 칸을 확인하고 교체하거나 인원·한도를 조정하십시오.": "⚠ 規定違反の可能性 {n}人 — 赤いセルを確認し、交代するか人員・上限を調整してください。",
+  "✓ 이 당직표는 점검한 규정을 모두 지킵니다.": "✓ この当直表はチェックした規定をすべて満たします。",
+  "기준: 주 80시간 이하·28일에 휴무 4일 이상(7일 중 1일)·원내 당직 28일 9회 이하(3일에 1번)·당직 다음 날 당직 없음(14시간 휴식). 근무시간은 설정값으로 추정한 값이며 이전 달 근무와 실제 퇴근 시각은 반영하지 않습니다. 최종 확인은 병원의 근무시간 기록으로 하십시오.": "基準: 週80時間以下・28日に休み4日以上(7日に1日)・院内当直28日に9回以下(3日に1回)・当直翌日の当直なし(14時間休息)。勤務時間は設定値からの推定で、前月の勤務や実際の退勤時刻は含みません。最終確認は病院の勤務時間記録で行ってください。",
+  "ACGME 점검(추정): 위반 가능 {n}건": "ACGMEチェック(推定): 違反の可能性 {n}件",
+  "ACGME 점검(추정): 위반 없음": "ACGMEチェック(推定): 違反なし",
+  "모든 데이터는 서버에 저장하지 않고 로컬 브라우저에서 처리됩니다.": "すべてのデータはサーバーに保存せず、お使いのブラウザ内で処理されます。",
+  "문의": "お問い合わせ",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -3128,6 +3355,65 @@ zh: {
   "{n}명({list})": "{n} 人({list})",
   "모든 레벨": "所有级别",
   "매일 {desc}": "每天 {desc}",
+  // ── v1.26: 미국 공휴일·용지·ACGME ──
+  "새해 첫날": "元旦(美国)",
+  "마틴 루서 킹 데이": "马丁·路德·金纪念日",
+  "대통령의 날": "总统日",
+  "메모리얼 데이": "阵亡将士纪念日",
+  "준틴스": "六月节",
+  "독립기념일": "独立日",
+  "노동절(미국)": "劳动节(美国)",
+  "콜럼버스의 날": "哥伦布日",
+  "재향군인의 날": "退伍军人节",
+  "추수감사절": "感恩节",
+  "크리스마스": "圣诞节",
+  "{name}(대체 휴일)": "{name}(补假)",
+  "{name}(대체)": "{name}(补)",
+  "내장 공휴일을 쓰지 않습니다. 공휴일을 직접 입력하거나 달력을 누르십시오.": "不使用内置节假日。请直接输入节假日或点击日历。",
+  "내장 공휴일을 쓰지 않습니다. 이 달의 공휴일을 직접 입력하거나 달력을 누르십시오.": "不使用内置节假日。请直接输入本月节假日或点击日历。",
+  "미국 연방 공휴일 11일(토요일이면 금요일, 일요일이면 월요일이 대체 휴일). 병원이 쉬지 않는 날은 달력을 눌러 해제하십시오.": "美国联邦节假日11天(周六则前一天周五、周日则后一天周一补假)。医院不休的日子请点击日历取消。",
+  "내장 공휴일": "内置节假日",
+  "한국": "韩国",
+  "미국(연방 공휴일)": "美国(联邦节假日)",
+  "사용 안 함(직접 입력)": "不使用(手动输入)",
+  "용지": "纸张",
+  "미국 전공의 근무시간 규정 (ACGME)": "美国住院医师工时规定(ACGME)",
+  "ACGME 근무시간 점검 사용 (레벨 2~4 = 전공의·전임의, 레벨 1 = 교수급은 점검 안 함)": "检查ACGME工时(2~4级 = 住院医师/专科培训医师,1级 = 主治医师不检查)",
+  "당직 형태": "值班类型",
+  "원내 당직 (in-house)": "院内值班(in-house)",
+  "자택 대기 (at-home call)": "居家待命(at-home call)",
+  "원내 당직 1회 근무시간 (인계 포함)": "每次院内值班工时(含交接)",
+  "평일 정규 근무시간 (당직 없는 날)": "工作日常规工时(无值班日)",
+  "자택 대기 1회당 예상 병원 근무시간": "每次居家待命预计院内工时",
+  "뉴욕주 405 규정도 적용 (매주 24시간 휴무, 인계 포함 최대 27시간)": "同时适用纽约州405规定(每周休息24小时,含交接最多27小时)",
+  "생성할 때 원내 당직은 <b>28일에 9회 이하(3일에 1번)</b>, <b>당직 다음 날 당직 없음(14시간 휴식)</b>을 지키고, 결과마다 <b>주 80시간(4주 평균)</b>·<b>7일 중 1일 휴무(4주 평균)</b>를 점검해 위반이 적은 안을 먼저 보여 줍니다. 근무시간은 위 값으로 추정하며, 이전 달 근무는 반영하지 않습니다. 근거: ACGME Common Program Requirements VI.F.": "生成时院内值班遵守<b>任意28天内不超过9次(每3晚1次)</b>和<b>值班次日不值班(休息14小时)</b>,并对每个方案检查<b>每周80小时(4周平均)</b>和<b>每7天休1天(4周平均)</b>,违规少的方案排在前面。工时按上述数值估算,不含上月工作。依据:ACGME Common Program Requirements VI.F。",
+  "사용 안 함": "不使用",
+  "원내 당직 {h}시간": "院内值班 {h} 小时",
+  "평일 정규 {h}시간": "工作日常规 {h} 小时",
+  "뉴욕주 405": "纽约州405",
+  "뉴욕주 405: 원내 당직은 24시간 + 인계 3시간(27시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "纽约州405:院内值班不得超过24小时+交接3小时(27小时)。当前为 {h} 小时。",
+  "ACGME: 연속 근무는 24시간 + 인계 등 4시간(28시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "ACGME:连续工作不得超过24小时+交接等4小时(28小时)。当前为 {h} 小时。",
+  "ACGME: 24시간 원내 당직 뒤에는 14시간 휴식이 필요해 배정 제외일을 최소 1일로 적용합니다.": "ACGME:24小时院内值班后需休息14小时,因此值班后排除日至少按1天执行。",
+  "ACGME: 원내 당직은 28일에 9회까지라 전공의 {r}명이 설 수 있는 당직은 최대 약 {cap}회인데, 전공의가 맡아야 할 자리는 {need}개입니다. 일부 날이 미배정으로 남을 수 있습니다.": "ACGME:院内值班每28天最多9次,{r}名住院医师最多约能值{cap}次,但需要住院医师的岗位有{need}个。部分日期可能无人值班。",
+  "ACGME: 레벨 2~4 근무자가 없어 점검할 사람이 없습니다.": "ACGME:没有2~4级人员,无可检查对象。",
+  "🇺🇸 ACGME 근무시간 점검": "🇺🇸 ACGME工时检查",
+  "ACGME 위반 가능 {n}건": "可能违反ACGME {n} 项",
+  "ACGME ✓": "ACGME ✓",
+  "주 평균 근무(최대)": "周平均工时(最高)",
+  "28일 휴무일(최소)": "28天休息日(最少)",
+  "28일 원내 당직(최다)": "28天院内值班(最多)",
+  "연속 당직": "连续值班",
+  "휴무 없는 주": "无休息日的周",
+  "{h}시간": "{h} 小时",
+  "{d}일 주": "{d}日那周",
+  "점검할 레벨 2~4 근무자가 없습니다.": "没有需要检查的2~4级人员。",
+  "⚠ 규정 위반 가능 {n}명 — 빨간 칸을 확인하고 교체하거나 인원·한도를 조정하십시오.": "⚠ 可能违规 {n} 人 — 请查看红色单元格,调换班次或调整人员与上限。",
+  "✓ 이 당직표는 점검한 규정을 모두 지킵니다.": "✓ 此值班表符合所有检查的规定。",
+  "기준: 주 80시간 이하·28일에 휴무 4일 이상(7일 중 1일)·원내 당직 28일 9회 이하(3일에 1번)·당직 다음 날 당직 없음(14시간 휴식). 근무시간은 설정값으로 추정한 값이며 이전 달 근무와 실제 퇴근 시각은 반영하지 않습니다. 최종 확인은 병원의 근무시간 기록으로 하십시오.": "标准:每周≤80小时·每28天休息≥4天(每7天1天)·院内值班每28天≤9次(每3晚1次)·值班次日不值班(休息14小时)。工时为按设置估算的值,不含上月工作及实际下班时间。请以医院的工时记录作最终确认。",
+  "ACGME 점검(추정): 위반 가능 {n}건": "ACGME检查(估算):可能违规 {n} 项",
+  "ACGME 점검(추정): 위반 없음": "ACGME检查(估算):无违规",
+  "모든 데이터는 서버에 저장하지 않고 로컬 브라우저에서 처리됩니다.": "所有数据均在本地浏览器中处理,不会保存到服务器。",
+  "문의": "联系",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -3739,6 +4025,65 @@ fr: {
   "{n}명({list})": "{n} ({list})",
   "모든 레벨": "tous niveaux",
   "매일 {desc}": "Chaque jour : {desc}",
+  // ── v1.26: 미국 공휴일·용지·ACGME ──
+  "새해 첫날": "Jour de l'An (É.-U.)",
+  "마틴 루서 킹 데이": "Journée MLK",
+  "대통령의 날": "Presidents' Day",
+  "메모리얼 데이": "Memorial Day",
+  "준틴스": "Juneteenth",
+  "독립기념일": "Fête de l'Indépendance",
+  "노동절(미국)": "Labor Day (É.-U.)",
+  "콜럼버스의 날": "Columbus Day",
+  "재향군인의 날": "Veterans Day",
+  "추수감사절": "Thanksgiving",
+  "크리스마스": "Noël",
+  "{name}(대체 휴일)": "{name} (jour férié reporté)",
+  "{name}(대체)": "{name} (reporté)",
+  "내장 공휴일을 쓰지 않습니다. 공휴일을 직접 입력하거나 달력을 누르십시오.": "Jours fériés intégrés désactivés. Saisissez les jours fériés ou cliquez sur le calendrier.",
+  "내장 공휴일을 쓰지 않습니다. 이 달의 공휴일을 직접 입력하거나 달력을 누르십시오.": "Jours fériés intégrés désactivés. Saisissez les jours fériés du mois ou cliquez sur le calendrier.",
+  "미국 연방 공휴일 11일(토요일이면 금요일, 일요일이면 월요일이 대체 휴일). 병원이 쉬지 않는 날은 달력을 눌러 해제하십시오.": "Les 11 jours fériés fédéraux américains (samedi → vendredi, dimanche → lundi). Cliquez sur une date pour retirer celles que votre hôpital ne chôme pas.",
+  "내장 공휴일": "Jours fériés intégrés",
+  "한국": "Corée",
+  "미국(연방 공휴일)": "États-Unis (jours fériés fédéraux)",
+  "사용 안 함(직접 입력)": "Aucun (saisie manuelle)",
+  "용지": "Papier",
+  "미국 전공의 근무시간 규정 (ACGME)": "Règles d'heures des résidents aux É.-U. (ACGME)",
+  "ACGME 근무시간 점검 사용 (레벨 2~4 = 전공의·전임의, 레벨 1 = 교수급은 점검 안 함)": "Vérifier les heures ACGME (niveaux 2–4 = résidents/fellows ; niveau 1 = seniors, non vérifié)",
+  "당직 형태": "Type de garde",
+  "원내 당직 (in-house)": "Garde sur place (in-house)",
+  "자택 대기 (at-home call)": "Astreinte à domicile (at-home call)",
+  "원내 당직 1회 근무시간 (인계 포함)": "Heures par garde sur place (transmissions incluses)",
+  "평일 정규 근무시간 (당직 없는 날)": "Heures normales en semaine (jours sans garde)",
+  "자택 대기 1회당 예상 병원 근무시간": "Heures à l'hôpital prévues par astreinte",
+  "뉴욕주 405 규정도 적용 (매주 24시간 휴무, 인계 포함 최대 27시간)": "Appliquer aussi la règle 405 de New York (24 h de repos chaque semaine, 27 h max transmissions incluses)",
+  "생성할 때 원내 당직은 <b>28일에 9회 이하(3일에 1번)</b>, <b>당직 다음 날 당직 없음(14시간 휴식)</b>을 지키고, 결과마다 <b>주 80시간(4주 평균)</b>·<b>7일 중 1일 휴무(4주 평균)</b>를 점검해 위반이 적은 안을 먼저 보여 줍니다. 근무시간은 위 값으로 추정하며, 이전 달 근무는 반영하지 않습니다. 근거: ACGME Common Program Requirements VI.F.": "Lors de la génération, les gardes sur place sont limitées à <b>9 au plus sur 28 jours (une nuit sur trois)</b> et <b>pas de garde le lendemain d'une garde (14 h de repos)</b> ; chaque plan est aussi vérifié pour <b>80 h/semaine (moyenne sur 4 semaines)</b> et <b>1 jour de repos sur 7 (moyenne sur 4 semaines)</b>, et les plans avec moins de violations passent en premier. Les heures sont estimées à partir des valeurs ci-dessus ; le mois précédent n'est pas pris en compte. Source : ACGME Common Program Requirements VI.F.",
+  "사용 안 함": "Désactivé",
+  "원내 당직 {h}시간": "Garde sur place {h} h",
+  "평일 정규 {h}시간": "semaine normale {h} h",
+  "뉴욕주 405": "New York 405",
+  "뉴욕주 405: 원내 당직은 24시간 + 인계 3시간(27시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "New York 405 : une garde sur place ne peut dépasser 24 h + 3 h de transmissions (27 h). Valeur actuelle : {h} h.",
+  "ACGME: 연속 근무는 24시간 + 인계 등 4시간(28시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "ACGME : le travail continu ne peut dépasser 24 h + 4 h de transmissions (28 h). Valeur actuelle : {h} h.",
+  "ACGME: 24시간 원내 당직 뒤에는 14시간 휴식이 필요해 배정 제외일을 최소 1일로 적용합니다.": "ACGME : 14 h de repos sont exigées après 24 h de garde sur place ; au moins 1 jour de repos après garde est appliqué.",
+  "ACGME: 원내 당직은 28일에 9회까지라 전공의 {r}명이 설 수 있는 당직은 최대 약 {cap}회인데, 전공의가 맡아야 할 자리는 {need}개입니다. 일부 날이 미배정으로 남을 수 있습니다.": "ACGME : la garde sur place est limitée à 9 sur 28 jours ; {r} résidents peuvent assurer environ {cap} gardes au plus, mais {need} postes exigent un résident. Certains jours peuvent rester non pourvus.",
+  "ACGME: 레벨 2~4 근무자가 없어 점검할 사람이 없습니다.": "ACGME : aucun membre de niveau 2–4 à vérifier.",
+  "🇺🇸 ACGME 근무시간 점검": "🇺🇸 Vérification des heures ACGME",
+  "ACGME 위반 가능 {n}건": "ACGME : {n} {n:violation possible|violations possibles}",
+  "ACGME ✓": "ACGME ✓",
+  "주 평균 근무(최대)": "Moy. heures/sem. (max)",
+  "28일 휴무일(최소)": "Jours de repos/28 j (min)",
+  "28일 원내 당직(최다)": "Gardes sur place/28 j (max)",
+  "연속 당직": "Gardes consécutives",
+  "휴무 없는 주": "Semaines sans repos",
+  "{h}시간": "{h} h",
+  "{d}일 주": "semaine du {d}",
+  "점검할 레벨 2~4 근무자가 없습니다.": "Aucun membre de niveau 2–4 à vérifier.",
+  "⚠ 규정 위반 가능 {n}명 — 빨간 칸을 확인하고 교체하거나 인원·한도를 조정하십시오.": "⚠ {n} {n:personne peut être|personnes peuvent être} en infraction — vérifiez les cases rouges, puis échangez des gardes ou ajustez effectifs et limites.",
+  "✓ 이 당직표는 점검한 규정을 모두 지킵니다.": "✓ Ce planning respecte toutes les règles vérifiées.",
+  "기준: 주 80시간 이하·28일에 휴무 4일 이상(7일 중 1일)·원내 당직 28일 9회 이하(3일에 1번)·당직 다음 날 당직 없음(14시간 휴식). 근무시간은 설정값으로 추정한 값이며 이전 달 근무와 실제 퇴근 시각은 반영하지 않습니다. 최종 확인은 병원의 근무시간 기록으로 하십시오.": "Règles : ≤ 80 h/semaine · ≥ 4 jours de repos sur 28 jours (1 sur 7) · ≤ 9 gardes sur place sur 28 jours (une nuit sur trois) · pas de garde le lendemain d'une garde (14 h de repos). Les heures sont estimées à partir de vos réglages et n'incluent ni le mois précédent ni les heures réelles de départ. Vérifiez avec les relevés d'heures de votre établissement.",
+  "ACGME 점검(추정): 위반 가능 {n}건": "Vérification ACGME (estimée) : {n} {n:violation possible|violations possibles}",
+  "ACGME 점검(추정): 위반 없음": "Vérification ACGME (estimée) : aucune violation",
+  "모든 데이터는 서버에 저장하지 않고 로컬 브라우저에서 처리됩니다.": "Toutes les données sont traitées localement dans votre navigateur et ne sont jamais stockées sur un serveur.",
+  "문의": "Contact",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -4350,6 +4695,65 @@ es: {
   "{n}명({list})": "{n} ({list})",
   "모든 레벨": "todos los niveles",
   "매일 {desc}": "Cada día: {desc}",
+  // ── v1.26: 미국 공휴일·용지·ACGME ──
+  "새해 첫날": "Año Nuevo (EE. UU.)",
+  "마틴 루서 킹 데이": "Día de MLK",
+  "대통령의 날": "Día de los Presidentes",
+  "메모리얼 데이": "Día de los Caídos",
+  "준틴스": "Juneteenth",
+  "독립기념일": "Día de la Independencia",
+  "노동절(미국)": "Día del Trabajo (EE. UU.)",
+  "콜럼버스의 날": "Día de Colón",
+  "재향군인의 날": "Día de los Veteranos",
+  "추수감사절": "Acción de Gracias",
+  "크리스마스": "Navidad",
+  "{name}(대체 휴일)": "{name} (feriado trasladado)",
+  "{name}(대체)": "{name} (trasl.)",
+  "내장 공휴일을 쓰지 않습니다. 공휴일을 직접 입력하거나 달력을 누르십시오.": "Festivos integrados desactivados. Escriba los festivos o haga clic en el calendario.",
+  "내장 공휴일을 쓰지 않습니다. 이 달의 공휴일을 직접 입력하거나 달력을 누르십시오.": "Festivos integrados desactivados. Escriba los festivos del mes o haga clic en el calendario.",
+  "미국 연방 공휴일 11일(토요일이면 금요일, 일요일이면 월요일이 대체 휴일). 병원이 쉬지 않는 날은 달력을 눌러 해제하십시오.": "Los 11 festivos federales de EE. UU. (sábado → viernes, domingo → lunes). Haga clic en una fecha para quitar las que su hospital no observa.",
+  "내장 공휴일": "Festivos integrados",
+  "한국": "Corea",
+  "미국(연방 공휴일)": "Estados Unidos (festivos federales)",
+  "사용 안 함(직접 입력)": "Ninguno (introducir a mano)",
+  "용지": "Papel",
+  "미국 전공의 근무시간 규정 (ACGME)": "Normas de horas de residentes en EE. UU. (ACGME)",
+  "ACGME 근무시간 점검 사용 (레벨 2~4 = 전공의·전임의, 레벨 1 = 교수급은 점검 안 함)": "Comprobar horas ACGME (niveles 2–4 = residentes/fellows; nivel 1 = adjuntos, no se comprueba)",
+  "당직 형태": "Tipo de guardia",
+  "원내 당직 (in-house)": "Guardia de presencia (in-house)",
+  "자택 대기 (at-home call)": "Guardia localizada (at-home call)",
+  "원내 당직 1회 근무시간 (인계 포함)": "Horas por guardia de presencia (con relevo)",
+  "평일 정규 근무시간 (당직 없는 날)": "Horas normales entre semana (días sin guardia)",
+  "자택 대기 1회당 예상 병원 근무시간": "Horas en el hospital previstas por guardia localizada",
+  "뉴욕주 405 규정도 적용 (매주 24시간 휴무, 인계 포함 최대 27시간)": "Aplicar también la norma 405 de Nueva York (24 h libres cada semana, máx. 27 h con relevo)",
+  "생성할 때 원내 당직은 <b>28일에 9회 이하(3일에 1번)</b>, <b>당직 다음 날 당직 없음(14시간 휴식)</b>을 지키고, 결과마다 <b>주 80시간(4주 평균)</b>·<b>7일 중 1일 휴무(4주 평균)</b>를 점검해 위반이 적은 안을 먼저 보여 줍니다. 근무시간은 위 값으로 추정하며, 이전 달 근무는 반영하지 않습니다. 근거: ACGME Common Program Requirements VI.F.": "Al generar, las guardias de presencia se limitan a <b>9 como máximo en 28 días (una de cada tres noches)</b> y <b>sin guardia el día siguiente a una guardia (14 h libres)</b>; cada plan se comprueba también para <b>80 h/semana (media de 4 semanas)</b> y <b>1 día libre de cada 7 (media de 4 semanas)</b>, y primero aparecen los planes con menos infracciones. Las horas se estiman con los valores de arriba; no se incluye el mes anterior. Fuente: ACGME Common Program Requirements VI.F.",
+  "사용 안 함": "Desactivado",
+  "원내 당직 {h}시간": "Guardia de presencia {h} h",
+  "평일 정규 {h}시간": "entre semana {h} h",
+  "뉴욕주 405": "Nueva York 405",
+  "뉴욕주 405: 원내 당직은 24시간 + 인계 3시간(27시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "Nueva York 405: la guardia de presencia no puede superar 24 h + 3 h de relevo (27 h). Ahora: {h} h.",
+  "ACGME: 연속 근무는 24시간 + 인계 등 4시간(28시간)을 넘을 수 없습니다. 지금 {h}시간입니다.": "ACGME: el trabajo continuo no puede superar 24 h + 4 h de relevo (28 h). Ahora: {h} h.",
+  "ACGME: 24시간 원내 당직 뒤에는 14시간 휴식이 필요해 배정 제외일을 최소 1일로 적용합니다.": "ACGME: tras 24 h de guardia de presencia se exigen 14 h libres, así que se aplica al menos 1 día de descanso.",
+  "ACGME: 원내 당직은 28일에 9회까지라 전공의 {r}명이 설 수 있는 당직은 최대 약 {cap}회인데, 전공의가 맡아야 할 자리는 {need}개입니다. 일부 날이 미배정으로 남을 수 있습니다.": "ACGME: la guardia de presencia se limita a 9 en 28 días; {r} residentes pueden cubrir unas {cap} guardias como máximo, pero {need} puestos requieren un residente. Algunos días pueden quedar sin cubrir.",
+  "ACGME: 레벨 2~4 근무자가 없어 점검할 사람이 없습니다.": "ACGME: no hay personal de nivel 2–4 que comprobar.",
+  "🇺🇸 ACGME 근무시간 점검": "🇺🇸 Comprobación de horas ACGME",
+  "ACGME 위반 가능 {n}건": "ACGME: {n} {n:posible infracción|posibles infracciones}",
+  "ACGME ✓": "ACGME ✓",
+  "주 평균 근무(최대)": "Media horas/sem. (máx.)",
+  "28일 휴무일(최소)": "Días libres/28 días (mín.)",
+  "28일 원내 당직(최다)": "Guardias de presencia/28 días (máx.)",
+  "연속 당직": "Guardias seguidas",
+  "휴무 없는 주": "Semanas sin día libre",
+  "{h}시간": "{h} h",
+  "{d}일 주": "semana del {d}",
+  "점검할 레벨 2~4 근무자가 없습니다.": "No hay personal de nivel 2–4 que comprobar.",
+  "⚠ 규정 위반 가능 {n}명 — 빨간 칸을 확인하고 교체하거나 인원·한도를 조정하십시오.": "⚠ {n} {n:persona puede estar|personas pueden estar} en infracción — revise las celdas rojas y cambie guardias o ajuste personal y límites.",
+  "✓ 이 당직표는 점검한 규정을 모두 지킵니다.": "✓ Este calendario cumple todas las normas comprobadas.",
+  "기준: 주 80시간 이하·28일에 휴무 4일 이상(7일 중 1일)·원내 당직 28일 9회 이하(3일에 1번)·당직 다음 날 당직 없음(14시간 휴식). 근무시간은 설정값으로 추정한 값이며 이전 달 근무와 실제 퇴근 시각은 반영하지 않습니다. 최종 확인은 병원의 근무시간 기록으로 하십시오.": "Normas: ≤ 80 h/semana · ≥ 4 días libres cada 28 días (1 de cada 7) · ≤ 9 guardias de presencia cada 28 días (una de cada tres noches) · sin guardia el día siguiente a una guardia (14 h libres). Las horas son estimaciones según su configuración y no incluyen el mes anterior ni las horas reales de salida. Confírmelo con el registro de horas de su centro.",
+  "ACGME 점검(추정): 위반 가능 {n}건": "Comprobación ACGME (estimada): {n} {n:posible infracción|posibles infracciones}",
+  "ACGME 점검(추정): 위반 없음": "Comprobación ACGME (estimada): sin infracciones",
+  "모든 데이터는 서버에 저장하지 않고 로컬 브라우저에서 처리됩니다.": "Todos los datos se procesan localmente en su navegador y nunca se guardan en un servidor.",
+  "문의": "Contacto",
 }
 };
 </script>
@@ -4394,8 +4798,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.25.1', APP_BUILD = '2026-11-29';
+const APP_VERSION = '1.26.0', APP_BUILD = '2026-11-30';
 const CHANGELOG = [
+  '1.26.0 미국 사용자: 내장 공휴일 국가 선택(한국·미국 연방 공휴일 11일과 대체 휴일·없음), Letter 용지, ACGME 근무시간 점검(주 80시간·7일 중 1일 휴무·원내 당직 3일에 1번·24+4시간·14시간 휴식, 뉴욕주 405 선택), 영어 화면 용어를 미국식(call schedule·primary call·post-call)으로 정리, 맨 아래에 로컬 처리 안내와 문의 메일 표시',
   '1.25.1 하루 당직 인원·레벨 설정을 기본으로 접어 두고 현재 설정을 한 줄로 요약(예: 매일 1명(모든 레벨)), 바꿀 때만 펼침',
   '1.25.0 하루 여러 명 배치: 요일(월~일)·공휴일마다 하루 1~3명과 자리(슬롯)별 레벨을 지정, 슬롯 이름 입력(예: 상급·하급). 레벨 4의 레벨 3 백업은 슬롯과 별도로 유지. 기대 근무수·DFI는 슬롯마다 자격자끼리 나눈 몫으로 계산. 달력·통계(슬롯별 열)·교체·끌어 놓기·출력·CSV(자리 열)·캘린더 파일([슬롯 이름] 이름)·QR(v2) 모두 지원. 기본값(매일 1명·모든 레벨)은 이전과 같은 결과',
   '1.24.0 캘린더 파일(.ics): 전체 또는 한 사람의 당직(백업 포함 선택)을 종일 일정 "[당직] 이름"·"[백업] 이름"으로 내려받아 구글·애플·아웃룩 캘린더로 가져오기. 구글은 가져오기 화면에서 넣을 캘린더를 고름. 공유받은 화면에도 [캘린더에 추가]',
@@ -4682,7 +5087,7 @@ $('#guideDialog').addEventListener('close', () => { const v = $('#guideVideo'); 
 
 /* 엔진 소스를 메인 스레드에서도 평가해 둡니다 (달력 생성, DFI 재계산, Worker 대체 실행용). */
 const ENGINE_SRC = $('#engineSrc').textContent;
-const Engine = new Function(ENGINE_SRC + '\nreturn { simulate, computeDFI, buildCalendar, daysInMonth, slotMasks };')();
+const Engine = new Function(ENGINE_SRC + '\nreturn { simulate, computeDFI, buildCalendar, daysInMonth, slotMasks, acgmeEval };')();
 
 /* ─────────────────────────── §1 내장 공휴일 ───────────────────────────
    기준일 2026-11-22. 관공서의 공휴일에 관한 규정과 우주항공청 2027년 월력요항 보도로 확인했습니다.
@@ -4700,17 +5105,63 @@ const KR_HOLIDAYS = {
          8:[[15,'광복절'],[16,'대체공휴일']], 9:[[14,'추석 연휴'],[15,'추석'],[16,'추석 연휴']],
          10:[[3,'개천절'],[4,'대체공휴일'],[9,'한글날'],[11,'대체공휴일']], 12:[[25,'성탄절'],[27,'대체공휴일']]}
 };
-/** 내장 공휴일은 한국 공휴일이므로 화면 언어가 한국어일 때만 씁니다.
-    다른 언어에서는 자동 입력·이름 표시를 하지 않고, 사용자가 공휴일을 직접 입력합니다(이미 입력된 값은 지우지 않음). */
-const holidaysBuiltin = () => LANG === 'ko';
-/** 내장 공휴일 목록. 한국어가 아니거나 그 연도 자료가 없으면 null, 있으면 배열(공휴일 없는 달은 빈 배열) */
-function builtinHolidays(y, m){ if (!holidaysBuiltin()) return null; const Y = KR_HOLIDAYS[y]; return Y ? (Y[m] || []) : null; }
-/** 공휴일 이름(현재 언어). 사용자가 직접 추가한 날처럼 내장 자료에 없으면 '공휴일'을 반환합니다.
-    KR_HOLIDAYS의 한국어 이름은 번역 키입니다. */
-function holNameKo(y, m, d){ const h = (builtinHolidays(y, m) || []).find(x => x[0] === d); return h ? h[1] : '공휴일'; }
-function holName(y, m, d){ return t(holNameKo(y, m, d)); }
-/** 달력 칸에 넣을 짧은 이름: 대체공휴일 → '대체'(en Subst. 등). 나머지는 holName과 같습니다. */
-function holShort(y, m, d){ return holNameKo(y, m, d) === '대체공휴일' ? t('대체') : holName(y, m, d); }
+/* ---- 미국 연방 공휴일 (5 U.S.C. 6103, 11일) ----
+   고정일: 1/1 새해 첫날, 6/19 준틴스, 7/4 독립기념일, 11/11 재향군인의 날, 12/25 크리스마스
+   요일 지정: 1월 셋째 월(MLK), 2월 셋째 월(대통령의 날), 5월 마지막 월(메모리얼 데이), 9월 첫째 월(노동절),
+             10월 둘째 월(콜럼버스의 날), 11월 넷째 목(추수감사절)
+   고정일이 토요일이면 전날(금), 일요일이면 다음 날(월)을 대체 휴일로 둡니다(OPM 기준). 연도 제한 없이 계산합니다.
+   병원마다 쉬는 날이 다르므로(보통 6~8일) 달력을 눌러 해제·추가하면 됩니다. */
+function usHolidayList(y){
+  const nth = (m, dow, k) => { const f = new Date(y, m - 1, 1).getDay(); return 1 + (dow - f + 7) % 7 + (k - 1) * 7; };
+  const last = (m, dow) => { const n = new Date(y, m, 0).getDate(), l = new Date(y, m - 1, n).getDay(); return n - (l - dow + 7) % 7; };
+  const out = [];
+  const fixed = (m, d, key) => {
+    out.push([m, d, key, false]);
+    const w = new Date(y, m - 1, d).getDay();
+    if (w === 6 || w === 0){ const o = new Date(y, m - 1, d + (w === 6 ? -1 : 1)); out.push([o.getMonth() + 1, o.getDate(), key, true, o.getFullYear()]); }
+  };
+  fixed(1, 1, '새해 첫날');
+  out.push([1, nth(1, 1, 3), '마틴 루서 킹 데이', false], [2, nth(2, 1, 3), '대통령의 날', false], [5, last(5, 1), '메모리얼 데이', false]);
+  fixed(6, 19, '준틴스'); fixed(7, 4, '독립기념일');
+  out.push([9, nth(9, 1, 1), '노동절(미국)', false], [10, nth(10, 1, 2), '콜럼버스의 날', false]);
+  fixed(11, 11, '재향군인의 날');
+  out.push([11, nth(11, 4, 4), '추수감사절', false]);
+  fixed(12, 25, '크리스마스');
+  return out.map(x => ({ y: x[4] || y, m: x[0], d: x[1], key: x[2], obs: x[3] }));
+}
+/** 내장 공휴일 국가: 'KR' | 'US' | '' (없음). 저장값이 없으면 화면 언어·지역으로 정합니다(한국어 → 한국, 미국 지역 → 미국). */
+function holCountry(){
+  let c; try { c = state.settings.holCountry; } catch(e){}   // state 초기화 전(defaultSettings 안)에는 기본값
+  return c === 'KR' || c === 'US' || c === '' ? c : defaultHolCountry();
+}
+function defaultHolCountry(){ return LANG === 'ko' ? 'KR' : userRegion() === 'US' ? 'US' : ''; }
+/** 브라우저 언어 태그의 지역(예: en-US → 'US'). 없으면 '' */
+function userRegion(){
+  const list = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ''];
+  for (const tag of list){ const r = String(tag).split('-')[1]; if (r && /^[A-Za-z]{2}$/.test(r)) return r.toUpperCase(); }
+  return '';
+}
+const holidaysBuiltin = () => holCountry() !== '';
+/** 내장 공휴일 목록 [[일, 이름 키, 대체휴일 여부]]. 내장 공휴일을 쓰지 않거나 그 연도 자료가 없으면 null (공휴일 없는 달은 빈 배열) */
+function builtinHolidays(y, m){
+  const c = holCountry();
+  if (c === 'US'){
+    const all = [y - 1, y, y + 1].flatMap(usHolidayList).filter(h => h.y === y && h.m === m);
+    return all.sort((a, b) => a.d - b.d || a.obs - b.obs).map(h => [h.d, h.key, h.obs]);
+  }
+  if (c !== 'KR') return null;
+  const Y = KR_HOLIDAYS[y]; return Y ? (Y[m] || []) : null;
+}
+/** 공휴일 이름 키(한국어 원문). 내장 자료에 없으면 '공휴일'. 같은 날 여러 개면 실제 날짜(대체 아님)를 먼저 씁니다. */
+function holEntry(y, m, d){ return (builtinHolidays(y, m) || []).find(x => x[0] === d) || null; }
+function holNameKo(y, m, d){ const h = holEntry(y, m, d); return h ? h[1] : '공휴일'; }
+/** 공휴일 이름(현재 언어). KR_HOLIDAYS·미국 공휴일의 한국어 이름은 번역 키입니다. 미국 대체 휴일은 '(대체 휴일)'을 붙입니다. */
+function holName(y, m, d){ const h = holEntry(y, m, d); return !h ? t('공휴일') : h[2] ? t('{name}(대체 휴일)', { name: t(h[1]) }) : t(h[1]); }
+/** 달력 칸에 넣을 짧은 이름: 대체공휴일 → '대체'(en Subst. 등), 미국 대체 휴일 → '이름(대체)'. 나머지는 holName과 같습니다. */
+function holShort(y, m, d){
+  const h = holEntry(y, m, d);
+  return h && h[1] === '대체공휴일' ? t('대체') : h && h[2] ? t('{name}(대체)', { name: t(h[1]) }) : holName(y, m, d);
+}
 /** 공휴일 입력칸에 넣을 문자열 (예: "24, 25") */
 function builtinStr(y, m){ const b = builtinHolidays(y, m); return b ? b.map(x => x[0]).join(', ') : ''; }
 
@@ -4813,7 +5264,7 @@ const Store = {
 function nextMonth(){ const t = new Date(); const m = t.getMonth() + 2; return m > 12 ? { y: t.getFullYear() + 1, m: 1 } : { y: t.getFullYear(), m }; }
 function defaultSettings(){
   const nm = nextMonth();
-  return { year: nm.y, month: nm.m, holidays: builtinStr(nm.y, nm.m), restW: 1, restH: 2, minDFI: 75, slots: defaultSlots() };
+  return { year: nm.y, month: nm.m, holidays: builtinStr(nm.y, nm.m), restW: 1, restH: 2, minDFI: 75, slots: defaultSlots(), acgme: defaultAcgme() };
 }
 /**
  * 하루 당직 인원·레벨 설정 (프로필마다 저장)
@@ -4893,6 +5344,8 @@ function normalizePerson(x){
 function normalizeSettings(s){
   const d = defaultSettings(), o = Object.assign({}, d);
   if (!s || typeof s !== 'object') return o;
+  if (s.holCountry === 'KR' || s.holCountry === 'US' || s.holCountry === '') o.holCountry = s.holCountry;
+  o.acgme = normalizeAcgme(s.acgme);
   const y = Math.round(+s.year), m = Math.round(+s.month);
   if (y >= 2000 && y <= 2100 && m >= 1 && m <= 12){ o.year = y; o.month = m; o.holidays = builtinStr(y, m); }
   if (s.holidays != null) o.holidays = String(s.holidays);
@@ -5138,7 +5591,7 @@ $('#ym').addEventListener('change', e => {
   const hasDates = state.people.some(p => p.wish || p.avail || p.avoid);
   const msg = !holidaysBuiltin() ? t('{ym}: 공휴일을 비웠습니다. 이 달의 공휴일을 직접 입력하십시오.', { ym: fmtYM(y, m) })
             : bi == null ? t('{y}년 내장 공휴일 정보가 없습니다. 직접 입력하십시오.', { y })
-            : bi.length   ? t('{ym} 공휴일을 자동 입력했습니다: {list}.', { ym: fmtYM(y, m), list: bi.map(x => fmtMD(m, x[0]) + ' ' + t(x[1])).join(', ') })
+            : bi.length   ? t('{ym} 공휴일을 자동 입력했습니다: {list}.', { ym: fmtYM(y, m), list: bi.map(x => fmtMD(m, x[0]) + ' ' + holName(y, m, x[0])).join(', ') })
             :               t('{ym}에는 내장 공휴일이 없습니다.', { ym: fmtYM(y, m) });
   toast(msg + (hasDates ? ' ' + t('명단의 날짜는 새 달 기준으로 다시 확인하십시오.') : ''));
 });
@@ -5187,8 +5640,47 @@ function renderRangeLabels(){
 function renderSettings(){
   for (const k in SLIDER_SPEC) state.settings[k] = snapSetting(k, state.settings[k]);
   $$('[data-s]').forEach(el => { el.value = state.settings[el.dataset.s]; });
-  renderYM(); renderRangeLabels(); renderHolidayUI(); renderSlots();
+  $('#holCountry').value = holCountry();
+  renderYM(); renderRangeLabels(); renderHolidayUI(); renderSlots(); renderAcgme();
 }
+/* 내장 공휴일 국가 변경: 이 달의 공휴일을 새 국가의 내장값으로 바꿉니다. */
+$('#holCountry').addEventListener('change', e => {
+  state.settings.holCountry = e.target.value;
+  const y = +state.settings.year, m = +state.settings.month, bi = builtinHolidays(y, m);
+  setHolidays(builtinStr(y, m));
+  toast(!holidaysBuiltin() ? t('내장 공휴일을 쓰지 않습니다. 공휴일을 직접 입력하거나 달력을 누르십시오.')
+      : bi && bi.length ? t('{ym} 공휴일을 자동 입력했습니다: {list}.', { ym: fmtYM(y, m), list: bi.map(x => fmtMD(m, x[0]) + ' ' + holName(y, m, x[0])).join(', ') })
+      : t('{ym}에는 내장 공휴일이 없습니다.', { ym: fmtYM(y, m) }));
+});
+/* ---- 미국 전공의 근무시간 규정 (ACGME) ----
+   state.settings.acgme = { on, type: 'in'|'home', shift: 원내 당직 시간(인계 포함), wk: 평일 정규 근무시간, home: 자택 대기 1회 예상 근무시간, ny: 뉴욕주 405 }
+   기본값: 미국 지역 브라우저(영어 등)면 켬, 그 밖에는 끔. */
+function defaultAcgme(){ return { on: typeof LANG !== 'undefined' && LANG !== 'ko' && userRegion() === 'US', type: 'in', shift: 28, wk: 10, home: 2, ny: false }; }
+function normalizeAcgme(x){
+  const d = defaultAcgme(); if (!x || typeof x !== 'object') return d;
+  const num = (v, lo, hi, def) => (v === '' || v == null || isNaN(+v)) ? def : Math.min(hi, Math.max(lo, +v));
+  return { on: !!x.on, type: x.type === 'home' ? 'home' : 'in', shift: num(x.shift, 12, 36, 28), wk: num(x.wk, 0, 16, 10), home: num(x.home, 0, 24, 2), ny: !!x.ny };
+}
+const acgSet = () => (state.settings.acgme = state.settings.acgme || defaultAcgme());
+function acgSummary(A){
+  if (!A.on) return t('사용 안 함');
+  return [A.type === 'home' ? t('자택 대기 (at-home call)') : t('원내 당직 {h}시간', { h: A.shift }), t('평일 정규 {h}시간', { h: A.wk }), A.ny ? t('뉴욕주 405') : ''].filter(Boolean).join(' · ');
+}
+function renderAcgme(){
+  const A = acgSet(), f = $('#acgFold');
+  $('#acgOn').checked = A.on; $('#acgType').value = A.type; $('#acgShift').value = A.shift; $('#acgWk').value = A.wk; $('#acgHome').value = A.home; $('#acgNY').checked = A.ny;
+  f.classList.toggle('on', A.on); f.classList.toggle('home', A.type === 'home');
+  $('#acgSum').textContent = acgSummary(A);
+}
+$('#acgOn').addEventListener('change', e => { acgSet().on = e.target.checked; if (e.target.checked) track('acgme-on'); renderAcgme(); scheduleSave(); });
+$$('[data-acg]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+  const A = acgSet(), k = el.dataset.acg;
+  A[k] = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' ? el.value : (el.value === '' ? A[k] : +el.value);
+  Object.assign(A, normalizeAcgme(A));
+  const f = $('#acgFold'); f.classList.toggle('home', A.type === 'home'); $('#acgSum').textContent = acgSummary(A);
+  scheduleSave();
+}));
+
 /* ---- 하루 당직 인원·레벨 표 ---- */
 function renderSlots(){
   if (!state.settings.slots) state.settings.slots = defaultSlots();
@@ -5270,14 +5762,16 @@ function renderHolidayUI(){
 
   const bi = builtinHolidays(y, m);
   const same = fmtDays(parseDayList(builtinStr(y, m), N)) === fmtDays([...hol]);   // 내장값과 같은지
-  // 한국어 이외: 내장 공휴일을 쓰지 않음. 안내는 칸이 비어 있을 때만(입력한 뒤에는 군더더기)
+  // 내장 공휴일을 쓰지 않음: 안내는 칸이 비어 있을 때만(입력한 뒤에는 군더더기)
+  const us = holCountry() === 'US';
   $('#holHint').innerHTML = !holidaysBuiltin()
-    ? (hol.size ? '' : esc(t('내장 공휴일은 한국어 화면에서만 자동으로 입력됩니다(한국 공휴일). 이 달의 공휴일을 직접 입력하거나 달력을 누르십시오.')))
+    ? (hol.size ? '' : esc(t('내장 공휴일을 쓰지 않습니다. 이 달의 공휴일을 직접 입력하거나 달력을 누르십시오.')))
     : bi == null
     ? esc(t('{y}년 내장 공휴일 정보가 없습니다. 직접 입력하십시오.', { y }))
-    : esc(t('내장 공휴일({ym}): {list}', { ym: fmtYM(y, m), list: bi.length ? bi.map(x => fmtMD(m, x[0]) + ' ' + t(x[1])).join(' · ') : t('없음') })) +
+    : esc(t('내장 공휴일({ym}): {list}', { ym: fmtYM(y, m), list: bi.length ? bi.map(x => fmtMD(m, x[0]) + ' ' + holName(y, m, x[0])).join(' · ') : t('없음') })) +
       (same ? '' : ` <button type="button" class="link" id="btnHolReset">${esc(t('내장값으로 되돌리기'))}</button>`) +
-      `<br><span style="font-size:11px">${esc(t('기준일 2026-11-22. 임시공휴일·선거일 등 추가 지정은 직접 입력하십시오.'))}</span>`;
+      `<br><span style="font-size:11px">${esc(us ? t('미국 연방 공휴일 11일(토요일이면 금요일, 일요일이면 월요일이 대체 휴일). 병원이 쉬지 않는 날은 달력을 눌러 해제하십시오.')
+                                                 : t('기준일 2026-11-22. 임시공휴일·선거일 등 추가 지정은 직접 입력하십시오.'))}</span>`;
 }
 /** 공휴일 입력값을 바꾸고 화면·저장까지 처리 */
 function setHolidays(str){
@@ -5655,6 +6149,19 @@ function precheck(){
   }
   if (none.length) err(t('{days}일에는 배정 가능한 사람이 없습니다(제외일·제외요일·한도). 미배정으로 남습니다.', { days: fmtDays(none) }));
 
+  // 6-1) ACGME: 근무시간 설정·배정 제외일·원내 당직 횟수 상한으로 채울 수 있는 자리
+  if (cfg.acgme){
+    const A = cfg.acgme, inH = A.type !== 'home', lim = A.ny ? 27 : 28;
+    if (inH && A.shift > lim) err(A.ny ? t('뉴욕주 405: 원내 당직은 24시간 + 인계 3시간(27시간)을 넘을 수 없습니다. 지금 {h}시간입니다.', { h: A.shift })
+                                       : t('ACGME: 연속 근무는 24시간 + 인계 등 4시간(28시간)을 넘을 수 없습니다. 지금 {h}시간입니다.', { h: A.shift }));
+    if (inH && (+state.settings.restW === 0 || +state.settings.restH === 0)) warn(t('ACGME: 24시간 원내 당직 뒤에는 14시간 휴식이 필요해 배정 제외일을 최소 1일로 적용합니다.'));
+    const res = P.filter(p => p.level >= 2).length, lv1 = P.some(p => p.level === 1);
+    let need = 0; for (let d = 1; d <= N; d++) SM[d].forEach(m => { if (!lv1 || !(m & 1)) need++; });
+    const cap = res * Math.floor(9 * N / 28);
+    if (inH && res && need > cap) warn(t('ACGME: 원내 당직은 28일에 9회까지라 전공의 {r}명이 설 수 있는 당직은 최대 약 {cap}회인데, 전공의가 맡아야 할 자리는 {need}개입니다. 일부 날이 미배정으로 남을 수 있습니다.', { r: res, cap, need }));
+    if (!res) warn(t('ACGME: 레벨 2~4 근무자가 없어 점검할 사람이 없습니다.'));
+  }
+
   // 7) 하루 당직 인원·레벨: 레벨을 하나도 고르지 않았거나 그 레벨의 근무자가 없는 슬롯
   const sl = state.settings.slots || defaultSlots(), D = dowNames();
   SLOT_ROW_ORDER.forEach(ri => {
@@ -5696,9 +6203,11 @@ let runId = 0;
 const autoName = i => t('근무자{n}', { n: i + 1 });
 function buildCfg(){
   const s = state.settings, N = Engine.daysInMonth(+s.year, +s.month);
+  const A = s.acgme && s.acgme.on ? normalizeAcgme(s.acgme) : null, minRest = A && A.type !== 'home' ? 1 : 0;   // 원내 당직 후 14시간 휴식 → 다음 날 당직 없음
   return {
     year: +s.year, month: +s.month, holidays: parseDayList(s.holidays, N),
-    restW: Math.max(0, +s.restW || 0), restH: Math.max(0, +s.restH || 0),
+    restW: Math.max(minRest, +s.restW || 0), restH: Math.max(minRest, +s.restH || 0),
+    acgme: A ? { type: A.type, shift: A.shift, wk: A.wk, home: A.home, ny: A.ny } : null,
     minDFI: snapSetting('minDFI', s.minDFI),
     maxAttempts: MAX_ATTEMPTS, minAttempts: MIN_ATTEMPTS, targetHits: TARGET_HITS, timeLimitMs: TIME_LIMIT_MS,
     slots: { pat: slotPat(s.slots || defaultSlots()), names: (s.slots || defaultSlots()).names.slice() },
@@ -6080,6 +6589,7 @@ function renderCandidates(){
         <span class="cand-score">${D.total.toFixed(1)}</span><span class="grade ${D.grade}">${D.grade}</span></div>
       <div class="cand-m">${metrics}</div>
       <div class="cand-sum">${esc(sum)}</div>
+      ${(() => { const E = acgOf(R); return !E ? '' : E.viol ? `<div class="cand-acg ng">${esc(t('ACGME 위반 가능 {n}건', { n: E.viol }))}</div>` : `<div class="cand-acg ok">${esc(t('ACGME ✓'))}</div>`; })()}
       ${diffLine}
       ${editLine}
       ${state.miniOpen ? miniCalendar(R, i > 0 ? new Set(diffDays) : null) : ''}
@@ -6424,7 +6934,28 @@ function renderResults(){
   $('#results').classList.remove('hidden'); $('#emptyResults').classList.add('hidden');
   $('#selTag').textContent = planLabel(R.rank || 1);
   $('#calTitle').textContent = t('{ym} 당직', { ym: fmtYM(R.cfg.year, R.cfg.month) });
-  renderCandidates(); renderHlInfo(R); renderCalendar(R); renderStats(R); renderDFI(R);
+  renderCandidates(); renderHlInfo(R); renderCalendar(R); renderStats(R); renderDFI(R); renderAcgCard(R);
+}
+/** ACGME 점검 결과 (수동 교체 뒤에도 다시 계산) */
+const acgOf = R => R.cfg.acgme ? Engine.acgmeEval(R.cfg, R.cal, R.duty, R.assist) : null;
+function renderAcgCard(R){
+  const card = $('#acgCard'), E = acgOf(R);
+  card.classList.toggle('hidden', !E); if (!E) return;
+  const A = R.cfg.acgme, inH = A.type !== 'home', P = R.cfg.people;
+  $('#acgHead').textContent = (inH ? t('원내 당직 {h}시간', { h: A.shift }) : t('자택 대기 (at-home call)')) + ' · ' + t('평일 정규 {h}시간', { h: A.wk }) + (A.ny ? ' · ' + t('뉴욕주 405') : '');
+  const cell = (ok, v) => `<td class="${ok ? '' : 'bad'}">${esc(v)}</td>`;
+  const head = `<tr><th>${esc(t('성명'))}</th><th>${esc(t('Lv'))}</th><th>${esc(t('주 평균 근무(최대)'))}</th><th>${esc(t('28일 휴무일(최소)'))}</th>` +
+    (inH ? `<th>${esc(t('28일 원내 당직(최다)'))}</th><th>${esc(t('연속 당직'))}</th>` : '') + (A.ny ? `<th>${esc(t('휴무 없는 주'))}</th>` : '') + '</tr>';
+  const rows = E.list.map(x => '<tr><td>' + esc(P[x.i].name) + '</td><td>' + P[x.i].level + '</td>' +
+    cell(!x.bad.includes('h80'), t('{h}시간', { h: x.wk })) + cell(!x.bad.includes('off'), t('{n}일', { n: x.off })) +
+    (inH ? cell(!x.bad.includes('q3'), t('{n}회', { n: x.calls })) + cell(!x.b2b.length, x.b2b.length ? x.b2b.map(d => d + '~' + (d + 1)).join(', ') : '—') : '') +
+    (A.ny ? cell(!x.nyWeeks.length, x.nyWeeks.length ? x.nyWeeks.map(d => t('{d}일 주', { d })).join(', ') : '—') : '') + '</tr>').join('');
+  const nBad = E.list.filter(x => x.bad.length).length;
+  const verdict = !E.list.length ? `<p class="acg-note">${esc(t('점검할 레벨 2~4 근무자가 없습니다.'))}</p>`
+    : E.viol ? `<p class="acg-ng">${esc(t('⚠ 규정 위반 가능 {n}명 — 빨간 칸을 확인하고 교체하거나 인원·한도를 조정하십시오.', { n: nBad }))}</p>`
+    : `<p class="acg-ok">${esc(t('✓ 이 당직표는 점검한 규정을 모두 지킵니다.'))}</p>`;
+  $('#acgBody').innerHTML = verdict + (E.list.length ? `<div class="table-wrap"><table>${head}${rows}</table></div>` : '') +
+    `<p class="acg-note">${esc(t('기준: 주 80시간 이하·28일에 휴무 4일 이상(7일 중 1일)·원내 당직 28일 9회 이하(3일에 1번)·당직 다음 날 당직 없음(14시간 휴식). 근무시간은 설정값으로 추정한 값이며 이전 달 근무와 실제 퇴근 시각은 반영하지 않습니다. 최종 확인은 병원의 근무시간 기록으로 하십시오.'))}</p>`;
 }
 function selectCand(i){
   if (!state.cands || !state.cands[i]) return;
@@ -6770,8 +7301,25 @@ $('#btnCSV').addEventListener('click', async () => {
      1) 숨은 iframe에 양식을 쓰고 iframe에서 print()
      2) printViaSheet(): 현재 문서에 양식만 남기고 print()
      3) 둘 다 막히면 [인쇄용 파일 저장] 안내 */
+/* 용지: A4(210×297mm) 또는 Letter(215.9×279.4mm, 미국·캐나다 등). 폭은 둘 다 본문 180mm가 들어가므로 같은 양식을 쓰고,
+   높이가 17.6mm 짧은 Letter는 달력 칸을 조금 낮추고(15.2 → 13.4mm) 1장 맞춤 높이(FIT)를 줄입니다. */
+const PAPER = { A4: { w: 210, h: 297, cell: 15.2 }, Letter: { w: 215.9, h: 279.4, cell: 13.4 } };
+const LETTER_REGIONS = ['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'VE', 'PR', 'GT', 'CR', 'DO', 'PA', 'SV', 'NI', 'HN'];
+const PAPER_KEY = 'dfiDuty:paper';
+function paperSize(){ let v = null; try { v = localStorage.getItem(PAPER_KEY); } catch(e){} return PAPER[v] ? v : (LETTER_REGIONS.includes(userRegion()) ? 'Letter' : 'A4'); }
+$('#poPaper').value = paperSize();
+$('#poPaper').addEventListener('change', e => { try { localStorage.setItem(PAPER_KEY, e.target.value); } catch(err){} });
+/** 출력 양식 CSS (용지에 맞춤) */
+function printCSS(paper){
+  const P = PAPER[paper] || PAPER.A4;
+  return PRINT_CSS.replace('@page{size:A4 portrait;', `@page{size:${paper === 'Letter' ? 'letter' : 'A4'} portrait;`)
+    .replace('.ps-cal td{border:1px solid #000;height:15.2mm;', `.ps-cal td{border:1px solid #000;height:${P.cell}mm;`)
+    .replace('.page{width:210mm;min-height:297mm;', `.page{width:${P.w}mm;min-height:${P.h}mm;`);
+}
+/** 1장 맞춤 높이(mm): 용지 높이 − 위아래 여백 16mm − 여유 2mm */
+const fitMM = paper => Math.floor((PAPER[paper] || PAPER.A4).h - 18);
 const PRINT_CSS = `
-@page{size:A4 portrait;margin:8mm 15mm}   /* 위아래 8mm, 좌우 1.5cm */
+@page{size:A4 portrait;margin:8mm 15mm}   /* 위아래 8mm, 좌우 1.5cm (printCSS가 용지에 맞게 바꿈) */
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;color:#000;font-size:10px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -6817,9 +7365,10 @@ table.ps-stat{table-layout:fixed}   /* 근무자별 통계: 열 폭을 모두 �
 @media print{.ps-btn{display:none}}
 @media screen{body{background:#e9e9e9;padding:12px 0}.page{width:210mm;min-height:297mm;margin:0 auto;background:#fff;padding:8mm 15mm;box-shadow:0 2px 12px rgba(0,0,0,.18)}}
 `;
-/* 인쇄 영역 높이(A4 297mm − 위아래 여백 16mm = 281mm, 여유 2mm 제외 279mm)를 넘으면 zoom으로 축소해 1장에 맞춥니다.
+/* 인쇄 영역 높이(A4 297mm − 위아래 여백 16mm = 281mm, 여유 2mm 제외 279mm · Letter는 261mm)를 넘으면 zoom으로 축소해 1장에 맞춥니다.
+   맞춤 높이는 .sheet의 data-fit(mm)에 들어 있습니다.
    인쇄용 파일 안에서도 실행되어야 하므로 문자열로 보관합니다. */
-const FIT_JS = `function fitSheet(){var s=document.querySelector('.sheet');if(!s)return;s.style.zoom=1;var mm=96/25.4,max=279*mm,h=s.getBoundingClientRect().height;if(h>max)s.style.zoom=(Math.floor(max/h*1000)/1000);}`;
+const FIT_JS = `function fitSheet(){var s=document.querySelector('.sheet');if(!s)return;s.style.zoom=1;var mm=96/25.4,max=(+s.dataset.fit||279)*mm,h=s.getBoundingClientRect().height;if(h>max)s.style.zoom=(Math.floor(max/h*1000)/1000);}`;
 
 /** 출력 양식 본문(HTML). 출력 옵션 체크박스를 반영합니다. */
 function buildPrintBody(){
@@ -6831,7 +7380,7 @@ function buildPrintBody(){
   const meta = `${state.profile ? esc(state.profile) + ' · ' : ''}${esc(t('생성 {time}', { time: fmtDateTime(R.at) }))}${R.edited.size ? ' · ' + esc(t('수동 수정 {n}건', { n: R.edited.size })) : ''}` +
     `<br>${esc(t('당직배정 웹앱'))} v${APP_VERSION} · ${esc(t('DFI {v}점 ({g})', { v: R.dfi.total.toFixed(1), g: R.dfi.grade }))} · ` +
     esc(t('배정 제외일: 평일 당직 후 {w} · 휴일 당직 후 {h}', { w: fmtDayCount(R.cfg.restW), h: fmtDayCount(R.cfg.restH) }));
-  let html = `<div class="sheet"><div class="ps-head"><div><h1>${esc(printTitle(R))} <span style="font-size:12px;font-weight:600;color:#555">(${esc(planLabel(R.rank || 1))})</span></h1>` +
+  let html = `<div class="sheet" data-fit="${fitMM($('#poPaper').value)}"><div class="ps-head"><div><h1>${esc(printTitle(R))} <span style="font-size:12px;font-weight:600;color:#555">(${esc(planLabel(R.rank || 1))})</span></h1>` +
              `<div class="ps-meta">${meta}</div></div><div class="ps-right">` +
              (o.qr ? `<div class="ps-qr">${qrSVG(shareURL(R))}${esc(t('휴대폰으로 보기'))}</div>` : '') +
              `${o.sign ? signBlock() : ''}</div></div>`;
@@ -6857,7 +7406,8 @@ function buildPrintBody(){
   for (let i = 0; i < cells.length; i += 7) rows += '<tr>' + cells.slice(i, i + 7).join('') + '</tr>';
   html += `<table class="ps-cal"><thead><tr>${dowNames().map((d, i) => `<th class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</th>`).join('')}</tr></thead>` +
           `<tbody>${rows.replace(/<td /g, `<td style="height:${cellH}mm" `)}</tbody></table>` +
-          `<div class="ps-legend">${esc(t('( ) 안은 레벨 4 근무자의 백업입니다.'))}${o.hl ? ' ' + t('강조 표시: <b>{name}</b>', { name: esc(P[state.hl].name) }) : ''}</div>`;
+          `<div class="ps-legend">${esc(t('( ) 안은 레벨 4 근무자의 백업입니다.'))}${o.hl ? ' ' + t('강조 표시: <b>{name}</b>', { name: esc(P[state.hl].name) }) : ''}` +
+          (() => { const E = acgOf(R); return !E ? '' : ' · ' + esc(E.viol ? t('ACGME 점검(추정): 위반 가능 {n}건', { n: E.viol }) : t('ACGME 점검(추정): 위반 없음')); })() + `</div>`;
 
   // 하단: 통계·DFI (둘 다면 2단, 하나면 1단)
   if (o.stats || o.dfi){
@@ -6896,14 +7446,14 @@ const printTitle = R => t('{ym} 당직표', { ym: fmtYM(R.cfg.year, R.cfg.month)
 /** 독립 HTML 문서 (iframe 인쇄·인쇄용 파일 공용). withButton이면 화면 우측 상단에 인쇄 버튼 표시 */
 function buildPrintDoc(withButton){
   const R = state.result;
-  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(printTitle(R))}</title><style>${PRINT_CSS}</style></head><body>` +
+  return `<!DOCTYPE html><html lang="${LANG}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(printTitle(R))}</title><style>${printCSS($('#poPaper').value)}</style></head><body>` +
     (withButton ? `<button class="ps-btn" onclick="window.print()">${esc(t('🖨 인쇄 / PDF 저장'))}</button>` : '') +
     `<div class="page">${buildPrintBody()}</div><script>${FIT_JS}fitSheet();window.addEventListener('load',fitSheet);window.addEventListener('beforeprint',fitSheet);<\/script></body></html>`;
 }
 /** 대체 인쇄: 숨은 iframe이 막힌 환경용. 현재 문서에 양식만 남기고 인쇄한 뒤 되돌립니다. */
 function printViaSheet(){
   const sheet = $('#printSheet');
-  sheet.innerHTML = `<style>@media print{${PRINT_CSS.replace(/@media screen\{.*\}\s*$/s, '')}}</style>` + buildPrintBody();
+  sheet.innerHTML = `<style>@media print{${printCSS($('#poPaper').value).replace(/@media screen\{.*\}\s*$/s, '')}}</style>` + buildPrintBody();
   document.body.classList.add('printing-sheet');
   new Function(FIT_JS + 'fitSheet();')();
   const restore = () => { document.body.classList.remove('printing-sheet'); sheet.innerHTML = ''; window.removeEventListener('afterprint', restore); };

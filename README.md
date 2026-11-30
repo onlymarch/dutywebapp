@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.25.1** (2026-11-29)
+Current version: **v1.26.0** (2026-11-30)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -25,11 +25,11 @@ Current version: **v1.25.1** (2026-11-29)
 
 🎬 **Short video guide** (~30 s) (with narration and soft background music; in the app, open it with the **?** button at the top or **▶ Watch the video guide** at the bottom — first-time visitors also see a short welcome bar with the video and sample data, which never returns once closed): [English](https://onlymarch.github.io/dutywebapp/assets/guide-en-30s.mp4) · [한국어](https://onlymarch.github.io/dutywebapp/assets/guide-ko-30s.mp4)
 
-1. **Settings** — Pick the target month. Type your public holidays or click them on the mini calendar (in the Korean interface, Korean public holidays are filled in automatically). Use the sliders to set rest days after a duty (0–5) and the target DFI (50–100, in steps of 5). The number of attempts is automatic (see *Attempts* below). Under **Staff per day & levels** (collapsed by default, showing a one-line summary such as "Every day: 1 (all levels)"; expand it to change), choose for each weekday (Mon–Sun) and for public holidays how many people are on duty (1–3) and which levels can fill each slot, and name the slots (e.g. Senior / Junior). Example: weekdays = 1 from Lv1–2 + 1 from Lv3–4, weekends = 1 from any level. The default (1 per day, all levels) works exactly as before.
+1. **Settings** — Pick the target month. Choose the built-in holidays (Korea, United States or none) or type your public holidays and click them on the mini calendar. Use the sliders to set rest days after a duty (0–5) and the target DFI (50–100, in steps of 5). The number of attempts is automatic (see *Attempts* below). Under **Staff per day & levels** (collapsed by default, showing a one-line summary such as "Every day: 1 (all levels)"; expand it to change), choose for each weekday (Mon–Sun) and for public holidays how many people are on duty (1–3) and which levels can fill each slot, and name the slots (e.g. Senior / Junior). Example: weekdays = 1 from Lv1–2 + 1 from Lv3–4, weekends = 1 from any level. The default (1 per day, all levels) works exactly as before.
 2. **Staff roster** — Enter name, level, weight, monthly max, preferred dates, preferred weekdays, available dates, unavailable dates and unavailable weekdays. Write dates like `3, 15, 20~22`; ranges accept both `~` and `-`. `-5` means days 1–5 and `25-` means the 25th to the end of the month. If a range ends past the last day (e.g. `15-31` in February), it is cut at the month end. You can also pick dates on a calendar with the 📅 button.
 3. **Generate** — A pre-check flags conflicting input before you start. When it finishes, you see how many attempts were made, how long it took, when the best score last improved, and a chart of the best DFI over attempts.
 4. **Results** — Compare the top 3 plans by DFI and choose one. Click a name (or a row in the stats table) to highlight that person's days; **drag a name onto another day** to swap the two days (that person's other duty days light up while you drag) (on phones: press and hold, then drag), or use ✎ to pick someone manually. The DFI is recalculated and you can undo. If a change breaks the original rules, that day gets a red outline — hover to see why, and click **Ignore** to clear the mark. Your changes apply only to a working copy: the three plan cards always keep the generated rosters, and clicking a card (including the selected one) brings back that plan as it was generated — with undo if you change your mind.
-5. **Print & save** — One-page A4 print (statistics table by default; DFI summary, highlighted person, an approval box and a QR code can be switched on), a printable HTML file, CSV, or JSON backup. **📅 Calendar file (.ics)** downloads the whole roster or one person's days (optionally with backup duties) as all-day events titled `[Duty] Name` / `[Backup] Name`. In Google Calendar on a computer, open ⚙ → Settings → **Import & export**, choose the file and pick the calendar to add it to (a separate calendar just for duties makes re-importing easy; the Google Calendar phone app cannot import files). Apple Calendar and Outlook can open the file too. **📱 Share by QR** shows a QR code and link: scanning it with a phone opens a view-only copy of the roster (tap a name to see that person's days; it can be printed and does not touch the viewer's own data).
+5. **Print & save** — One-page A4 or Letter print (statistics table by default; DFI summary, highlighted person, an approval box and a QR code can be switched on), a printable HTML file, CSV, or JSON backup. **📅 Calendar file (.ics)** downloads the whole roster or one person's days (optionally with backup duties) as all-day events titled `[Call] Name` / `[Backup] Name` (Korean: `[당직] 이름`). In Google Calendar on a computer, open ⚙ → Settings → **Import & export**, choose the file and pick the calendar to add it to (a separate calendar just for duties makes re-importing easy; the Google Calendar phone app cannot import files). Apple Calendar and Outlook can open the file too. **📱 Share by QR** shows a QR code and link: scanning it with a phone opens a view-only copy of the roster (tap a name to see that person's days; it can be printed and does not touch the viewer's own data).
 
 ## Languages
 
@@ -37,7 +37,19 @@ Pick a language from the dropdown at the top of the page: **English · 한국어
 
 - The whole interface switches instantly, including tooltips, dialogs, the print sheet and CSV.
 - On first visit the app follows your browser's language (English if it is not one of the six). After that, your choice is remembered in this browser.
-- Names and other text you type are never translated. The built-in holiday data is for Korea and is applied only when the interface is in Korean; in other languages the holiday field starts empty each month.
+- Names and other text you type are never translated. Built-in holidays are chosen separately from the language: Korea (default in Korean), United States (default for US browsers) or none (the holiday field starts empty each month).
+
+## For US programs (ACGME)
+
+- **US federal holidays** — Choose *Built-in holidays: United States* (the default for US browsers). The 11 federal holidays are filled in for any year; a holiday on a Saturday is also marked on the Friday before, and one on a Sunday on the Monday after (OPM rule). Click a date to remove any your hospital does not observe.
+- **Letter paper** — The print paper size can be A4 or Letter (8.5×11 in); Letter is the default in the US, Canada and other Letter countries, and the choice is remembered.
+- **ACGME duty-hour check** — Turn it on under *US resident duty-hour rules (ACGME)* (on by default for US browsers). Levels 2–4 are treated as residents/fellows and checked; Level 1 is treated as attending and not checked. You set the call type (in-house or at-home), hours per in-house call including handoff, regular weekday hours and, for at-home call, the expected hours in the hospital.
+  - While generating (in-house call): at most **9 calls in any 28 days** (every third night, 4-week average) and **no call the day after a call** (14 hours off after 24-hour call), including backup calls.
+  - Every plan is then checked for **80 hours per week** and **1 day off in 7** (both averaged over every 28-day window in the month), and plans with fewer possible violations are ranked first. A results card lists each resident's worst week, fewest days off and most calls, with problems in red; it is recalculated after manual swaps, and the printout carries a one-line summary.
+  - The pre-check flags a call length over 24 + 4 hours and warns when there are not enough residents to staff every call within the every-third-night limit.
+  - Optional **New York 405** mode: one full day off in every Sunday–Saturday week (not averaged) and at most 24 + 3 hours.
+  - Hours are an estimate from your settings (call day = call hours, post-call day = off duty but not a day off, other weekdays = regular hours, weekends and holidays off). The previous month, moonlighting and actual sign-out times are not included — confirm with your program's duty-hour logs. Rules as published in the ACGME Common Program Requirements, Section VI.F.
+- **US wording** — The English interface says *call schedule*, *primary call*, *backup call* and *post-call rest days*.
 
 ## Assignment rules
 
@@ -99,7 +111,7 @@ Download `index.html` and open it in a browser. Nothing to install.
 | File | Contents |
 |---|---|
 | `index.html` | The whole app (UI, scheduling engine, DFI, storage, printing, translations) |
-| `tests/ui-qa.js` | UI test suite (34 categories, 211 checks, including all languages) |
+| `tests/ui-qa.js` | UI test suite (35 categories, 224 checks, including all languages) |
 | `README.ko.md` | Korean README |
 | `assets/` | App icon (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`), screenshots, link-preview image, promo videos (20 s, landscape and vertical), GIF preview and short guide videos (~30 s, English, Korean) |
 | `promo/` | Source for the promo and guide videos (screen capture, motion graphics, renderer) |
@@ -121,7 +133,7 @@ npx playwright install chromium
 node tests/ui-qa.js
 ```
 
-The last line should read `총 211건 · 통과 211 · 실패 0` ("211 total · 211 passed · 0 failed"). Tests have been run on Chromium only, not on Safari or iOS.
+The last line should read `총 224건 · 통과 224 · 실패 0` ("224 total · 224 passed · 0 failed"). Tests have been run on Chromium only, not on Safari or iOS.
 
 ## Feedback
 
