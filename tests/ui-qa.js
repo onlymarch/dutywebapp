@@ -2,7 +2,7 @@
  * 인터페이스 오류 탐색 테스트 (Playwright, Chromium)
  * 실행: npx playwright install chromium   (최초 1회)
  *       node tests/ui-qa.js [index.html 경로]
- * 35개 범주(A~Z, AA~AI) 224개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
+ * 36개 범주(A~Z, AA~AJ) 227개 항목: 특수문자·XSS, 생성 중 프로필 전환, 실행 취소 범위, JSON 복원 검증,
  * 숫자 경계값, 극단적 명단, 날짜 팝오버, 연타·중단, Worker 차단 환경, 수동 교체, 프로필 이름,
  * 저장 전 입력 보존, 대규모 명단, 모바일 배치, 키보드 조작, 출력, 공휴일 입력, 손상된 저장값, 이전 결과 조작,
  * 기간 입력(~와 -의 변형, 날짜 형식 기간, 열린 기간 -5·20-), 실행 요약(소요 시간·개선 기록),
@@ -19,7 +19,8 @@
  * v1.23(AF: 익명 사용 통계 — https에서만 로드, 기능 이름만 전송, 이름 미포함, 공유 링크는 ?shared, file:// 미요청, 번역),
  * v1.24(AG: 캘린더 파일(.ics) — 일정 수·종일·형식·제목·이스케이프, 한 사람·백업 선택, 번역, 공유받은 화면의 기본 선택),
  * v1.25(AH: 하루 여러 명 — 설정·저장, 슬롯 레벨·중복·백업 규칙, 기대 근무수, 통계 열, 교체 경고, CSV·캘린더·QR v2·출력, 사전 점검, 초기화),
- * v1.26(AI: 미국 연방 공휴일·대체 휴일, Letter 용지, ACGME 근무시간 점검·뉴욕주 405, 한국 사용자 기본값 유지). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
+ * v1.26(AI: 미국 연방 공휴일·대체 휴일, Letter 용지, ACGME 근무시간 점검·뉴욕주 405, 한국 사용자 기본값 유지),
+ * v1.27(AJ: 검색 노출 — ?lang= 주소, canonical·hreflang·언어별 제목, 구조화 데이터, 앱 소개). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
  * 각 항목은 JS 예외·콘솔 오류·브라우저 기본 대화상자 발생도 함께 실패로 기록합니다.
  */
 
@@ -147,7 +148,9 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
 // G. 달력 팝오버 열린 채 연월 변경 / 행 재정렬
 {const p=await fresh(b); await p.click('#btnSample'); await p.waitForTimeout(300);
  await p.click('[data-dp="0"]'); const opts=await p.$$eval('#ym option',o=>o.map(x=>x.value));
- await p.selectOption('#ym',opts[opts.length-1]); await p.waitForTimeout(200);
+ // 31일까지 있는 달을 고름 (목록은 오늘 날짜에 따라 바뀜)
+ const m31=opts.filter(v=>{const [y,m]=v.split('-').map(Number);return new Date(y,m,0).getDate()===31;}).pop();
+ await p.selectOption('#ym',m31); await p.waitForTimeout(200);
  const open=await p.isVisible('#dp'); log('G1 연월 변경 시 팝오버 닫힘',!open,open?'이전 달 기준 팝오버가 남음':'정상');
  await p.click('[data-dp="1"]'); await p.click('#dp [data-dd="31"]').catch(e=>p.errs.push(e.message));
  log('G2 30일 달→31일 달 클릭',!p.errs.length,'');
@@ -731,6 +734,16 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
 {const p=await fresh(b); await p.waitForTimeout(300);
  const d=await p.evaluate(()=>({c:holCountry(),paper:document.querySelector('#poPaper').value,acg:state.settings.acgme.on}));
  log('AI13 한국 사용자 기본값 유지(한국 공휴일·A4·ACGME 끔)',d.c==='KR'&&d.paper==='A4'&&!d.acg,JSON.stringify(d)); errsOK(p,'AI13'); await p.context().close();}
+
+// AJ. v1.27: 검색 노출 — 언어별 주소·canonical·제목, 구조화 데이터, 앱 소개
+{const p=await fresh(b,{locale:'en-US'}); await p.goto(FILE+'?lang=ja'); await p.waitForTimeout(400);
+ const r=await p.evaluate(()=>({lang:LANG,canon:document.querySelector('link[rel=canonical]').href,title:document.title,
+   hl:document.querySelectorAll('link[rel=alternate][hreflang]').length,ld:(()=>{try{return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).map(x=>x['@type']).join(',');}catch(e){return 'ERR';}})()}));
+ log('AJ1 ?lang=ja: 일본어 화면·canonical·언어별 제목·hreflang 7개',r.lang==='ja'&&/\?lang=ja$/.test(r.canon)&&/当直/.test(r.title)&&r.hl===7,JSON.stringify(r).slice(0,160));
+ log('AJ2 구조화 데이터(앱·FAQ·영상 2) 파싱',r.ld==='WebApplication,FAQPage,VideoObject,VideoObject',r.ld);
+ const vis=await p.evaluate(()=>{const s=document.querySelector('#aboutApp');s.querySelector('details').open=true;return [s.innerText.includes('Duty Roster Generator'),/[가-힣]/.test(s.innerText),s.querySelector('div[lang=ko]').textContent.length>100];});
+ log('AJ3 앱 소개: 일본어 화면에서는 영어만 보이고 한국어는 문서에만 있음',vis[0]&&!vis[1]&&vis[2],JSON.stringify(vis));
+ errsOK(p,'AJ'); await p.context().close();}
 
 await b.close();
 const f=results.filter(r=>!r.ok); console.log(`\n총 ${results.length}건 · 통과 ${results.length-f.length} · 실패 ${f.length}`);

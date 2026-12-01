@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://onlymarch.github.io/dutywebapp/</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.github.io/dutywebapp/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.github.io/dutywebapp/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://onlymarch.github.io/dutywebapp/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://onlymarch.github.io/dutywebapp/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://onlymarch.github.io/dutywebapp/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://onlymarch.github.io/dutywebapp/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.github.io/dutywebapp/"/>
+    <video:video>
+      <video:thumbnail_loc>https://onlymarch.github.io/dutywebapp/assets/guide-en-thumb.jpg</video:thumbnail_loc>
+      <video:title>Duty Roster Generator — video guide</video:title>
+      <video:description>Five steps to a fair call schedule: settings, staff, generate, compare and swap, print or save.</video:description>
+      <video:content_loc>https://onlymarch.github.io/dutywebapp/assets/guide-en-30s.mp4</video:content_loc>
+      <video:duration>33</video:duration>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://onlymarch.github.io/dutywebapp/assets/guide-ko-thumb.jpg</video:thumbnail_loc>
+      <video:title>당직배정 웹앱 사용법 영상</video:title>
+      <video:description>다섯 단계로 공정한 당직표 만들기: 설정, 근무자 입력, 생성, 비교·교체, 출력·저장.</video:description>
+      <video:content_loc>https://onlymarch.github.io/dutywebapp/assets/guide-ko-30s.mp4</video:content_loc>
+      <video:duration>35</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://onlymarch.github.io/dutywebapp/?lang=ko</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.github.io/dutywebapp/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.github.io/dutywebapp/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://onlymarch.github.io/dutywebapp/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://onlymarch.github.io/dutywebapp/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://onlymarch.github.io/dutywebapp/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://onlymarch.github.io/dutywebapp/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.github.io/dutywebapp/"/>
+    <video:video>
+      <video:thumbnail_loc>https://onlymarch.github.io/dutywebapp/assets/guide-ko-thumb.jpg</video:thumbnail_loc>
+      <video:title>당직배정 웹앱 사용법 영상</video:title>
+      <video:description>다섯 단계로 공정한 당직표 만들기: 설정, 근무자 입력, 생성, 비교·교체, 출력·저장.</video:description>
+      <video:content_loc>https://onlymarch.github.io/dutywebapp/assets/guide-ko-30s.mp4</video:content_loc>
+      <video:duration>35</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://onlymarch.github.io/dutywebapp/?lang=en</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.github.io/dutywebapp/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.github.io/dutywebapp/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://onlymarch.github.io/dutywebapp/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://onlymarch.github.io/dutywebapp/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://onlymarch.github.io/dutywebapp/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://onlymarch.github.io/dutywebapp/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.github.io/dutywebapp/"/>
+    <video:video>
+      <video:thumbnail_loc>https://onlymarch.github.io/dutywebapp/assets/guide-en-thumb.jpg</video:thumbnail_loc>
+      <video:title>Duty Roster Generator — video guide</video:title>
+      <video:description>Five steps to a fair call schedule: settings, staff, generate, compare and swap, print or save.</video:description>
+      <video:content_loc>https://onlymarch.github.io/dutywebapp/assets/guide-en-30s.mp4</video:content_loc>
+      <video:duration>33</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://onlymarch.github.io/dutywebapp/?lang=ja</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.github.io/dutywebapp/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.github.io/dutywebapp/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://onlymarch.github.io/dutywebapp/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://onlymarch.github.io/dutywebapp/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://onlymarch.github.io/dutywebapp/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://onlymarch.github.io/dutywebapp/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.github.io/dutywebapp/"/>
+  </url>
+  <url>
+    <loc>https://onlymarch.github.io/dutywebapp/?lang=zh</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.github.io/dutywebapp/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.github.io/dutywebapp/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://onlymarch.github.io/dutywebapp/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://onlymarch.github.io/dutywebapp/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://onlymarch.github.io/dutywebapp/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://onlymarch.github.io/dutywebapp/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.github.io/dutywebapp/"/>
+  </url>
+  <url>
+    <loc>https://onlymarch.github.io/dutywebapp/?lang=fr</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.github.io/dutywebapp/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.github.io/dutywebapp/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://onlymarch.github.io/dutywebapp/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://onlymarch.github.io/dutywebapp/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://onlymarch.github.io/dutywebapp/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://onlymarch.github.io/dutywebapp/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.github.io/dutywebapp/"/>
+  </url>
+  <url>
+    <loc>https://onlymarch.github.io/dutywebapp/?lang=es</loc>
+    <lastmod>2026-12-01</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.github.io/dutywebapp/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.github.io/dutywebapp/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://onlymarch.github.io/dutywebapp/?lang=ja"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hans" href="https://onlymarch.github.io/dutywebapp/?lang=zh"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://onlymarch.github.io/dutywebapp/?lang=fr"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://onlymarch.github.io/dutywebapp/?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.github.io/dutywebapp/"/>
+  </url>
+</urlset>

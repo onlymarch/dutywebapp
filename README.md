@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.26.0** (2026-11-30)
+Current version: **v1.27.0** (2026-12-01)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -37,6 +37,7 @@ Pick a language from the dropdown at the top of the page: **English · 한국어
 
 - The whole interface switches instantly, including tooltips, dialogs, the print sheet and CSV.
 - On first visit the app follows your browser's language (English if it is not one of the six). After that, your choice is remembered in this browser.
+- Each language also has its own link, e.g. [`?lang=en`](https://onlymarch.github.io/dutywebapp/?lang=en) or [`?lang=ko`](https://onlymarch.github.io/dutywebapp/?lang=ko); the address follows the language you pick, so a shared link opens in the same language.
 - Names and other text you type are never translated. Built-in holidays are chosen separately from the language: Korea (default in Korean), United States (default for US browsers) or none (the holiday field starts empty each month).
 
 ## For US programs (ACGME)
@@ -111,7 +112,8 @@ Download `index.html` and open it in a browser. Nothing to install.
 | File | Contents |
 |---|---|
 | `index.html` | The whole app (UI, scheduling engine, DFI, storage, printing, translations) |
-| `tests/ui-qa.js` | UI test suite (35 categories, 224 checks, including all languages) |
+| `tests/ui-qa.js` | UI test suite (36 categories, 227 checks, including all languages) |
+| `sitemap.xml`, `llms.txt` | For search engines and AI assistants: the page in each language (with `hreflang`) and the guide videos; a plain-text summary of the app. `index.html` also carries structured data (app, FAQ, videos) and a collapsed *About & FAQ* section at the bottom. |
 | `README.ko.md` | Korean README |
 | `assets/` | App icon (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`), screenshots, link-preview image, promo videos (20 s, landscape and vertical), GIF preview and short guide videos (~30 s, English, Korean) |
 | `promo/` | Source for the promo and guide videos (screen capture, motion graphics, renderer) |
@@ -133,7 +135,7 @@ npx playwright install chromium
 node tests/ui-qa.js
 ```
 
-The last line should read `총 224건 · 통과 224 · 실패 0` ("224 total · 224 passed · 0 failed"). Tests have been run on Chromium only, not on Safari or iOS.
+The last line should read `총 227건 · 통과 227 · 실패 0` ("227 total · 227 passed · 0 failed"). Tests have been run on Chromium only, not on Safari or iOS.
 
 ## Feedback
 
