@@ -52,9 +52,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await chief.goto(BASE + '/');
     await chief.waitForSelector('#teamBody .tm-kakao');
     const t1 = await chief.evaluate(() => ({ team: !document.querySelector('#teamCard').classList.contains('hidden'), btn: !document.querySelector('#btnTeam').classList.contains('hidden'),
-      google: !!document.querySelector('#teamBody .tm-google'), dev: !!document.querySelector('#tmDevId'), robots: document.querySelector('meta[name=robots]').content }));
+      google: !!document.querySelector('#teamBody .tm-google'), dev: !!document.querySelector('#tmDevId'), robots: document.querySelector('meta[name=robots]').content,
+      foot: [...document.querySelectorAll('.foot-local,.foot-team,.stats-note,#teamLink')].map(e => e.className.split(' ')[0] + ':' + (getComputedStyle(e).display !== 'none')).join(',') }));
     const gc = chief.reqs.some(u => /goatcounter|gc\.zgo/.test(u));
-    log('T1 로그인 전: 팀 카드·버튼·카카오/구글·DEV·noindex·통계 미로드', t1.team && t1.btn && t1.google && t1.dev && /noindex/.test(t1.robots) && !gc, JSON.stringify(t1));
+    log('T1 로그인 전: 팀 카드·버튼·카카오/구글·DEV·noindex·통계 미로드', t1.team && t1.btn && t1.google && t1.dev && /noindex/.test(t1.robots) && !gc && t1.foot === 'guide-link:false,stats-note:false,foot-local:false,foot-team:true,foot-team:true', JSON.stringify(t1));
 
     // T2
     await chief.fill('#tmDevId', 'chief1'); await chief.fill('#tmDevName', '김치프'); await tm(chief, 'devlogin');

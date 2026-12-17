@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.28.0** (2026-12-17)
+Current version: **v1.28.1** (2026-12-17)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -93,9 +93,9 @@ Grades: S ≥ 90, A ≥ 80, B ≥ 70, C < 70. Hover (or tap) the ⓘ marks and m
 
 **Statistics by staff**: the *Expected* and *Diff.* headers explain how they are calculated. Differences of ±1 or more are coloured; hover one to see the likely reason for that person (e.g. a low monthly max, many unavailable dates, Level 4, Level 1 filling gaps, preferred dates given priority).
 
-## Team mode (coming soon)
+## Team mode
 
-A separate address for chiefs and members working together (`https://duty.onlymarch.net`, not live yet). It uses the same `index.html`; the **👥 Team** panel appears only when the team server marks the page.
+A separate address for chiefs and members working together: **https://duty.onlymarch.net** (live since 2026-12-17), also linked as **[👥 Use as a team]** at the bottom of the public site. It uses the same `index.html`; the **👥 Team** panel appears only when the team server marks the page.
 
 1. The chief signs in with Kakao or Google, agrees to the privacy terms and creates a **group**.
 2. The chief sends the **invite link** to the group chat. Members open it, sign in and **request to join** under the name they use in the group.

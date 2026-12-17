@@ -106,7 +106,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.28.0",
+  "softwareVersion": "1.28.1",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -625,6 +625,8 @@ body.shared-mode .seo-about{display:none!important}
 html:not([lang="ko"]) .seo-about [lang="ko"]{display:none}
 .app-foot .foot-info{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--sub)}
 .app-foot .foot-info a{color:var(--accent)}
+.app-foot .team-link{text-decoration:none}
+body:not(.team-mode) .foot-team, body.team-mode .foot-local, body.team-mode .stats-note, body.team-mode #teamLink{display:none!important}
 dialog.video-dlg{max-width:min(1100px,96vw);width:96vw;padding:0;background:#0f1218;color:#fff;overflow:hidden}
 dialog.video-dlg::backdrop{background:rgba(8,10,14,.82)}
 .video-dlg .vd-head{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px}
@@ -1041,9 +1043,13 @@ body.shared-mode #teamCard{display:none}
 <footer class="app-foot no-print">
   <button type="button" class="guide-link" id="btnGuide" aria-haspopup="dialog">▶ 사용법 영상 보기</button>
   <span>30초 · 음성 안내</span>
+  <!-- 팀 모드(§20) 안내: 공개 사이트에서는 팀 주소로 가는 링크, 팀 주소에서는 서버 저장 안내 -->
+  <a class="guide-link team-link" id="teamLink" href="https://duty.onlymarch.net/" title="카카오·구글 로그인으로 소속을 만들고, 구성원의 휴무 신청을 받아 확정 당직표를 공유합니다">👥 팀으로 함께 쓰기</a>
   <!-- 익명 사용 통계(GoatCounter, 공개 사이트에서만): 방문 수와 기능 사용 횟수만. 명단·배정·설정은 보내지 않음 -->
   <div class="stats-note"><span>익명 사용 통계(쿠키 없음): 방문 수와 기능 사용 횟수만 세며, 명단·당직표 데이터는 보내지 않습니다.</span></div>
-  <div class="foot-info"><span>모든 데이터는 서버에 저장하지 않고 로컬 브라우저에서 처리됩니다.</span>
+  <div class="foot-info"><span class="foot-local">모든 데이터는 서버에 저장하지 않고 로컬 브라우저에서 처리됩니다.</span>
+    <span class="foot-team">팀 기능(로그인·소속·신청·확정 당직표)은 서버에 저장되고, 명단 편집과 당직표 생성은 이 브라우저에서 처리됩니다.</span>
+    <a class="foot-team" href="/privacy" target="_blank" rel="noopener">개인정보 처리방침</a>
     <span><span>문의</span> <a href="mailto:onlymarch+dutyweb@gmail.com" data-i18n-skip>onlymarch+dutyweb@gmail.com</a></span></div>
 </footer>
 
@@ -1702,7 +1708,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 828개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 831개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -2571,6 +2577,10 @@ en: {
   "없는 주소입니다.": "Unknown address.",
   "허용되지 않은 요청 출처입니다.": "Request origin not allowed.",
   "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "Server error. Please try again shortly.",
+  // ── v1.28.1: 팀 주소 링크·팀 모드 하단 안내 ──
+  "👥 팀으로 함께 쓰기": "👥 Use as a team",
+  "카카오·구글 로그인으로 소속을 만들고, 구성원의 휴무 신청을 받아 확정 당직표를 공유합니다": "Sign in with Kakao or Google to create a group, collect members’ day-off requests and share the final schedule",
+  "팀 기능(로그인·소속·신청·확정 당직표)은 서버에 저장되고, 명단 편집과 당직표 생성은 이 브라우저에서 처리됩니다.": "Team features (sign-in, groups, requests, final schedules) are stored on the server; roster editing and schedule generation run in this browser.",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -3438,6 +3448,10 @@ ja: {
   "없는 주소입니다.": "存在しないアドレスです。",
   "허용되지 않은 요청 출처입니다.": "許可されていないリクエスト元です。",
   "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "サーバーエラーが発生しました。しばらくしてからもう一度お試しください。",
+  // ── v1.28.1: 팀 주소 링크·팀 모드 하단 안내 ──
+  "👥 팀으로 함께 쓰기": "👥 チームで使う",
+  "카카오·구글 로그인으로 소속을 만들고, 구성원의 휴무 신청을 받아 확정 당직표를 공유합니다": "カカオ・Googleでログインして所属を作り、メンバーの休み希望を集めて確定当直表を共有します",
+  "팀 기능(로그인·소속·신청·확정 당직표)은 서버에 저장되고, 명단 편집과 당직표 생성은 이 브라우저에서 처리됩니다.": "チーム機能(ログイン・所属・申請・確定当直表)はサーバーに保存され、名簿の編集と当直表の作成はこのブラウザで処理されます。",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -4305,6 +4319,10 @@ zh: {
   "없는 주소입니다.": "地址不存在。",
   "허용되지 않은 요청 출처입니다.": "不允许的请求来源。",
   "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "服务器出错。请稍后再试。",
+  // ── v1.28.1: 팀 주소 링크·팀 모드 하단 안내 ──
+  "👥 팀으로 함께 쓰기": "👥 团队协作",
+  "카카오·구글 로그인으로 소속을 만들고, 구성원의 휴무 신청을 받아 확정 당직표를 공유합니다": "使用 Kakao 或 Google 登录创建所属，收集成员的休息申请并共享确定值班表",
+  "팀 기능(로그인·소속·신청·확정 당직표)은 서버에 저장되고, 명단 편집과 당직표 생성은 이 브라우저에서 처리됩니다.": "团队功能(登录、所属、申请、确定值班表)保存在服务器上；名单编辑和值班表生成在此浏览器中处理。",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -5172,6 +5190,10 @@ fr: {
   "없는 주소입니다.": "Adresse inconnue.",
   "허용되지 않은 요청 출처입니다.": "Origine de la requête non autorisée.",
   "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "Erreur du serveur. Réessayez dans un instant.",
+  // ── v1.28.1: 팀 주소 링크·팀 모드 하단 안내 ──
+  "👥 팀으로 함께 쓰기": "👥 Utiliser en équipe",
+  "카카오·구글 로그인으로 소속을 만들고, 구성원의 휴무 신청을 받아 확정 당직표를 공유합니다": "Connectez-vous avec Kakao ou Google pour créer un groupe, recueillir les demandes de repos et partager le planning validé",
+  "팀 기능(로그인·소속·신청·확정 당직표)은 서버에 저장되고, 명단 편집과 당직표 생성은 이 브라우저에서 처리됩니다.": "Les fonctions d’équipe (connexion, groupes, demandes, plannings validés) sont stockées sur le serveur ; l’édition de la liste et la génération se font dans ce navigateur.",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -6039,6 +6061,10 @@ es: {
   "없는 주소입니다.": "Dirección desconocida.",
   "허용되지 않은 요청 출처입니다.": "Origen de la solicitud no permitido.",
   "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "Error del servidor. Inténtelo de nuevo en un momento.",
+  // ── v1.28.1: 팀 주소 링크·팀 모드 하단 안내 ──
+  "👥 팀으로 함께 쓰기": "👥 Usar en equipo",
+  "카카오·구글 로그인으로 소속을 만들고, 구성원의 휴무 신청을 받아 확정 당직표를 공유합니다": "Inicie sesión con Kakao o Google para crear un grupo, recoger los descansos pedidos y compartir el cuadrante final",
+  "팀 기능(로그인·소속·신청·확정 당직표)은 서버에 저장되고, 명단 편집과 당직표 생성은 이 브라우저에서 처리됩니다.": "Las funciones de equipo (inicio de sesión, grupos, solicitudes, cuadrantes finales) se guardan en el servidor; la edición de la lista y la generación se hacen en este navegador.",
 }
 };
 </script>
@@ -6083,8 +6109,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.28.0', APP_BUILD = '2026-12-17';
+const APP_VERSION = '1.28.1', APP_BUILD = '2026-12-17';
 const CHANGELOG = [
+  '1.28.1 팀 모드 운영 시작(duty.onlymarch.net): 화면 맨 아래 [👥 팀으로 함께 쓰기] 링크, 팀 주소에서는 서버 저장 안내와 개인정보 처리방침 링크로 하단 문구를 바꿈',
   '1.28.0 팀 모드(duty.onlymarch.net, 준비 중): 카카오·구글 로그인, 초대 링크로 소속 가입 신청과 치프 승인, 구성원의 월별 휴무·당직 희망 제출, 치프의 확인·명단 반영·확정·공개, 구성원의 확정 당직표 보기. 공개 사이트(onlymarch.net/app/duty)는 지금처럼 서버 없이 동작',
   '1.27.0 검색 노출: 언어별 주소(?lang=)와 hreflang, 언어별 제목·설명, 구조화 데이터(앱·자주 묻는 질문·사용법 영상), 화면 맨 아래 앱 소개·자주 묻는 질문, sitemap.xml·llms.txt',
   '1.26.0 미국 사용자: 내장 공휴일 국가 선택(한국·미국 연방 공휴일 11일과 대체 휴일·없음), Letter 용지, ACGME 근무시간 점검(주 80시간·7일 중 1일 휴무·원내 당직 3일에 1번·24+4시간·14시간 휴식, 뉴욕주 405 선택), 영어 화면 용어를 미국식(call schedule·primary call·post-call)으로 정리, 맨 아래에 로컬 처리 안내와 문의 메일 표시',
@@ -6355,6 +6382,8 @@ $('#guideVideo').addEventListener('error', () => {
   if (!v.dataset.remote){ v.dataset.remote = '1'; v.src = GUIDE_REMOTE(v.dataset.lang); v.play().catch(() => {}); }
   else $('#guideErr').classList.remove('hidden');
 });
+// 공개 사이트 → 팀 주소(duty.onlymarch.net): 지금 언어를 넘기고, 누른 횟수만 셉니다(명단은 넘어가지 않음)
+$('#teamLink').addEventListener('click', e => { track('team-link'); e.currentTarget.href = 'https://duty.onlymarch.net/' + (LANG !== 'ko' ? '?lang=' + LANG : ''); });
 function openGuide(){
   track('guide-video');
   hideTip(); closeDP(); welcomeDone();   // 영상을 한 번 열면 첫 방문 안내는 더 보이지 않음
@@ -9507,6 +9536,7 @@ function teamAfterLogin(){
 }
 function teamInit(){
   if (!TEAM) return;
+  document.body.classList.add('team-mode');
   $('#teamCard').classList.remove('hidden'); $('#btnTeam').classList.remove('hidden');
   $('#teamBody').addEventListener('click', e => {
     const b = e.target.closest('[data-tm]'); if (!b || b.disabled) return;
