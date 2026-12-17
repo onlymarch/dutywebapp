@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.27.0** (2026-12-01)
+Current version: **v1.28.0** (2026-12-17)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -93,9 +93,24 @@ Grades: S ≥ 90, A ≥ 80, B ≥ 70, C < 70. Hover (or tap) the ⓘ marks and m
 
 **Statistics by staff**: the *Expected* and *Diff.* headers explain how they are calculated. Differences of ±1 or more are coloured; hover one to see the likely reason for that person (e.g. a low monthly max, many unavailable dates, Level 4, Level 1 filling gaps, preferred dates given priority).
 
+## Team mode (coming soon)
+
+A separate address for chiefs and members working together (`https://duty.onlymarch.net`, not live yet). It uses the same `index.html`; the **👥 Team** panel appears only when the team server marks the page.
+
+1. The chief signs in with Kakao or Google, agrees to the privacy terms and creates a **group**.
+2. The chief sends the **invite link** to the group chat. Members open it, sign in and **request to join** under the name they use in the group.
+3. The chief **approves** each request and links it to a name in the roster.
+4. The chief **opens a month** for requests (next month by default), with an optional deadline.
+5. Members tap days on a calendar for **day off** (🌙) and **want call** (⭐), add a note and submit. They can change it until the deadline.
+6. The chief reviews the **submission status**, marks requests as checked and presses **[Apply requests to roster]**: days off become unavailable dates, wanted calls become preferred dates.
+7. The chief runs the pre-check, generates and edits as usual, then presses **[Finalize and publish selected plan]**.
+8. Members open **[View final schedule]** — the shared view with their own name highlighted, plus printing and calendar (.ics) export.
+
+The server stores only the sign-in ID and nickname, group and display names, monthly requests and notes, the published schedule (same format as a share link) and a roster the chief chooses to save. No email, phone number or photo is collected. Team mode does not load usage stats. See [`server/README.md`](server/README.md) for the server and its installation (in Korean).
+
 ## Your data
 
-There is no server. Settings and rosters are stored only in your browser (cookies and localStorage) and are never sent anywhere.
+The public site (`onlymarch.net/app/duty`) and `index.html` opened as a file have no server. Settings and rosters are stored only in your browser (cookies and localStorage) and are never sent anywhere.
 
 **Anonymous usage stats.** On the public site only, the app counts visits and how often features are used, with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal identifiers). What is sent: the page path and a feature name such as `generate`, `print`, `csv`, `qr-share` or `guide-video`. What is never sent: names, rosters, assignments or settings. Opening a shared link counts as a visit to `?shared` only; the roster after `#` is not sent. Nothing is loaded when you open `index.html` as a local file.
 
@@ -113,6 +128,8 @@ Download `index.html` and open it in a browser. Nothing to install.
 |---|---|
 | `index.html` | The whole app (UI, scheduling engine, DFI, storage, printing, translations) |
 | `tests/ui-qa.js` | UI test suite (36 categories, 227 checks, including all languages) |
+| `tests/team-e2e.js` | Team-mode end-to-end test (starts a dev server; chief and member browsers, 12 checks) |
+| `server/` | Team-mode server (Node 22, Express, SQLite, Kakao and Google sign-in, deploy scripts) |
 | `sitemap.xml`, `llms.txt` | For search engines and AI assistants: the page in each language (with `hreflang`) and the guide videos; a plain-text summary of the app. `index.html` also carries structured data (app, FAQ, videos) and a collapsed *About & FAQ* section at the bottom. |
 | `README.ko.md` | Korean README |
 | `assets/` | App icon (`favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`), screenshots, link-preview image, promo videos (20 s, landscape and vertical), GIF preview and short guide videos (~30 s, English, Korean) |
@@ -136,6 +153,16 @@ node tests/ui-qa.js
 ```
 
 The last line should read `총 227건 · 통과 227 · 실패 0` ("227 total · 227 passed · 0 failed"). Tests have been run on Chromium only, not on Safari or iOS.
+
+Team mode has server unit tests and an end-to-end test:
+
+```bash
+cd server && npm ci && npm test && cd ..
+```
+
+```bash
+node tests/team-e2e.js
+```
 
 ## Feedback
 

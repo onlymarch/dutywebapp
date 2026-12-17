@@ -1,0 +1,239 @@
+#!/usr/bin/env bash
+# dutyteam 서버 관리 명령. server/deploy/install.sh 가 /usr/local/sbin/dutyteam 으로 설치합니다. (본보기: marchvoca)
+#
+#   dutyteam status                 서비스, 배포 버전, 응답, 타이머
+#   dutyteam deploy [--force]       GitHub team-release 가지를 받아 지금 배포
+#   dutyteam autodeploy             2분 타이머가 실행 (바뀐 것이 없으면 조용히 끝남)
+#   dutyteam rollback               이전 버전으로 (DB는 그대로)
+#   dutyteam pause | resume         자동 배포 멈춤 / 다시 켬
+#   dutyteam backup                 DB 백업 → /var/backups/dutyteam
+#   dutyteam restore <db-*.sqlite.gz> [--yes]
+#   dutyteam set-env <KEY>          /etc/dutyteam/env 값 하나를 터미널에서 입력받아 저장하고 재시작
+#   dutyteam db-stats               표별 행 수
+#   dutyteam logs [n]               앱 로그 마지막 n줄 (기본 100)
+#
+# 위치:
+#   /var/www/duty.onlymarch.net/releases/<시각>-<커밋>   풀어 둔 번들 (앱은 읽기만)
+#   /var/www/duty.onlymarch.net/current                  지금 쓰는 번들 링크
+#   /etc/dutyteam/env                                    설정과 비밀값 (root:dutyteam 640)
+#   /var/lib/dutyteam/dutyteam.db                        DB (dutyteam 사용자 소유)
+#   /var/lib/dutyteam-deploy/                            배포 상태 (root)
+#   /var/backups/dutyteam/                               백업 (root)
+set -euo pipefail
+
+APP_DIR=/var/www/duty.onlymarch.net
+REL_DIR=$APP_DIR/releases
+CURRENT=$APP_DIR/current
+CACHE=$APP_DIR/.release.git
+ETC=/etc/dutyteam
+ENV_FILE=$ETC/env
+DATA=/var/lib/dutyteam
+STATE=/var/lib/dutyteam-deploy
+BACKUPS=/var/backups/dutyteam
+APP_USER=dutyteam
+BRANCH=team-release
+KEEP_RELEASES=3
+DB_KEEP_DAYS=${DB_KEEP_DAYS:-14}
+UNITS="dutyteam.service dutyteam-backup.service dutyteam-backup.timer dutyteam-autodeploy.service dutyteam-autodeploy.timer"
+REPO=https://github.com/onlymarch/dutywebapp.git
+[ -f "$ETC/repo.conf" ] && . "$ETC/repo.conf" # REPO=... (공개 저장소라 열쇠가 필요 없습니다)
+
+log() { echo "[$(date '+%F %T')] $*"; }
+die() { echo "오류: $*" >&2; exit 1; }
+need_root() { [ "$(id -u)" = 0 ] || die "root 권한이 필요합니다. sudo dutyteam $*"; }
+env_get() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n1; }
+port() { local p; p=$(env_get PORT); echo "${p:-3300}"; }
+db_path() { local p; p=$(env_get DATABASE_PATH); echo "${p:-$DATA/dutyteam.db}"; }
+
+run_node() { # run_node <release-dir> <args...>: 앱 사용자로, env 파일의 설정만 가지고 실행
+  local dir=$1; shift
+  (cd "$dir" && runuser -u "$APP_USER" -- /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$DATA" node --env-file="$ENV_FILE" "$@")
+}
+git_release() { git --git-dir="$CACHE" "$@"; }
+health() { curl -fsS --max-time 5 "http://127.0.0.1:$(port)/api/health" 2>/dev/null | grep -q '"ok":true'; }
+wait_health() { local i; for ((i = 0; i < $1; i += 2)); do health && return 0; sleep 2; done; return 1; }
+lock() { mkdir -p "$STATE"; exec 9>"$STATE/lock"; flock -w "${1:-900}" 9; }
+release_info() { sed -n "s/^$2=//p" "$1/RELEASE" 2>/dev/null; }
+current_release() { readlink -f "$CURRENT" 2>/dev/null || true; }
+list_releases() { local r; for r in "$REL_DIR"/*/; do [ -d "$r" ] && echo "${r%/}"; done | sort -r; }
+previous_release() {
+  local cur r seen=0; cur=$(current_release)
+  while read -r r; do
+    if [ $seen = 1 ] || [ -z "$cur" ]; then echo "$r"; return; fi
+    [ "$r" != "$cur" ] || seen=1
+  done < <(list_releases)
+}
+switch_to() { ln -sfn "$1" "$APP_DIR/.current.tmp"; mv -T "$APP_DIR/.current.tmp" "$CURRENT"; }
+migr_sig() { (cd "$1/migrations" 2>/dev/null && ls -1 *.sql 2>/dev/null | sort | tr '\n' ' ') || true; }
+
+install_tooling() { # 관리 명령과 systemd 파일을 번들(또는 저장소)에서 설치
+  local src=$1/deploy changed=0 u
+  install -m 755 "$src/dutyteam" /usr/local/sbin/.dutyteam.new
+  mv -f /usr/local/sbin/.dutyteam.new /usr/local/sbin/dutyteam
+  for u in $UNITS; do
+    if ! cmp -s "$src/systemd/$u" "/etc/systemd/system/$u"; then install -m 644 "$src/systemd/$u" "/etc/systemd/system/$u"; changed=1; fi
+  done
+  [ $changed = 0 ] || systemctl daemon-reload
+}
+stop_app() { systemctl stop dutyteam.service 2>/dev/null || true; }
+start_app() { systemctl start dutyteam.service 9>&-; }
+
+fetch_release() {
+  if [ ! -d "$CACHE" ]; then git init -q --bare "$CACHE"; git_release remote add origin "$REPO"; fi
+  git_release fetch -q --depth 1 --no-tags origin "+refs/heads/$BRANCH:refs/heads/$BRANCH"
+  git_release rev-parse "refs/heads/$BRANCH"
+}
+remote_release() { git_release ls-remote origin "refs/heads/$BRANCH" | cut -f1; }
+unpack() {
+  local rev=$1 tmp dir commit
+  tmp=$REL_DIR/.unpack-$rev; rm -rf "$tmp"; mkdir -p "$tmp"
+  git_release archive "$rev" | tar -x -C "$tmp"
+  [ -f "$tmp/server.js" ] && [ -f "$tmp/RELEASE" ] && [ -f "$tmp/public/index.html" ] || { rm -rf "$tmp"; die "번들이 올바르지 않습니다 ($rev)."; }
+  commit=$(release_info "$tmp" commit)
+  dir=$REL_DIR/$(date +%Y%m%d-%H%M%S)-${commit:0:7}
+  echo "$rev" >"$tmp/.release-rev"
+  chown -R root:root "$tmp"; chmod -R a+rX,go-w "$tmp"
+  mv "$tmp" "$dir"; echo "$dir"
+}
+check_runtime() {
+  local dir=$1 want have plat
+  want=$(release_info "$dir" node_abi); have=$(node -p process.versions.modules); plat=$(node -p 'process.platform + "-" + process.arch')
+  [ "$want" = "$have" ] || die "Node 버전 불일치: 번들 ABI $want ($(release_info "$dir" node)), 서버 ABI $have ($(node -v))."
+  [ "$(release_info "$dir" platform)" = "$plat" ] || die "플랫폼 불일치: 번들 $(release_info "$dir" platform), 서버 $plat"
+}
+db_snapshot() { local dir=$1 out=$2 tmp; tmp=$(dirname "$(db_path)")/.snapshot-$$.db; run_node "$dir" scripts/db-tool.js backup "$tmp" >/dev/null 2>&1; mv -f "$tmp" "$out"; }
+restore_file() {
+  local src=$1 db; db=$(db_path)
+  install -o "$APP_USER" -g "$APP_USER" -m 640 "$src" "$db.restore"
+  rm -f "$db-wal" "$db-shm"; mv -f "$db.restore" "$db"
+}
+prune_releases() {
+  local cur prev r n=0; cur=$(current_release); prev=$(previous_release)
+  while read -r r; do n=$((n + 1)); [ $n -le $KEEP_RELEASES ] || [ "$r" = "$cur" ] || [ "$r" = "$prev" ] || rm -rf "$r"; done < <(list_releases)
+  rm -rf "$REL_DIR"/.unpack-* 2>/dev/null || true
+  git_release reflog expire --expire=now --all 2>/dev/null || true
+  git_release gc -q --prune=now 2>/dev/null || true
+}
+
+do_deploy() { # do_deploy <force> <quiet>
+  local force=$1 quiet=$2 rev remote cur cur_rev new migr_changed=0 snap=""
+  [ -f "$ENV_FILE" ] || die "$ENV_FILE 이 없습니다. install.sh 를 먼저 실행하세요."
+  mkdir -p "$REL_DIR" "$STATE"
+  cur=$(current_release); cur_rev=$(cat "$cur/.release-rev" 2>/dev/null || true)
+  if [ "$quiet" = 1 ]; then
+    remote=$(remote_release) || die "GitHub 에 연결하지 못했습니다."
+    [ -n "$remote" ] || exit 0
+    [ "$remote" != "$cur_rev" ] || exit 0
+    [ "$force" = 1 ] || [ "$remote" != "$(cat "$STATE/failed-rev" 2>/dev/null)" ] || exit 0
+  fi
+  rev=$(fetch_release) || die "$BRANCH 가지를 가져오지 못했습니다. GitHub Actions(팀 서버)가 성공했는지 확인하세요."
+  if [ "$rev" = "$cur_rev" ] && [ "$force" = 0 ]; then [ "$quiet" = 1 ] || log "이미 최신입니다."; return 0; fi
+  new=$(unpack "$rev")
+  log "배포 시작: $(release_info "$new" commit | cut -c1-7)"
+  if ! (check_runtime "$new"); then echo "$rev" >"$STATE/failed-rev"; rm -rf "$new"; return 1; fi
+  if [ -z "$cur" ] || [ "$(migr_sig "$cur")" != "$(migr_sig "$new")" ]; then migr_changed=1; fi
+  stop_app
+  if [ -f "$(db_path)" ]; then snap=$STATE/predeploy.db; db_snapshot "${cur:-$new}" "$snap"; log "배포 전 DB 사본 저장"; fi
+  if ! run_node "$new" src/db.js migrate; then log "DB 구조 변경 실패"; deploy_failed "$rev" "$cur" "$snap" "$migr_changed" "$new"; return 1; fi
+  install_tooling "$new"
+  switch_to "$new"
+  systemctl enable -q dutyteam.service
+  systemctl enable -q --now dutyteam-backup.timer dutyteam-autodeploy.timer 9>&-
+  start_app
+  if wait_health 60; then rm -f "$STATE/failed-rev"; log "배포 완료: $(release_info "$new" commit | cut -c1-7), 정상 응답"; prune_releases; return 0; fi
+  log "새 버전이 응답하지 않습니다. 최근 로그:"; journalctl -u dutyteam.service -n 30 --no-pager || true
+  deploy_failed "$rev" "$cur" "$snap" "$migr_changed" "$new"; return 1
+}
+deploy_failed() {
+  local rev=$1 cur=$2 snap=$3 migr_changed=$4 new=$5
+  echo "$rev" >"$STATE/failed-rev"; stop_app
+  if [ -z "$cur" ]; then log "이전 버전이 없어 되돌리지 못했습니다."; return; fi
+  if [ "$migr_changed" = 1 ] && [ -n "$snap" ] && [ -f "$snap" ]; then restore_file "$snap"; log "DB를 배포 직전 상태로 되돌렸습니다."; fi
+  switch_to "$cur"; rm -rf "$new"; install_tooling "$cur"; start_app
+  if wait_health 60; then log "이전 버전($(release_info "$cur" commit | cut -c1-7))으로 자동 복구했습니다."; else log "이전 버전도 응답하지 않습니다. journalctl -u dutyteam 확인"; fi
+}
+
+do_backup() {
+  local stamp cur db; stamp=$(date +%Y%m%d-%H%M%S); cur=$(current_release)
+  [ -n "$cur" ] || die "배포된 버전이 없습니다."
+  mkdir -p "$BACKUPS"; chmod 700 "$BACKUPS"
+  db=$(dirname "$(db_path)")/.backup-$stamp.db
+  run_node "$cur" scripts/db-tool.js backup "$db" >/dev/null
+  gzip -c "$db" >"$BACKUPS/db-$stamp.sqlite.gz"; rm -f "$db"; gzip -t "$BACKUPS/db-$stamp.sqlite.gz"
+  log "DB 백업: $BACKUPS/db-$stamp.sqlite.gz ($(du -h "$BACKUPS/db-$stamp.sqlite.gz" | cut -f1))"
+  find "$BACKUPS" -maxdepth 1 -name 'db-*.sqlite.gz' -mtime +"$DB_KEEP_DAYS" -delete
+}
+do_restore() {
+  local file=$1 yes=$2 cur tmp stamp
+  [ -f "$file" ] || die "파일이 없습니다: $file"
+  cur=$(current_release); [ -n "$cur" ] || die "배포된 버전이 없습니다."
+  if [ "$yes" != 1 ]; then echo "현재 DB를 $file 내용으로 바꿉니다(현재 DB는 먼저 백업)."; read -r -p "계속하려면 yes 입력: " ans; [ "$ans" = yes ] || die "취소했습니다."; fi
+  stamp=$(date +%Y%m%d-%H%M%S); tmp=$(dirname "$(db_path)")/.restore-$stamp.db
+  case "$file" in *.gz) gzip -dc "$file" >"$tmp" ;; *) cp "$file" "$tmp" ;; esac
+  chown "$APP_USER:$APP_USER" "$tmp"
+  run_node "$cur" scripts/db-tool.js check "$tmp" || { rm -f "$tmp"; die "백업 파일 검사 실패"; }
+  stop_app
+  if [ -f "$(db_path)" ]; then db_snapshot "$cur" "$BACKUPS/db-before-restore-$stamp.db"; gzip -f "$BACKUPS/db-before-restore-$stamp.db"; log "복원 전 DB: $BACKUPS/db-before-restore-$stamp.db.gz"; fi
+  restore_file "$tmp"; rm -f "$tmp"
+  run_node "$cur" src/db.js migrate
+  start_app
+  wait_health 60 && log "복원 완료, 정상 응답" || die "복원 후 응답이 없습니다. journalctl -u dutyteam 확인"
+}
+do_rollback() {
+  local prev cur; cur=$(current_release); prev=$(previous_release)
+  [ -n "$prev" ] || die "되돌릴 이전 버전이 없습니다."
+  [ "$(migr_sig "$cur")" = "$(migr_sig "$prev")" ] || { echo "주의: 두 버전의 DB 구조가 다릅니다. 필요하면 $STATE/predeploy.db 로 restore 하세요."; }
+  stop_app; switch_to "$prev"; start_app; touch "$STATE/paused"
+  wait_health 60 && log "$(release_info "$prev" commit | cut -c1-7) 로 되돌렸습니다. 자동 배포를 멈췄습니다(재개: dutyteam resume)." || die "되돌린 버전이 응답하지 않습니다."
+  cat "$cur/.release-rev" >"$STATE/failed-rev" 2>/dev/null || true
+}
+do_status() {
+  local cur; cur=$(current_release)
+  echo "release : ${cur:-없음}"
+  [ -z "$cur" ] || echo "commit  : $(release_info "$cur" commit) (빌드 $(release_info "$cur" built))"
+  echo "service : $(systemctl is-active dutyteam.service 2>/dev/null || true)"
+  if health; then echo "health  : 정상 (127.0.0.1:$(port))"; else echo "health  : 응답 없음"; fi
+  echo "memory  : $(systemctl show dutyteam.service -p MemoryCurrent --value 2>/dev/null | awk '{ if ($1 ~ /^[0-9]+$/) printf "%d MB", $1/1048576; else print "확인 불가" }') (상한 192 MB)"
+  echo "autodeploy: $([ -f "$STATE/paused" ] && echo 일시정지 || echo 켜짐)$([ -f "$STATE/failed-rev" ] && echo ", 실패한 release $(cut -c1-7 "$STATE/failed-rev") 건너뜀")"
+  echo "DB      : $(db_path) ($(du -h "$(db_path)" 2>/dev/null | cut -f1))"
+  echo "backups : $(ls -1 "$BACKUPS"/db-*.sqlite.gz 2>/dev/null | wc -l)개, 최근 $(ls -1t "$BACKUPS"/db-*.sqlite.gz 2>/dev/null | head -n1)"
+  systemctl list-timers 'dutyteam-*' --no-pager 2>/dev/null | head -n 4 || true
+}
+SETTABLE_KEYS="KAKAO_REST_API_KEY KAKAO_CLIENT_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET CONTACT_EMAIL SESSION_DAYS"
+do_set_env() {
+  local key=${1:-} value tmp
+  case " $SETTABLE_KEYS " in *" $key "*) ;; *) die "사용법: dutyteam set-env <KEY>   (KEY: $SETTABLE_KEYS)" ;; esac
+  [ -r /dev/tty ] || die "터미널에서 실행하세요."
+  case "$key" in *SECRET | *KEY) read -r -s -p "$key 값 (화면에 보이지 않습니다): " value </dev/tty; echo ;; *) read -r -p "$key 값: " value </dev/tty ;; esac
+  value=$(printf '%s' "$value" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')
+  [ -n "$value" ] || die "값이 비어 있어 바꾸지 않았습니다."
+  case "$value" in *[[:space:]]* | *\"* | *\'*) die "값에 공백이나 따옴표를 넣을 수 없습니다." ;; esac
+  tmp=$(mktemp "$ETC/.env.XXXXXX")
+  grep -v -E "^#? ?$key=" "$ENV_FILE" >"$tmp" || true
+  printf '%s=%s\n' "$key" "$value" >>"$tmp"
+  chown root:"$APP_USER" "$tmp"; chmod 640 "$tmp"; mv "$tmp" "$ENV_FILE"
+  echo "$key 를 저장했습니다. 앱을 다시 시작합니다."
+  systemctl restart dutyteam.service
+  wait_health 60 && echo "앱 정상" || die "앱이 응답하지 않습니다. dutyteam logs 로 확인하세요."
+}
+
+main() {
+  local cmd=${1:-help}; shift || true
+  case "$cmd" in
+    status) do_status ;;
+    deploy) need_root deploy; lock || die "다른 작업이 진행 중입니다."; do_deploy "$([ "${1:-}" = --force ] && echo 1 || echo 0)" 0 ;;
+    autodeploy) need_root autodeploy; [ ! -f "$STATE/paused" ] || exit 0; lock 5 || exit 0; do_deploy 0 1 ;;
+    rollback) need_root rollback; lock || die "다른 작업이 진행 중입니다."; do_rollback ;;
+    pause) need_root pause; mkdir -p "$STATE"; touch "$STATE/paused"; echo "자동 배포 일시정지" ;;
+    resume) need_root resume; rm -f "$STATE/paused"; echo "자동 배포 재개 (지금 최신으로: dutyteam deploy)" ;;
+    backup) need_root backup; lock || die "다른 작업이 진행 중입니다."; do_backup ;;
+    restore) need_root restore; [ -n "${1:-}" ] || die "사용법: dutyteam restore <db-*.sqlite.gz> [--yes]"; lock || die "다른 작업이 진행 중입니다."; do_restore "$1" "$([ "${2:-}" = --yes ] && echo 1 || echo 0)" ;;
+    set-env) need_root set-env; do_set_env "${1:-}" ;;
+    db-stats) need_root db-stats; run_node "$CURRENT" scripts/db-tool.js stats ;;
+    logs) journalctl -u dutyteam.service -n "${1:-100}" --no-pager ;;
+    install-tooling) need_root install-tooling; install_tooling "${1:?source dir}" ;;
+    *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' ;;
+  esac
+}
+main "$@"
+exit $?

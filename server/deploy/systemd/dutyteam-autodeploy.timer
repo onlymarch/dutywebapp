@@ -1,0 +1,10 @@
+[Unit]
+Description=dutyteam automatic deploy check, every 2 minutes
+
+[Timer]
+OnBootSec=4min
+OnUnitInactiveSec=2min
+AccuracySec=15s
+
+[Install]
+WantedBy=timers.target

@@ -106,7 +106,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.27.0",
+  "softwareVersion": "1.28.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -690,6 +690,47 @@ body.printing-sheet #printSheet{display:block}
   .top-right .badges{display:contents}
   .lang-pick select{font-size:16px;padding:1px 6px}
 }
+/* 팀 모드(§20): duty.onlymarch.net 에서만 보임 */
+#teamCard{border-color:var(--accent)}
+.tm-err{color:var(--bad)}
+.tm-login{gap:8px;margin:8px 0}
+.tm-btn{display:inline-block;padding:9px 16px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid var(--line)}
+.tm-kakao{background:#fee500;color:#191600;border-color:#fee500}
+.tm-google{background:#fff;color:#1f1f1f}
+.tm-dev{gap:6px;margin:6px 0}
+.tm-list{margin:6px 0;padding-left:20px}
+.tm-list li{margin:3px 0}
+.tm-check{display:block;margin:8px 0}
+.tm-top,.tm-orgs,.tm-periods{gap:6px;margin-bottom:8px;align-items:center}
+.tm-mini{padding:3px 8px;font-size:12px}
+.tm-chip{border-radius:999px;padding:4px 12px}
+.tm-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tm-org{border-top:1px solid var(--line);padding-top:8px}
+.tm-head{margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tm-sub{font-weight:600;margin:10px 0 6px}
+.tm-period,.tm-chief,.tm-box{margin:10px 0}
+.tm-box>summary{cursor:pointer;font-weight:600;padding:4px 0}
+.tm-alert{color:var(--bad)}
+.tm-warn{color:var(--warn);cursor:help}
+.tm-modes{gap:6px;margin-bottom:6px}
+.tm-mode.on{outline:2px solid var(--accent)}
+.tm-grid{display:grid;grid-template-columns:repeat(7,minmax(34px,48px));gap:3px;margin:6px 0}
+.tm-dh{text-align:center;font-size:12px;color:var(--sub)}
+.tm-dh.sun{color:var(--bad)} .tm-dh.sat{color:var(--accent)}
+.tm-day{padding:7px 0;text-align:center;border-radius:6px}
+.tm-day.sun{background:var(--sun)} .tm-day.sat{background:var(--sat)}
+.tm-day.off{background:#5b6474;color:#fff;border-color:#5b6474}
+.tm-day.want{background:var(--ok);color:#fff;border-color:var(--ok)}
+.tm-table{border-collapse:collapse;width:100%;font-size:13px}
+.tm-table th,.tm-table td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
+.tm-none td{color:var(--sub)}
+.tm-steps{padding-left:20px;margin:10px 0}
+.tm-steps li{margin:6px 0}
+.tm-acct{margin-top:12px}
+.tm-acct>summary{cursor:pointer;color:var(--sub)}
+.tm-foot{margin-top:8px}
+body.shared-mode #teamCard{display:none}
+@media print{#teamCard,#btnTeam{display:none!important}}
 </style>
 <script>
 /* 주소 이전 받기: onlymarch.github.io 판에서 '자료와 함께 옮기기'로 열리면 주소 끝 #move=… 의 저장 자료(dfiDuty:*)를 이 주소의 저장소에 넣습니다.
@@ -729,6 +770,7 @@ body.printing-sheet #printSheet{display:block}
 <header class="top">
   <h1>🩺 당직배정 웹앱 <span class="ver" id="appVer"></span></h1>
   <div class="top-right">
+    <button type="button" class="badge hidden" id="btnTeam" title="팀: 소속·휴무 신청·확정 당직표">👥 팀</button>
     <button type="button" class="help-btn" id="btnHelp" aria-label="사용법 영상 (30초)" title="사용법 영상 (30초)">?</button>
     <!-- 언어 선택: 항목 이름은 각 언어의 고유 이름이므로 번역하지 않습니다(data-i18n-skip). §0-1 참고 -->
     <label class="lang-pick" data-i18n-skip><span aria-hidden="true">🌐</span><select id="langSelect" aria-label="Language">
@@ -765,6 +807,11 @@ body.printing-sheet #printSheet{display:block}
     <button type="button" class="w-close" id="wClose" aria-label="닫기" title="닫기 (머리글의 ? 버튼으로 언제든 볼 수 있습니다)">×</button>
   </div>
 </div>
+<!-- ===================== 팀 모드(§20) — duty.onlymarch.net 에서만 보임. 내용은 JS가 그림 ===================== -->
+<section class="card hidden" id="teamCard" data-i18n-skip>
+  <h2 id="teamTitle">👥 팀</h2>
+  <div id="teamBody"></div>
+</section>
 <!-- ===================== 1. 설정 ===================== -->
 <section class="card" id="ctrlCard">
   <h2><span class="step">1</span>⚙️ 설정</h2>
@@ -1655,7 +1702,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 635개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 828개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -2330,6 +2377,200 @@ en: {
   // ── v1.27: 검색 노출 ──
   "당직배정 웹앱 — 당직표 자동 생성 무료 웹앱": "Duty Roster Generator — Free Call Schedule Maker for Doctors",
   "의사·간호사 월간 당직표를 몇 초 만에 공정하게 자동 생성하는 무료 웹앱. 희망일·제외일·당직 후 휴식·백업·하루 1~3명 배치, 공정성 점수(DFI), 출력·캘린더·QR 공유. 설치·가입 없음, 데이터는 브라우저 밖으로 나가지 않습니다.": "Free web app that builds fair monthly call schedules for doctors, residents and nurses in seconds: preferred and unavailable dates, post-call rest days, backups, 1–3 people per day, a fairness score (DFI), ACGME duty-hour checks, print, calendar (.ics) and QR sharing. No install, no sign-up; your data never leaves your browser.",
+  // ── v1.28: 팀 모드(§20)·팀 서버 오류 문구 ──
+  "서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.": "Could not reach the server. Check your internet connection.",
+  "확정·공개": "Finalized",
+  "마감": "Closed",
+  "신청 받는 중": "Open for requests",
+  "마감일 지남": "Deadline passed",
+  "치프": "Chief",
+  "구성원": "Member",
+  "팀": "Team",
+  "👥 팀": "👥 Team",
+  "팀: 소속·휴무 신청·확정 당직표": "Team: group, day-off requests, final schedule",
+  "불러오는 중…": "Loading…",
+  "다시 시도": "Try again",
+  "이 로그인 방법은 아직 준비되지 않았습니다. 다른 방법을 쓰거나 운영자에게 문의하십시오.": "This sign-in method is not set up yet. Use another method or contact the operator.",
+  "로그인 확인 시간이 지났습니다. 다시 로그인하십시오.": "The sign-in check expired. Please sign in again.",
+  "로그인하지 못했습니다. 다시 시도하십시오.": "Sign-in failed. Please try again.",
+  "팀 모드에서는 치프가 소속을 만들고, 구성원이 다음 달 휴무 희망일을 입력하면 치프가 확인해 당직표를 만들고 확정·공개합니다.": "In team mode, the chief creates a group, members enter their day-off requests for next month, and the chief reviews them, builds the schedule, then finalizes and publishes it.",
+  "카카오로 로그인": "Sign in with Kakao",
+  "구글로 로그인": "Sign in with Google",
+  "이름": "Name",
+  "로그인하지 않아도 아래 앱은 지금처럼 이 브라우저에서 쓸 수 있습니다.": "You can still use the app below in this browser without signing in.",
+  "개인정보 처리방침": "Privacy policy",
+  "{name}님, 팀 기능을 쓰려면 개인정보 수집·이용에 동의해 주십시오.": "{name}, to use team features, please agree to the collection and use of personal information.",
+  "수집: 로그인 계정 식별자와 별명, 소속에서 쓰는 이름, 월별 휴무·당직 희망일과 메모": "Collected: sign-in account ID and nickname, the name used in your group, monthly day-off and call requests, and notes",
+  "목적: 소속 가입과 당직표 작성 · 보관: 탈퇴할 때까지(탈퇴하면 즉시 삭제)": "Purpose: group membership and building schedules · Kept: until you delete your account (deleted immediately)",
+  "이메일·전화번호·사진은 받지 않습니다. 메모에 건강 정보 등 민감정보를 적지 마십시오.": "We do not collect email, phone numbers or photos. Do not put health or other sensitive information in notes.",
+  "위 내용과 개인정보 처리방침에 동의합니다.": "I agree to the above and to the privacy policy.",
+  "동의하고 시작": "Agree and start",
+  "로그아웃": "Sign out",
+  "{name}님": "{name}",
+  "이름 바꾸기": "Rename",
+  "서버에서 다시 불러오기": "Reload from server",
+  "승인 대기": "Pending approval",
+  "초대 코드로 가입": "Join with invite code",
+  "새 소속 만들기(치프)": "New group (chief)",
+  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나, 치프라면 새 소속을 만드십시오.": "You are not in a group yet. Open the invite link from your chief, or create a new group if you are the chief.",
+  "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "You asked to join '{org}'. Once the chief approves, you can enter your day-off requests here.",
+  "신청 취소": "Cancel request",
+  "계정": "Account",
+  "로그인: {p}": "Signed in with: {p}",
+  "탈퇴(계정과 신청 삭제)": "Delete account (and requests)",
+  "명단 이름: {name}": "Roster name: {name}",
+  "신청 받을 달 열기": "Open a month for requests",
+  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "Use [Open a month for requests] to start collecting next month’s day-off requests.",
+  "치프가 아직 신청을 열지 않았습니다.": "The chief has not opened requests yet.",
+  "소속 나가기": "Leave group",
+  "마감일 {d}": "Deadline {d}",
+  "확정 당직표 보기": "View final schedule",
+  "버전 {v} · {time}": "Version {v} · {time}",
+  "내 신청": "My requests",
+  "제출 {time}": "Submitted {time}",
+  "치프 확인": "Checked by chief",
+  "확인 표시": "Mark checked",
+  "아직 제출하지 않음": "Not submitted yet",
+  "휴무 희망": "Day off",
+  "당직 희망": "Want call",
+  "휴무 희망 {a}일 · 당직 희망 {b}일": "Days off {a} · Call wanted {b}",
+  "메모(선택) 예: 학회 3~5일, 오전만 가능": "Note (optional), e.g. conference 3rd–5th, mornings only",
+  "수정 제출": "Resubmit",
+  "제출": "Submit",
+  "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "Requests are closed. Tell your chief if anything needs to change.",
+  "제출 현황 {a}/{b}명": "Submitted {a}/{b}",
+  "명단 이름": "Roster name",
+  "메모": "Note",
+  "미제출": "Not submitted",
+  "신청 마감": "Close requests",
+  "신청 다시 열기": "Reopen requests",
+  "마감일 바꾸기": "Change deadline",
+  "이 달 삭제": "Delete this month",
+  "신청을 명단에 반영": "Apply requests to roster",
+  "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "Sets the target month and replaces the unavailable and preferred dates of people with matching roster names.",
+  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Review the pre-check in the app below and press [Generate schedule]. Pick one of the 3 plans and edit by hand if needed.",
+  "선택한 안을 확정·공개": "Finalize and publish selected plan",
+  "현재 공개: 버전 {v} ({who})": "Published: version {v} ({who})",
+  "공개 전 초안 버전 {v}": "Unpublished draft version {v}",
+  "아직 공개하지 않았습니다.": "Not published yet.",
+  "구성원 관리": "Members",
+  "승인 대기 {n}": "{n} pending",
+  "초대 링크": "Invite link",
+  "새 링크로 바꾸기": "Make a new link",
+  "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "Send the link to your group chat. When someone signs in and asks to join, approve them here. Making a new link disables the old one.",
+  "승인하기": "Approve",
+  "거절": "Decline",
+  "역할": "Role",
+  "(나)": "(me)",
+  "지금 명단에 이 이름이 없습니다.": "This name is not in the current roster.",
+  "변경": "Change",
+  "구성원으로": "Make member",
+  "치프로": "Make chief",
+  "내보내기": "Remove",
+  "명단 공유(치프끼리)": "Share roster (between chiefs)",
+  "치프가 여러 명이면 명단·설정을 서버에 저장해 함께 씁니다. 저장하지 않으면 명단은 이 브라우저에만 있습니다.": "If there are several chiefs, save the roster and settings to the server to share them. Otherwise the roster stays only in this browser.",
+  "지금 명단을 서버에 저장": "Save current roster to server",
+  "서버 명단 불러오기": "Load roster from server",
+  "서버 저장 {time} · {who}": "Saved on server {time} · {who}",
+  "소속 설정": "Group settings",
+  "소속 이름 바꾸기": "Rename group",
+  "소속 삭제(모든 신청·확정본 삭제)": "Delete group (all requests and schedules)",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 계속할까요?": "Apply the {ym} requests to the current roster? The target month becomes {ym}; for people with matching roster names, unavailable dates become their day-off requests and preferred dates their call requests. Both fields are cleared for members who did not submit.",
+  "반영": "Apply",
+  "명단에 없는 이름이 있습니다: {list}. 명단 끝에 레벨 3으로 추가할까요?": "Some names are not in the roster: {list}. Add them at the end as level 3?",
+  "추가": "Add",
+  "{n}명의 신청을 명단에 반영했습니다. 사전 점검을 확인하고 당직표를 생성하십시오.": "Applied requests for {n} people. Review the pre-check and generate the schedule.",
+  "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "The selected plan is for {a}. Generate a schedule for {b}.",
+  "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "Finalize the {ym} schedule ({plan}) and publish it to group members? Publishing again replaces it with a new version.",
+  "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "Finalized and published. Members can see it with [View final schedule].",
+  "치프에게 받은 초대 코드(10자) 또는 링크를 붙여 넣으십시오.": "Paste the invite code (10 characters) or link from your chief.",
+  "이미 '{org}'의 구성원입니다.": "You are already a member of '{org}'.",
+  "'{org}'에 가입을 신청합니다. 소속에서 쓰는 이름(당직표에 나올 이름)을 입력하십시오.": "Request to join '{org}'. Enter the name used in the group (as it will appear on the schedule).",
+  "다음": "Next",
+  "치프에게 남길 메모(선택). 예: R2, 3월 입국": "Note for the chief (optional), e.g. PGY-2, starting in March",
+  "가입 신청": "Request to join",
+  "가입을 신청했습니다. 치프가 승인하면 휴무 희망일을 입력할 수 있습니다.": "Request sent. Once the chief approves, you can enter your day-off requests.",
+  "동의 칸을 선택하십시오.": "Please tick the consent box.",
+  "화면에 보일 내 이름": "Your display name",
+  "탈퇴하면 계정, 모든 소속의 신청과 구성원 기록이 바로 지워집니다. 혼자 있는 소속은 함께 지워집니다. 계속하려면 '탈퇴'라고 입력하십시오.": "Deleting your account immediately erases it along with your requests and memberships in every group. Groups where you are the only member are deleted too. To continue, type 'Delete'.",
+  "탈퇴": "Delete",
+  "입력이 맞지 않아 취소했습니다.": "The text did not match, so nothing was done.",
+  "탈퇴했습니다. 이 브라우저의 명단·설정은 그대로 남아 있습니다.": "Account deleted. The roster and settings in this browser are unchanged.",
+  "새 소속 이름 (예: ○○병원 내과 전공의)": "New group name (e.g. General Hospital IM residents)",
+  "이 소속에서 쓸 내 이름(당직표에 나올 이름)": "Your name in this group (as it will appear on the schedule)",
+  "만들기": "Create",
+  "소속을 만들었습니다. [구성원 관리]의 초대 링크를 구성원에게 보내십시오.": "Group created. Send the invite link under [Members] to your members.",
+  "'{org}'에서 나갑니다. 이 소속의 내 신청이 지워집니다.": "Leave '{org}'? Your requests in this group will be deleted.",
+  "나가기": "Leave",
+  "신청 받을 연월 (YYYY-MM)": "Month to collect requests for (YYYY-MM)",
+  "YYYY-MM 형식으로 입력하십시오.": "Enter it as YYYY-MM.",
+  "마감일 (YYYY-MM-DD, 비우면 치프가 마감할 때까지)": "Deadline (YYYY-MM-DD; leave blank to keep open until the chief closes it)",
+  "열기": "Open",
+  "{ym} 신청을 열었습니다. 구성원에게 알려 주십시오.": "Requests for {ym} are open. Let your members know.",
+  "제출했습니다. 마감 전까지 고칠 수 있습니다.": "Submitted. You can change it until the deadline.",
+  "신청을 마감했습니다.": "Requests closed.",
+  "신청을 다시 열었습니다.": "Requests reopened.",
+  "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "Delete all requests and schedules for {ym}? This cannot be undone.",
+  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "Make a new invite link? The old link will stop working.",
+  "'{name}' 승인: 명단(프로필)에서 이 사람의 이름을 확인하십시오. 신청을 명단에 반영할 때 이 이름으로 찾습니다.": "Approve '{name}': confirm this person’s name as it appears in the roster (profile). Requests are matched to the roster by this name.",
+  "승인했습니다.": "Approved.",
+  "'{name}'의 가입 신청을 거절합니다.": "Decline the request from '{name}'?",
+  "'{name}'의 명단 이름": "Roster name for '{name}'",
+  "'{name}'을(를) 치프로 지정합니다. 치프는 모든 신청을 보고 승인·확정할 수 있습니다.": "Make '{name}' a chief? Chiefs can see all requests, approve members and finalize schedules.",
+  "'{name}'을(를) 구성원으로 바꿉니다.": "Change '{name}' to a member?",
+  "'{name}'을(를) 소속에서 내보냅니다. 이 사람의 신청도 지워집니다.": "Remove '{name}' from the group? Their requests will be deleted too.",
+  "지금 명단·설정({n}명)을 소속 서버에 저장합니다. 다른 치프가 [서버 명단 불러오기]로 받을 수 있습니다.": "Save the current roster and settings ({n} people) to the group server? Other chiefs can get them with [Load roster from server].",
+  "저장": "Save",
+  "서버에 저장했습니다.": "Saved to server.",
+  "서버에 저장된 명단이 없습니다.": "No roster is saved on the server.",
+  "서버 명단({n}명, {time} · {who})을 이 브라우저의 '{name}' 프로필로 불러옵니다. 같은 이름의 프로필이 있으면 바뀝니다.": "Load the server roster ({n} people, {time} · {who}) into the '{name}' profile in this browser? A profile with the same name will be replaced.",
+  "불러오기": "Load",
+  "소속 이름": "Group name",
+  "'{org}'과(와) 모든 신청·확정본·구성원 기록을 지웁니다. 계속하려면 소속 이름을 그대로 입력하십시오.": "This deletes '{org}' and all its requests, schedules and member records. To continue, type the group name exactly.",
+  "소속을 삭제했습니다.": "Group deleted.",
+  "같은 날을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "A day cannot be both a day off and a wanted call.",
+  "날짜 형식이 올바르지 않습니다.": "Invalid dates.",
+  "날짜는 1~{n}일만 고를 수 있습니다.": "Only days 1–{n} can be chosen.",
+  "최대 {n}일까지 고를 수 있습니다.": "You can choose up to {n} days.",
+  "당직표 형식이 올바르지 않습니다.": "Invalid schedule data.",
+  "마감일 형식은 YYYY-MM-DD 입니다.": "The deadline must be YYYY-MM-DD.",
+  "마지막 치프는 구성원으로 바꿀 수 없습니다. 다른 치프를 먼저 지정하십시오.": "The last chief cannot become a member. Make someone else chief first.",
+  "마지막 치프는 내보낼 수 없습니다.": "The last chief cannot be removed.",
+  "명단 형식이 올바르지 않습니다.": "Invalid roster data.",
+  "명단이 너무 큽니다.": "The roster is too large.",
+  "상태 값이 올바르지 않습니다.": "Invalid status.",
+  "소속 이름을 입력하십시오.": "Enter a group name.",
+  "소속에서 쓰는 이름(명단의 이름)을 입력하십시오.": "Enter the name used in the group (roster name).",
+  "승인 대기 중인 신청이 아닙니다.": "This request is not pending.",
+  "승인된 구성원만 역할을 바꿀 수 있습니다.": "Only approved members can change role.",
+  "승인된 구성원만 연결할 수 있습니다.": "Only approved members can be linked.",
+  "아직 제출하지 않은 구성원입니다.": "This member has not submitted yet.",
+  "알 수 없는 작업입니다.": "Unknown action.",
+  "연월이 올바르지 않습니다.": "Invalid year/month.",
+  "요청 형식이 올바르지 않습니다.": "Invalid request.",
+  "유일한 치프는 나갈 수 없습니다. 다른 구성원을 치프로 지정하십시오.": "The only chief cannot leave. Make another member chief first.",
+  "이 소속은 인원이 가득 찼습니다.": "This group is full.",
+  "이미 열린 달입니다.": "That month is already open.",
+  "이미 이 소속의 구성원입니다.": "You are already a member of this group.",
+  "확인을 위해 소속 이름을 정확히 입력하십시오.": "Type the group name exactly to confirm.",
+  "로그인이 필요합니다.": "Please sign in.",
+  "개인정보 수집·이용에 먼저 동의해 주십시오.": "Please agree to the collection and use of personal information first.",
+  "치프만 할 수 있습니다.": "Only a chief can do this.",
+  "구성원을 찾을 수 없습니다.": "Member not found.",
+  "기간을 찾을 수 없습니다.": "Month not found.",
+  "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "Group not found, or you are not approved yet.",
+  "소속을 찾을 수 없습니다.": "Group not found.",
+  "찾을 수 없습니다.": "Not found.",
+  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "The invite code is not valid. Ask your chief for a new link.",
+  "보낸 내용이 너무 큽니다.": "The data sent is too large.",
+  "잠시 뒤 다시 시도하십시오.": "Please try again shortly.",
+  "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "You are the only chief of '{org}'. Make another member chief before deleting your account.",
+  "마감일({d})이 지났습니다. 치프에게 알리십시오.": "The deadline ({d}) has passed. Tell your chief.",
+  "{y}년 {m}월 당직표가 아닙니다.": "This is not the schedule for {y}-{m}.",
+  "치프로 있는 소속은 최대 {n}개입니다.": "You can be chief of at most {n} groups.",
+  "없는 주소입니다.": "Unknown address.",
+  "허용되지 않은 요청 출처입니다.": "Request origin not allowed.",
+  "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "Server error. Please try again shortly.",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -3003,6 +3244,200 @@ ja: {
   // ── v1.27: 검색 노출 ──
   "당직배정 웹앱 — 당직표 자동 생성 무료 웹앱": "当直割り当てWebアプリ — 当直表を自動作成する無料ツール",
   "의사·간호사 월간 당직표를 몇 초 만에 공정하게 자동 생성하는 무료 웹앱. 희망일·제외일·당직 후 휴식·백업·하루 1~3명 배치, 공정성 점수(DFI), 출력·캘린더·QR 공유. 설치·가입 없음, 데이터는 브라우저 밖으로 나가지 않습니다.": "医師・看護師の月間当直表を数秒で公平に自動作成する無料Webアプリ。希望日・除外日・当直後の休み・バックアップ・1日1〜3人、公平性スコア(DFI)、印刷・カレンダー・QR共有。インストール・登録不要、データはブラウザの外に出ません。",
+  // ── v1.28: 팀 모드(§20)·팀 서버 오류 문구 ──
+  "서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.": "サーバーに接続できませんでした。インターネット接続を確認してください。",
+  "확정·공개": "確定・公開",
+  "마감": "締切",
+  "신청 받는 중": "受付中",
+  "마감일 지남": "締切日を過ぎました",
+  "치프": "チーフ",
+  "구성원": "メンバー",
+  "팀": "チーム",
+  "👥 팀": "👥 チーム",
+  "팀: 소속·휴무 신청·확정 당직표": "チーム: 所属・休み希望・確定当直表",
+  "불러오는 중…": "読み込み中…",
+  "다시 시도": "再試行",
+  "이 로그인 방법은 아직 준비되지 않았습니다. 다른 방법을 쓰거나 운영자에게 문의하십시오.": "このログイン方法はまだ準備できていません。別の方法を使うか運営者にお問い合わせください。",
+  "로그인 확인 시간이 지났습니다. 다시 로그인하십시오.": "ログイン確認の有効期限が切れました。もう一度ログインしてください。",
+  "로그인하지 못했습니다. 다시 시도하십시오.": "ログインできませんでした。もう一度お試しください。",
+  "팀 모드에서는 치프가 소속을 만들고, 구성원이 다음 달 휴무 희망일을 입력하면 치프가 확인해 당직표를 만들고 확정·공개합니다.": "チームモードでは、チーフが所属を作り、メンバーが翌月の休み希望日を入力すると、チーフが確認して当直表を作成し、確定・公開します。",
+  "카카오로 로그인": "カカオでログイン",
+  "구글로 로그인": "Googleでログイン",
+  "이름": "名前",
+  "로그인하지 않아도 아래 앱은 지금처럼 이 브라우저에서 쓸 수 있습니다.": "ログインしなくても、下のアプリはこれまでどおりこのブラウザで使えます。",
+  "개인정보 처리방침": "プライバシーポリシー",
+  "{name}님, 팀 기능을 쓰려면 개인정보 수집·이용에 동의해 주십시오.": "{name}さん、チーム機能を使うには個人情報の収集・利用に同意してください。",
+  "수집: 로그인 계정 식별자와 별명, 소속에서 쓰는 이름, 월별 휴무·당직 희망일과 메모": "収集: ログインアカウントの識別子とニックネーム、所属で使う名前、月ごとの休み・当直希望日とメモ",
+  "목적: 소속 가입과 당직표 작성 · 보관: 탈퇴할 때까지(탈퇴하면 즉시 삭제)": "目的: 所属への加入と当直表の作成 · 保管: 退会するまで(退会すると即時削除)",
+  "이메일·전화번호·사진은 받지 않습니다. 메모에 건강 정보 등 민감정보를 적지 마십시오.": "メール・電話番号・写真は受け取りません。メモに健康情報などの機微情報を書かないでください。",
+  "위 내용과 개인정보 처리방침에 동의합니다.": "上記の内容とプライバシーポリシーに同意します。",
+  "동의하고 시작": "同意して開始",
+  "로그아웃": "ログアウト",
+  "{name}님": "{name}さん",
+  "이름 바꾸기": "名前を変更",
+  "서버에서 다시 불러오기": "サーバーから再読み込み",
+  "승인 대기": "承認待ち",
+  "초대 코드로 가입": "招待コードで参加",
+  "새 소속 만들기(치프)": "新しい所属を作成(チーフ)",
+  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나, 치프라면 새 소속을 만드십시오.": "まだ所属がありません。チーフから受け取った招待リンクを開くか、チーフなら新しい所属を作成してください。",
+  "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "'{org}'への参加を申請しました。チーフが承認すると、ここで休み希望日を入力できます。",
+  "신청 취소": "申請を取り消す",
+  "계정": "アカウント",
+  "로그인: {p}": "ログイン: {p}",
+  "탈퇴(계정과 신청 삭제)": "退会(アカウントと申請を削除)",
+  "명단 이름: {name}": "名簿の名前: {name}",
+  "신청 받을 달 열기": "申請を受け付ける月を開く",
+  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "[申請を受け付ける月を開く]で翌月の休み希望の受付を始めてください。",
+  "치프가 아직 신청을 열지 않았습니다.": "チーフはまだ申請受付を開始していません。",
+  "소속 나가기": "所属を抜ける",
+  "마감일 {d}": "締切 {d}",
+  "확정 당직표 보기": "確定当直表を見る",
+  "버전 {v} · {time}": "バージョン {v} · {time}",
+  "내 신청": "自分の申請",
+  "제출 {time}": "提出 {time}",
+  "치프 확인": "チーフ確認",
+  "확인 표시": "確認済みにする",
+  "아직 제출하지 않음": "未提出",
+  "휴무 희망": "休み希望",
+  "당직 희망": "当直希望",
+  "휴무 희망 {a}일 · 당직 희망 {b}일": "休み希望 {a}日 · 当直希望 {b}日",
+  "메모(선택) 예: 학회 3~5일, 오전만 가능": "メモ(任意) 例: 学会 3〜5日、午前のみ可",
+  "수정 제출": "修正して提出",
+  "제출": "提出",
+  "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "申請は締め切られました。変更があればチーフに伝えてください。",
+  "제출 현황 {a}/{b}명": "提出状況 {a}/{b}人",
+  "명단 이름": "名簿の名前",
+  "메모": "メモ",
+  "미제출": "未提出",
+  "신청 마감": "申請を締め切る",
+  "신청 다시 열기": "申請を再開",
+  "마감일 바꾸기": "締切日を変更",
+  "이 달 삭제": "この月を削除",
+  "신청을 명단에 반영": "申請を名簿に反映",
+  "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "対象年月を合わせ、名簿の名前が同じ人の不可日・希望日を申請内容に置き換えます。",
+  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "下のアプリで事前チェックを確認し[当直表を作成]を押します。3つの案から1つを選び、必要なら手で修正します。",
+  "선택한 안을 확정·공개": "選んだ案を確定・公開",
+  "현재 공개: 버전 {v} ({who})": "公開中: バージョン {v} ({who})",
+  "공개 전 초안 버전 {v}": "公開前の下書き バージョン {v}",
+  "아직 공개하지 않았습니다.": "まだ公開していません。",
+  "구성원 관리": "メンバー管理",
+  "승인 대기 {n}": "承認待ち {n}",
+  "초대 링크": "招待リンク",
+  "새 링크로 바꾸기": "新しいリンクに変更",
+  "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "リンクをグループチャットなどに送ってください。受け取った人がログインして参加を申請したら、ここで承認します。新しいリンクにすると以前のリンクは使えなくなります。",
+  "승인하기": "承認する",
+  "거절": "拒否",
+  "역할": "役割",
+  "(나)": "(自分)",
+  "지금 명단에 이 이름이 없습니다.": "現在の名簿にこの名前はありません。",
+  "변경": "変更",
+  "구성원으로": "メンバーにする",
+  "치프로": "チーフにする",
+  "내보내기": "外す",
+  "명단 공유(치프끼리)": "名簿の共有(チーフ間)",
+  "치프가 여러 명이면 명단·설정을 서버에 저장해 함께 씁니다. 저장하지 않으면 명단은 이 브라우저에만 있습니다.": "チーフが複数いる場合は、名簿・設定をサーバーに保存して共有します。保存しなければ名簿はこのブラウザにだけあります。",
+  "지금 명단을 서버에 저장": "現在の名簿をサーバーに保存",
+  "서버 명단 불러오기": "サーバーの名簿を読み込む",
+  "서버 저장 {time} · {who}": "サーバー保存 {time} · {who}",
+  "소속 설정": "所属の設定",
+  "소속 이름 바꾸기": "所属名を変更",
+  "소속 삭제(모든 신청·확정본 삭제)": "所属を削除(すべての申請・確定版を削除)",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 계속할까요?": "{ym}の申請を現在の名簿に反映します。対象年月を{ym}にし、名簿の名前が同じ人の不可日を休み希望に、希望日を当直希望に置き換えます。未提出のメンバーは両方を空にします。続けますか?",
+  "반영": "反映",
+  "명단에 없는 이름이 있습니다: {list}. 명단 끝에 레벨 3으로 추가할까요?": "名簿にない名前があります: {list}。名簿の末尾にレベル3で追加しますか?",
+  "추가": "追加",
+  "{n}명의 신청을 명단에 반영했습니다. 사전 점검을 확인하고 당직표를 생성하십시오.": "{n}人の申請を名簿に反映しました。事前チェックを確認して当直表を作成してください。",
+  "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "選んだ案は{a}の当直表です。{b}の当直表を作成してください。",
+  "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "{ym}の当直表({plan})を確定し、所属メンバーに公開します。再度公開すると新しいバージョンに置き換わります。",
+  "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "確定・公開しました。メンバーは[確定当直表を見る]で確認できます。",
+  "치프에게 받은 초대 코드(10자) 또는 링크를 붙여 넣으십시오.": "チーフから受け取った招待コード(10文字)またはリンクを貼り付けてください。",
+  "이미 '{org}'의 구성원입니다.": "すでに'{org}'のメンバーです。",
+  "'{org}'에 가입을 신청합니다. 소속에서 쓰는 이름(당직표에 나올 이름)을 입력하십시오.": "'{org}'への参加を申請します。所属で使う名前(当直表に表示される名前)を入力してください。",
+  "다음": "次へ",
+  "치프에게 남길 메모(선택). 예: R2, 3월 입국": "チーフへのメモ(任意) 例: R2、3月入局",
+  "가입 신청": "参加を申請",
+  "가입을 신청했습니다. 치프가 승인하면 휴무 희망일을 입력할 수 있습니다.": "参加を申請しました。チーフが承認すると休み希望日を入力できます。",
+  "동의 칸을 선택하십시오.": "同意欄にチェックしてください。",
+  "화면에 보일 내 이름": "画面に表示する自分の名前",
+  "탈퇴하면 계정, 모든 소속의 신청과 구성원 기록이 바로 지워집니다. 혼자 있는 소속은 함께 지워집니다. 계속하려면 '탈퇴'라고 입력하십시오.": "退会すると、アカウント、すべての所属の申請とメンバー記録がすぐに削除されます。一人だけの所属も一緒に削除されます。続けるには「退会」と入力してください。",
+  "탈퇴": "退会",
+  "입력이 맞지 않아 취소했습니다.": "入力が一致しないため取り消しました。",
+  "탈퇴했습니다. 이 브라우저의 명단·설정은 그대로 남아 있습니다.": "退会しました。このブラウザの名簿・設定はそのまま残っています。",
+  "새 소속 이름 (예: ○○병원 내과 전공의)": "新しい所属名 (例: ○○病院 内科専攻医)",
+  "이 소속에서 쓸 내 이름(당직표에 나올 이름)": "この所属で使う自分の名前(当直表に表示される名前)",
+  "만들기": "作成",
+  "소속을 만들었습니다. [구성원 관리]의 초대 링크를 구성원에게 보내십시오.": "所属を作成しました。[メンバー管理]の招待リンクをメンバーに送ってください。",
+  "'{org}'에서 나갑니다. 이 소속의 내 신청이 지워집니다.": "'{org}'から抜けます。この所属での自分の申請は削除されます。",
+  "나가기": "抜ける",
+  "신청 받을 연월 (YYYY-MM)": "申請を受け付ける年月 (YYYY-MM)",
+  "YYYY-MM 형식으로 입력하십시오.": "YYYY-MM 形式で入力してください。",
+  "마감일 (YYYY-MM-DD, 비우면 치프가 마감할 때까지)": "締切日 (YYYY-MM-DD、空欄ならチーフが締め切るまで)",
+  "열기": "開く",
+  "{ym} 신청을 열었습니다. 구성원에게 알려 주십시오.": "{ym}の申請受付を開始しました。メンバーに知らせてください。",
+  "제출했습니다. 마감 전까지 고칠 수 있습니다.": "提出しました。締切まで修正できます。",
+  "신청을 마감했습니다.": "申請を締め切りました。",
+  "신청을 다시 열었습니다.": "申請を再開しました。",
+  "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "{ym}のすべての申請と確定版を削除します。元に戻せません。",
+  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "新しい招待リンクを作成します。以前のリンクは使えなくなります。",
+  "'{name}' 승인: 명단(프로필)에서 이 사람의 이름을 확인하십시오. 신청을 명단에 반영할 때 이 이름으로 찾습니다.": "'{name}'を承認: 名簿(プロフィール)でのこの人の名前を確認してください。申請を名簿に反映するとき、この名前で照合します。",
+  "승인했습니다.": "承認しました。",
+  "'{name}'의 가입 신청을 거절합니다.": "'{name}'の参加申請を拒否します。",
+  "'{name}'의 명단 이름": "'{name}'の名簿の名前",
+  "'{name}'을(를) 치프로 지정합니다. 치프는 모든 신청을 보고 승인·확정할 수 있습니다.": "'{name}'をチーフに指定します。チーフはすべての申請を見て、承認・確定できます。",
+  "'{name}'을(를) 구성원으로 바꿉니다.": "'{name}'をメンバーに変更します。",
+  "'{name}'을(를) 소속에서 내보냅니다. 이 사람의 신청도 지워집니다.": "'{name}'を所属から外します。この人の申請も削除されます。",
+  "지금 명단·설정({n}명)을 소속 서버에 저장합니다. 다른 치프가 [서버 명단 불러오기]로 받을 수 있습니다.": "現在の名簿・設定({n}人)を所属サーバーに保存します。他のチーフは[サーバーの名簿を読み込む]で受け取れます。",
+  "저장": "保存",
+  "서버에 저장했습니다.": "サーバーに保存しました。",
+  "서버에 저장된 명단이 없습니다.": "サーバーに保存された名簿はありません。",
+  "서버 명단({n}명, {time} · {who})을 이 브라우저의 '{name}' 프로필로 불러옵니다. 같은 이름의 프로필이 있으면 바뀝니다.": "サーバーの名簿({n}人、{time} · {who})をこのブラウザの'{name}'プロフィールに読み込みます。同じ名前のプロフィールがあれば置き換わります。",
+  "불러오기": "読み込む",
+  "소속 이름": "所属名",
+  "'{org}'과(와) 모든 신청·확정본·구성원 기록을 지웁니다. 계속하려면 소속 이름을 그대로 입력하십시오.": "'{org}'とすべての申請・確定版・メンバー記録を削除します。続けるには所属名をそのまま入力してください。",
+  "소속을 삭제했습니다.": "所属を削除しました。",
+  "같은 날을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "同じ日を休み希望と当直希望の両方にはできません。",
+  "날짜 형식이 올바르지 않습니다.": "日付の形式が正しくありません。",
+  "날짜는 1~{n}일만 고를 수 있습니다.": "日付は1〜{n}日のみ選べます。",
+  "최대 {n}일까지 고를 수 있습니다.": "最大{n}日まで選べます。",
+  "당직표 형식이 올바르지 않습니다.": "当直表の形式が正しくありません。",
+  "마감일 형식은 YYYY-MM-DD 입니다.": "締切日の形式は YYYY-MM-DD です。",
+  "마지막 치프는 구성원으로 바꿀 수 없습니다. 다른 치프를 먼저 지정하십시오.": "最後のチーフはメンバーに変更できません。先に別のチーフを指定してください。",
+  "마지막 치프는 내보낼 수 없습니다.": "最後のチーフは外せません。",
+  "명단 형식이 올바르지 않습니다.": "名簿の形式が正しくありません。",
+  "명단이 너무 큽니다.": "名簿が大きすぎます。",
+  "상태 값이 올바르지 않습니다.": "状態の値が正しくありません。",
+  "소속 이름을 입력하십시오.": "所属名を入力してください。",
+  "소속에서 쓰는 이름(명단의 이름)을 입력하십시오.": "所属で使う名前(名簿の名前)を入力してください。",
+  "승인 대기 중인 신청이 아닙니다.": "承認待ちの申請ではありません。",
+  "승인된 구성원만 역할을 바꿀 수 있습니다.": "承認済みのメンバーだけ役割を変更できます。",
+  "승인된 구성원만 연결할 수 있습니다.": "承認済みのメンバーだけ紐付けできます。",
+  "아직 제출하지 않은 구성원입니다.": "まだ提出していないメンバーです。",
+  "알 수 없는 작업입니다.": "不明な操作です。",
+  "연월이 올바르지 않습니다.": "年月が正しくありません。",
+  "요청 형식이 올바르지 않습니다.": "リクエストの形式が正しくありません。",
+  "유일한 치프는 나갈 수 없습니다. 다른 구성원을 치프로 지정하십시오.": "唯一のチーフは抜けられません。別のメンバーをチーフに指定してください。",
+  "이 소속은 인원이 가득 찼습니다.": "この所属は定員に達しています。",
+  "이미 열린 달입니다.": "すでに開いている月です。",
+  "이미 이 소속의 구성원입니다.": "すでにこの所属のメンバーです。",
+  "확인을 위해 소속 이름을 정확히 입력하십시오.": "確認のため所属名を正確に入力してください。",
+  "로그인이 필요합니다.": "ログインが必要です。",
+  "개인정보 수집·이용에 먼저 동의해 주십시오.": "先に個人情報の収集・利用に同意してください。",
+  "치프만 할 수 있습니다.": "チーフのみ操作できます。",
+  "구성원을 찾을 수 없습니다.": "メンバーが見つかりません。",
+  "기간을 찾을 수 없습니다.": "対象月が見つかりません。",
+  "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "所属が見つからないか、まだ承認されていません。",
+  "소속을 찾을 수 없습니다.": "所属が見つかりません。",
+  "찾을 수 없습니다.": "見つかりません。",
+  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "招待コードが正しくありません。チーフから新しいリンクを受け取ってください。",
+  "보낸 내용이 너무 큽니다.": "送信内容が大きすぎます。",
+  "잠시 뒤 다시 시도하십시오.": "しばらくしてからもう一度お試しください。",
+  "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "'{org}'の唯一のチーフです。別のメンバーをチーフに指定してから退会してください。",
+  "마감일({d})이 지났습니다. 치프에게 알리십시오.": "締切日({d})を過ぎました。チーフに伝えてください。",
+  "{y}년 {m}월 당직표가 아닙니다.": "{y}年{m}月の当直表ではありません。",
+  "치프로 있는 소속은 최대 {n}개입니다.": "チーフになれる所属は最大{n}個です。",
+  "없는 주소입니다.": "存在しないアドレスです。",
+  "허용되지 않은 요청 출처입니다.": "許可されていないリクエスト元です。",
+  "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "サーバーエラーが発生しました。しばらくしてからもう一度お試しください。",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -3676,6 +4111,200 @@ zh: {
   // ── v1.27: 검색 노출 ──
   "당직배정 웹앱 — 당직표 자동 생성 무료 웹앱": "值班排班网页应用 — 免费自动生成值班表",
   "의사·간호사 월간 당직표를 몇 초 만에 공정하게 자동 생성하는 무료 웹앱. 희망일·제외일·당직 후 휴식·백업·하루 1~3명 배치, 공정성 점수(DFI), 출력·캘린더·QR 공유. 설치·가입 없음, 데이터는 브라우저 밖으로 나가지 않습니다.": "几秒钟内为医生、护士公平地自动生成月度值班表的免费网页应用:希望日、排除日、值班后休息、后备、每天1~3人、公平性评分(DFI)、打印、日历和二维码分享。无需安装和注册,数据不会离开浏览器。",
+  // ── v1.28: 팀 모드(§20)·팀 서버 오류 문구 ──
+  "서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.": "无法连接服务器。请检查网络连接。",
+  "확정·공개": "已确定并公开",
+  "마감": "已截止",
+  "신청 받는 중": "正在收集申请",
+  "마감일 지남": "已过截止日",
+  "치프": "总住院医",
+  "구성원": "成员",
+  "팀": "团队",
+  "👥 팀": "👥 团队",
+  "팀: 소속·휴무 신청·확정 당직표": "团队: 所属、休息申请、确定值班表",
+  "불러오는 중…": "加载中…",
+  "다시 시도": "重试",
+  "이 로그인 방법은 아직 준비되지 않았습니다. 다른 방법을 쓰거나 운영자에게 문의하십시오.": "此登录方式尚未配置。请使用其他方式或联系运营者。",
+  "로그인 확인 시간이 지났습니다. 다시 로그인하십시오.": "登录验证已过期。请重新登录。",
+  "로그인하지 못했습니다. 다시 시도하십시오.": "登录失败。请重试。",
+  "팀 모드에서는 치프가 소속을 만들고, 구성원이 다음 달 휴무 희망일을 입력하면 치프가 확인해 당직표를 만들고 확정·공개합니다.": "在团队模式中，总住院医创建所属，成员填写下月休息申请，总住院医确认后生成值班表并确定公开。",
+  "카카오로 로그인": "使用 Kakao 登录",
+  "구글로 로그인": "使用 Google 登录",
+  "이름": "姓名",
+  "로그인하지 않아도 아래 앱은 지금처럼 이 브라우저에서 쓸 수 있습니다.": "不登录也可以像以前一样在此浏览器中使用下方应用。",
+  "개인정보 처리방침": "隐私政策",
+  "{name}님, 팀 기능을 쓰려면 개인정보 수집·이용에 동의해 주십시오.": "{name}，使用团队功能前请同意个人信息的收集和使用。",
+  "수집: 로그인 계정 식별자와 별명, 소속에서 쓰는 이름, 월별 휴무·당직 희망일과 메모": "收集: 登录账号标识与昵称、所属中使用的姓名、每月休息与值班申请及备注",
+  "목적: 소속 가입과 당직표 작성 · 보관: 탈퇴할 때까지(탈퇴하면 즉시 삭제)": "目的: 加入所属并编制值班表 · 保存: 直至注销(注销后立即删除)",
+  "이메일·전화번호·사진은 받지 않습니다. 메모에 건강 정보 등 민감정보를 적지 마십시오.": "不收集电子邮件、电话号码或照片。请勿在备注中填写健康等敏感信息。",
+  "위 내용과 개인정보 처리방침에 동의합니다.": "我同意以上内容及隐私政策。",
+  "동의하고 시작": "同意并开始",
+  "로그아웃": "退出登录",
+  "{name}님": "{name}",
+  "이름 바꾸기": "修改姓名",
+  "서버에서 다시 불러오기": "从服务器重新加载",
+  "승인 대기": "待批准",
+  "초대 코드로 가입": "使用邀请码加入",
+  "새 소속 만들기(치프)": "新建所属(总住院医)",
+  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나, 치프라면 새 소속을 만드십시오.": "您还没有所属。请打开总住院医发来的邀请链接；如果您是总住院医，请新建所属。",
+  "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "已申请加入“{org}”。总住院医批准后即可在此填写休息申请。",
+  "신청 취소": "取消申请",
+  "계정": "账号",
+  "로그인: {p}": "登录方式: {p}",
+  "탈퇴(계정과 신청 삭제)": "注销(删除账号及申请)",
+  "명단 이름: {name}": "名单姓名: {name}",
+  "신청 받을 달 열기": "开放申请月份",
+  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "点击[开放申请月份]开始收集下月休息申请。",
+  "치프가 아직 신청을 열지 않았습니다.": "总住院医尚未开放申请。",
+  "소속 나가기": "退出所属",
+  "마감일 {d}": "截止 {d}",
+  "확정 당직표 보기": "查看确定值班表",
+  "버전 {v} · {time}": "版本 {v} · {time}",
+  "내 신청": "我的申请",
+  "제출 {time}": "提交于 {time}",
+  "치프 확인": "总住院医已确认",
+  "확인 표시": "标记已确认",
+  "아직 제출하지 않음": "尚未提交",
+  "휴무 희망": "希望休息",
+  "당직 희망": "希望值班",
+  "휴무 희망 {a}일 · 당직 희망 {b}일": "希望休息 {a} 天 · 希望值班 {b} 天",
+  "메모(선택) 예: 학회 3~5일, 오전만 가능": "备注(可选) 例: 3~5日开会，仅上午可",
+  "수정 제출": "修改后提交",
+  "제출": "提交",
+  "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "申请已截止。如需修改请告知总住院医。",
+  "제출 현황 {a}/{b}명": "提交情况 {a}/{b} 人",
+  "명단 이름": "名单姓名",
+  "메모": "备注",
+  "미제출": "未提交",
+  "신청 마감": "截止申请",
+  "신청 다시 열기": "重新开放申请",
+  "마감일 바꾸기": "修改截止日",
+  "이 달 삭제": "删除此月",
+  "신청을 명단에 반영": "将申请应用到名单",
+  "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "设置目标年月，并用申请内容替换名单中同名人员的不可排日和希望日。",
+  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "在下方应用中查看预检查并点击[生成值班表]。从 3 个方案中选一个，必要时手动修改。",
+  "선택한 안을 확정·공개": "确定并公开所选方案",
+  "현재 공개: 버전 {v} ({who})": "当前公开: 版本 {v} ({who})",
+  "공개 전 초안 버전 {v}": "未公开草稿 版本 {v}",
+  "아직 공개하지 않았습니다.": "尚未公开。",
+  "구성원 관리": "成员管理",
+  "승인 대기 {n}": "待批准 {n}",
+  "초대 링크": "邀请链接",
+  "새 링크로 바꾸기": "更换新链接",
+  "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "请将链接发到群聊等。收到的人登录并申请加入后，在此批准。更换新链接后旧链接将失效。",
+  "승인하기": "批准",
+  "거절": "拒绝",
+  "역할": "角色",
+  "(나)": "(我)",
+  "지금 명단에 이 이름이 없습니다.": "当前名单中没有此姓名。",
+  "변경": "更改",
+  "구성원으로": "设为成员",
+  "치프로": "设为总住院医",
+  "내보내기": "移出",
+  "명단 공유(치프끼리)": "共享名单(总住院医之间)",
+  "치프가 여러 명이면 명단·설정을 서버에 저장해 함께 씁니다. 저장하지 않으면 명단은 이 브라우저에만 있습니다.": "如有多名总住院医，可将名单和设置保存到服务器共同使用。不保存则名单只在此浏览器中。",
+  "지금 명단을 서버에 저장": "将当前名单保存到服务器",
+  "서버 명단 불러오기": "加载服务器名单",
+  "서버 저장 {time} · {who}": "服务器保存 {time} · {who}",
+  "소속 설정": "所属设置",
+  "소속 이름 바꾸기": "修改所属名称",
+  "소속 삭제(모든 신청·확정본 삭제)": "删除所属(删除所有申请和确定版)",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 계속할까요?": "将 {ym} 的申请应用到当前名单。目标年月设为 {ym}，名单中同名人员的不可排日改为希望休息日，希望日改为希望值班日。未提交的成员两项都将清空。是否继续?",
+  "반영": "应用",
+  "명단에 없는 이름이 있습니다: {list}. 명단 끝에 레벨 3으로 추가할까요?": "以下姓名不在名单中: {list}。是否以 3 级添加到名单末尾?",
+  "추가": "添加",
+  "{n}명의 신청을 명단에 반영했습니다. 사전 점검을 확인하고 당직표를 생성하십시오.": "已将 {n} 人的申请应用到名单。请查看预检查并生成值班表。",
+  "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "所选方案是 {a} 的值班表。请生成 {b} 的值班表。",
+  "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "确定 {ym} 值班表({plan})并向所属成员公开。再次公开将替换为新版本。",
+  "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "已确定并公开。成员可通过[查看确定值班表]查看。",
+  "치프에게 받은 초대 코드(10자) 또는 링크를 붙여 넣으십시오.": "请粘贴总住院医发来的邀请码(10 位)或链接。",
+  "이미 '{org}'의 구성원입니다.": "您已是“{org}”的成员。",
+  "'{org}'에 가입을 신청합니다. 소속에서 쓰는 이름(당직표에 나올 이름)을 입력하십시오.": "申请加入“{org}”。请输入在所属中使用的姓名(将显示在值班表上)。",
+  "다음": "下一步",
+  "치프에게 남길 메모(선택). 예: R2, 3월 입국": "给总住院医的备注(可选) 例: R2，3 月入科",
+  "가입 신청": "申请加入",
+  "가입을 신청했습니다. 치프가 승인하면 휴무 희망일을 입력할 수 있습니다.": "已提交加入申请。总住院医批准后即可填写休息申请。",
+  "동의 칸을 선택하십시오.": "请勾选同意框。",
+  "화면에 보일 내 이름": "显示的姓名",
+  "탈퇴하면 계정, 모든 소속의 신청과 구성원 기록이 바로 지워집니다. 혼자 있는 소속은 함께 지워집니다. 계속하려면 '탈퇴'라고 입력하십시오.": "注销后，账号以及所有所属中的申请和成员记录将立即删除。只有您一人的所属也会一并删除。如需继续，请输入“注销”。",
+  "탈퇴": "注销",
+  "입력이 맞지 않아 취소했습니다.": "输入不一致，已取消。",
+  "탈퇴했습니다. 이 브라우저의 명단·설정은 그대로 남아 있습니다.": "已注销。此浏览器中的名单和设置保持不变。",
+  "새 소속 이름 (예: ○○병원 내과 전공의)": "新所属名称 (例: ○○医院 内科住院医)",
+  "이 소속에서 쓸 내 이름(당직표에 나올 이름)": "您在此所属中的姓名(将显示在值班表上)",
+  "만들기": "创建",
+  "소속을 만들었습니다. [구성원 관리]의 초대 링크를 구성원에게 보내십시오.": "已创建所属。请将[成员管理]中的邀请链接发给成员。",
+  "'{org}'에서 나갑니다. 이 소속의 내 신청이 지워집니다.": "退出“{org}”。您在此所属中的申请将被删除。",
+  "나가기": "退出",
+  "신청 받을 연월 (YYYY-MM)": "收集申请的年月 (YYYY-MM)",
+  "YYYY-MM 형식으로 입력하십시오.": "请按 YYYY-MM 格式输入。",
+  "마감일 (YYYY-MM-DD, 비우면 치프가 마감할 때까지)": "截止日 (YYYY-MM-DD，留空则直到总住院医截止)",
+  "열기": "开放",
+  "{ym} 신청을 열었습니다. 구성원에게 알려 주십시오.": "已开放 {ym} 的申请。请通知成员。",
+  "제출했습니다. 마감 전까지 고칠 수 있습니다.": "已提交。截止前可以修改。",
+  "신청을 마감했습니다.": "已截止申请。",
+  "신청을 다시 열었습니다.": "已重新开放申请。",
+  "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "删除 {ym} 的所有申请和确定版。无法恢复。",
+  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "生成新的邀请链接。旧链接将失效。",
+  "'{name}' 승인: 명단(프로필)에서 이 사람의 이름을 확인하십시오. 신청을 명단에 반영할 때 이 이름으로 찾습니다.": "批准“{name}”: 请确认此人在名单(配置)中的姓名。将申请应用到名单时按此姓名匹配。",
+  "승인했습니다.": "已批准。",
+  "'{name}'의 가입 신청을 거절합니다.": "拒绝“{name}”的加入申请。",
+  "'{name}'의 명단 이름": "“{name}”的名单姓名",
+  "'{name}'을(를) 치프로 지정합니다. 치프는 모든 신청을 보고 승인·확정할 수 있습니다.": "将“{name}”设为总住院医。总住院医可查看所有申请并进行批准和确定。",
+  "'{name}'을(를) 구성원으로 바꿉니다.": "将“{name}”改为成员。",
+  "'{name}'을(를) 소속에서 내보냅니다. 이 사람의 신청도 지워집니다.": "将“{name}”移出所属。此人的申请也将被删除。",
+  "지금 명단·설정({n}명)을 소속 서버에 저장합니다. 다른 치프가 [서버 명단 불러오기]로 받을 수 있습니다.": "将当前名单和设置({n} 人)保存到所属服务器。其他总住院医可通过[加载服务器名单]获取。",
+  "저장": "保存",
+  "서버에 저장했습니다.": "已保存到服务器。",
+  "서버에 저장된 명단이 없습니다.": "服务器上没有保存的名单。",
+  "서버 명단({n}명, {time} · {who})을 이 브라우저의 '{name}' 프로필로 불러옵니다. 같은 이름의 프로필이 있으면 바뀝니다.": "将服务器名单({n} 人，{time} · {who})加载到此浏览器的“{name}”配置。同名配置将被替换。",
+  "불러오기": "加载",
+  "소속 이름": "所属名称",
+  "'{org}'과(와) 모든 신청·확정본·구성원 기록을 지웁니다. 계속하려면 소속 이름을 그대로 입력하십시오.": "将删除“{org}”及其所有申请、确定版和成员记录。如需继续，请准确输入所属名称。",
+  "소속을 삭제했습니다.": "已删除所属。",
+  "같은 날을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "同一天不能同时选为希望休息和希望值班。",
+  "날짜 형식이 올바르지 않습니다.": "日期格式不正确。",
+  "날짜는 1~{n}일만 고를 수 있습니다.": "只能选择 1~{n} 日。",
+  "최대 {n}일까지 고를 수 있습니다.": "最多可选择 {n} 天。",
+  "당직표 형식이 올바르지 않습니다.": "值班表格式不正确。",
+  "마감일 형식은 YYYY-MM-DD 입니다.": "截止日格式为 YYYY-MM-DD。",
+  "마지막 치프는 구성원으로 바꿀 수 없습니다. 다른 치프를 먼저 지정하십시오.": "最后一名总住院医不能改为成员。请先指定其他总住院医。",
+  "마지막 치프는 내보낼 수 없습니다.": "不能移出最后一名总住院医。",
+  "명단 형식이 올바르지 않습니다.": "名单格式不正确。",
+  "명단이 너무 큽니다.": "名单过大。",
+  "상태 값이 올바르지 않습니다.": "状态值不正确。",
+  "소속 이름을 입력하십시오.": "请输入所属名称。",
+  "소속에서 쓰는 이름(명단의 이름)을 입력하십시오.": "请输入在所属中使用的姓名(名单姓名)。",
+  "승인 대기 중인 신청이 아닙니다.": "该申请不在待批准状态。",
+  "승인된 구성원만 역할을 바꿀 수 있습니다.": "只有已批准的成员才能更改角色。",
+  "승인된 구성원만 연결할 수 있습니다.": "只有已批准的成员才能关联。",
+  "아직 제출하지 않은 구성원입니다.": "该成员尚未提交。",
+  "알 수 없는 작업입니다.": "未知操作。",
+  "연월이 올바르지 않습니다.": "年月不正确。",
+  "요청 형식이 올바르지 않습니다.": "请求格式不正确。",
+  "유일한 치프는 나갈 수 없습니다. 다른 구성원을 치프로 지정하십시오.": "唯一的总住院医不能退出。请先指定其他成员为总住院医。",
+  "이 소속은 인원이 가득 찼습니다.": "此所属人数已满。",
+  "이미 열린 달입니다.": "该月份已开放。",
+  "이미 이 소속의 구성원입니다.": "您已是该所属的成员。",
+  "확인을 위해 소속 이름을 정확히 입력하십시오.": "请准确输入所属名称以确认。",
+  "로그인이 필요합니다.": "需要登录。",
+  "개인정보 수집·이용에 먼저 동의해 주십시오.": "请先同意个人信息的收集和使用。",
+  "치프만 할 수 있습니다.": "仅总住院医可操作。",
+  "구성원을 찾을 수 없습니다.": "找不到成员。",
+  "기간을 찾을 수 없습니다.": "找不到该月份。",
+  "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "找不到所属或尚未获批准。",
+  "소속을 찾을 수 없습니다.": "找不到所属。",
+  "찾을 수 없습니다.": "未找到。",
+  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "邀请码无效。请向总住院医索取新链接。",
+  "보낸 내용이 너무 큽니다.": "发送的内容过大。",
+  "잠시 뒤 다시 시도하십시오.": "请稍后再试。",
+  "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "您是“{org}”唯一的总住院医。请先指定其他成员为总住院医再注销。",
+  "마감일({d})이 지났습니다. 치프에게 알리십시오.": "截止日({d})已过。请告知总住院医。",
+  "{y}년 {m}월 당직표가 아닙니다.": "这不是 {y} 年 {m} 月的值班表。",
+  "치프로 있는 소속은 최대 {n}개입니다.": "最多可担任 {n} 个所属的总住院医。",
+  "없는 주소입니다.": "地址不存在。",
+  "허용되지 않은 요청 출처입니다.": "不允许的请求来源。",
+  "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "服务器出错。请稍后再试。",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -4349,6 +4978,200 @@ fr: {
   // ── v1.27: 검색 노출 ──
   "당직배정 웹앱 — 당직표 자동 생성 무료 웹앱": "Générateur de planning de gardes — gratuit pour médecins",
   "의사·간호사 월간 당직표를 몇 초 만에 공정하게 자동 생성하는 무료 웹앱. 희망일·제외일·당직 후 휴식·백업·하루 1~3명 배치, 공정성 점수(DFI), 출력·캘린더·QR 공유. 설치·가입 없음, 데이터는 브라우저 밖으로 나가지 않습니다.": "Application web gratuite qui crée en quelques secondes des plannings de gardes mensuels équitables pour médecins et infirmiers : dates souhaitées et exclues, repos après garde, renforts, 1 à 3 personnes par jour, indice d'équité (DFI), impression, calendrier et partage par QR. Sans installation ni inscription ; vos données restent dans votre navigateur.",
+  // ── v1.28: 팀 모드(§20)·팀 서버 오류 문구 ──
+  "서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.": "Impossible de joindre le serveur. Vérifiez votre connexion Internet.",
+  "확정·공개": "Validé et publié",
+  "마감": "Clos",
+  "신청 받는 중": "Demandes ouvertes",
+  "마감일 지남": "Date limite dépassée",
+  "치프": "Chef",
+  "구성원": "Membre",
+  "팀": "Équipe",
+  "👥 팀": "👥 Équipe",
+  "팀: 소속·휴무 신청·확정 당직표": "Équipe : groupe, demandes de repos, planning validé",
+  "불러오는 중…": "Chargement…",
+  "다시 시도": "Réessayer",
+  "이 로그인 방법은 아직 준비되지 않았습니다. 다른 방법을 쓰거나 운영자에게 문의하십시오.": "Ce mode de connexion n’est pas encore disponible. Utilisez-en un autre ou contactez l’exploitant.",
+  "로그인 확인 시간이 지났습니다. 다시 로그인하십시오.": "La vérification de connexion a expiré. Reconnectez-vous.",
+  "로그인하지 못했습니다. 다시 시도하십시오.": "Échec de la connexion. Réessayez.",
+  "팀 모드에서는 치프가 소속을 만들고, 구성원이 다음 달 휴무 희망일을 입력하면 치프가 확인해 당직표를 만들고 확정·공개합니다.": "En mode équipe, le chef crée un groupe, les membres saisissent leurs demandes de repos du mois suivant, puis le chef les vérifie, crée le planning, le valide et le publie.",
+  "카카오로 로그인": "Se connecter avec Kakao",
+  "구글로 로그인": "Se connecter avec Google",
+  "이름": "Nom",
+  "로그인하지 않아도 아래 앱은 지금처럼 이 브라우저에서 쓸 수 있습니다.": "Sans connexion, vous pouvez toujours utiliser l’app ci-dessous dans ce navigateur.",
+  "개인정보 처리방침": "Politique de confidentialité",
+  "{name}님, 팀 기능을 쓰려면 개인정보 수집·이용에 동의해 주십시오.": "{name}, pour utiliser les fonctions d’équipe, acceptez la collecte et l’utilisation de vos données personnelles.",
+  "수집: 로그인 계정 식별자와 별명, 소속에서 쓰는 이름, 월별 휴무·당직 희망일과 메모": "Collecté : identifiant et pseudo du compte, nom utilisé dans le groupe, demandes mensuelles de repos et de garde, notes",
+  "목적: 소속 가입과 당직표 작성 · 보관: 탈퇴할 때까지(탈퇴하면 즉시 삭제)": "Finalité : adhésion au groupe et création des plannings · Conservation : jusqu’à la suppression du compte (effacement immédiat)",
+  "이메일·전화번호·사진은 받지 않습니다. 메모에 건강 정보 등 민감정보를 적지 마십시오.": "Nous ne collectons ni e-mail, ni téléphone, ni photo. N’indiquez pas d’informations de santé ou sensibles dans les notes.",
+  "위 내용과 개인정보 처리방침에 동의합니다.": "J’accepte ce qui précède et la politique de confidentialité.",
+  "동의하고 시작": "Accepter et commencer",
+  "로그아웃": "Se déconnecter",
+  "{name}님": "{name}",
+  "이름 바꾸기": "Renommer",
+  "서버에서 다시 불러오기": "Recharger depuis le serveur",
+  "승인 대기": "En attente d’approbation",
+  "초대 코드로 가입": "Rejoindre avec un code",
+  "새 소속 만들기(치프)": "Nouveau groupe (chef)",
+  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나, 치프라면 새 소속을 만드십시오.": "Vous n’appartenez à aucun groupe. Ouvrez le lien d’invitation du chef, ou créez un groupe si vous êtes chef.",
+  "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "Demande d’adhésion à « {org} » envoyée. Une fois approuvée par le chef, vous pourrez saisir vos demandes de repos ici.",
+  "신청 취소": "Annuler la demande",
+  "계정": "Compte",
+  "로그인: {p}": "Connecté via : {p}",
+  "탈퇴(계정과 신청 삭제)": "Supprimer le compte (et les demandes)",
+  "명단 이름: {name}": "Nom dans la liste : {name}",
+  "신청 받을 달 열기": "Ouvrir un mois aux demandes",
+  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "Utilisez [Ouvrir un mois aux demandes] pour recueillir les demandes de repos du mois suivant.",
+  "치프가 아직 신청을 열지 않았습니다.": "Le chef n’a pas encore ouvert les demandes.",
+  "소속 나가기": "Quitter le groupe",
+  "마감일 {d}": "Date limite {d}",
+  "확정 당직표 보기": "Voir le planning validé",
+  "버전 {v} · {time}": "Version {v} · {time}",
+  "내 신청": "Mes demandes",
+  "제출 {time}": "Envoyé {time}",
+  "치프 확인": "Vu par le chef",
+  "확인 표시": "Marquer vu",
+  "아직 제출하지 않음": "Pas encore envoyé",
+  "휴무 희망": "Repos souhaité",
+  "당직 희망": "Garde souhaitée",
+  "휴무 희망 {a}일 · 당직 희망 {b}일": "Repos {a} j · Gardes souhaitées {b} j",
+  "메모(선택) 예: 학회 3~5일, 오전만 가능": "Note (facultatif), ex. congrès du 3 au 5, matin seulement",
+  "수정 제출": "Renvoyer",
+  "제출": "Envoyer",
+  "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "Les demandes sont closes. Prévenez le chef pour toute modification.",
+  "제출 현황 {a}/{b}명": "Envois {a}/{b}",
+  "명단 이름": "Nom dans la liste",
+  "메모": "Note",
+  "미제출": "Non envoyé",
+  "신청 마감": "Clore les demandes",
+  "신청 다시 열기": "Rouvrir les demandes",
+  "마감일 바꾸기": "Changer la date limite",
+  "이 달 삭제": "Supprimer ce mois",
+  "신청을 명단에 반영": "Appliquer les demandes à la liste",
+  "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "Règle le mois cible et remplace les dates indisponibles et souhaitées des personnes dont le nom correspond.",
+  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Vérifiez la pré-vérification dans l’app ci-dessous et cliquez sur [Générer le tableau]. Choisissez l’un des 3 plans et modifiez-le au besoin.",
+  "선택한 안을 확정·공개": "Valider et publier le plan choisi",
+  "현재 공개: 버전 {v} ({who})": "Publié : version {v} ({who})",
+  "공개 전 초안 버전 {v}": "Brouillon non publié, version {v}",
+  "아직 공개하지 않았습니다.": "Pas encore publié.",
+  "구성원 관리": "Membres",
+  "승인 대기 {n}": "{n} en attente",
+  "초대 링크": "Lien d’invitation",
+  "새 링크로 바꾸기": "Nouveau lien",
+  "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "Envoyez le lien dans votre discussion de groupe. Quand quelqu’un se connecte et demande à rejoindre, approuvez-le ici. Un nouveau lien désactive l’ancien.",
+  "승인하기": "Approuver",
+  "거절": "Refuser",
+  "역할": "Rôle",
+  "(나)": "(moi)",
+  "지금 명단에 이 이름이 없습니다.": "Ce nom n’est pas dans la liste actuelle.",
+  "변경": "Modifier",
+  "구성원으로": "Rendre membre",
+  "치프로": "Nommer chef",
+  "내보내기": "Retirer",
+  "명단 공유(치프끼리)": "Partager la liste (entre chefs)",
+  "치프가 여러 명이면 명단·설정을 서버에 저장해 함께 씁니다. 저장하지 않으면 명단은 이 브라우저에만 있습니다.": "S’il y a plusieurs chefs, enregistrez la liste et les paramètres sur le serveur pour les partager. Sinon, la liste reste dans ce navigateur.",
+  "지금 명단을 서버에 저장": "Enregistrer la liste sur le serveur",
+  "서버 명단 불러오기": "Charger la liste du serveur",
+  "서버 저장 {time} · {who}": "Enregistré sur le serveur {time} · {who}",
+  "소속 설정": "Paramètres du groupe",
+  "소속 이름 바꾸기": "Renommer le groupe",
+  "소속 삭제(모든 신청·확정본 삭제)": "Supprimer le groupe (demandes et plannings)",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 계속할까요?": "Appliquer les demandes de {ym} à la liste ? Le mois cible devient {ym} ; pour les noms correspondants, les dates indisponibles deviennent les repos demandés et les dates souhaitées les gardes demandées. Les deux champs sont vidés pour ceux qui n’ont rien envoyé.",
+  "반영": "Appliquer",
+  "명단에 없는 이름이 있습니다: {list}. 명단 끝에 레벨 3으로 추가할까요?": "Certains noms ne sont pas dans la liste : {list}. Les ajouter à la fin au niveau 3 ?",
+  "추가": "Ajouter",
+  "{n}명의 신청을 명단에 반영했습니다. 사전 점검을 확인하고 당직표를 생성하십시오.": "Demandes de {n} personnes appliquées. Vérifiez la pré-vérification puis générez le planning.",
+  "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "Le plan choisi concerne {a}. Générez un planning pour {b}.",
+  "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "Valider le planning de {ym} ({plan}) et le publier aux membres ? Une nouvelle publication le remplace par une nouvelle version.",
+  "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "Validé et publié. Les membres peuvent le voir avec [Voir le planning validé].",
+  "치프에게 받은 초대 코드(10자) 또는 링크를 붙여 넣으십시오.": "Collez le code d’invitation (10 caractères) ou le lien reçu du chef.",
+  "이미 '{org}'의 구성원입니다.": "Vous êtes déjà membre de « {org} ».",
+  "'{org}'에 가입을 신청합니다. 소속에서 쓰는 이름(당직표에 나올 이름)을 입력하십시오.": "Demande d’adhésion à « {org} ». Saisissez le nom utilisé dans le groupe (tel qu’il figurera au planning).",
+  "다음": "Suivant",
+  "치프에게 남길 메모(선택). 예: R2, 3월 입국": "Note pour le chef (facultatif), ex. interne 2e année, arrivée en mars",
+  "가입 신청": "Demander à rejoindre",
+  "가입을 신청했습니다. 치프가 승인하면 휴무 희망일을 입력할 수 있습니다.": "Demande envoyée. Une fois approuvée, vous pourrez saisir vos demandes de repos.",
+  "동의 칸을 선택하십시오.": "Cochez la case de consentement.",
+  "화면에 보일 내 이름": "Votre nom affiché",
+  "탈퇴하면 계정, 모든 소속의 신청과 구성원 기록이 바로 지워집니다. 혼자 있는 소속은 함께 지워집니다. 계속하려면 '탈퇴'라고 입력하십시오.": "La suppression efface immédiatement votre compte, vos demandes et vos adhésions. Les groupes dont vous êtes le seul membre sont aussi supprimés. Pour continuer, tapez « Supprimer ».",
+  "탈퇴": "Supprimer",
+  "입력이 맞지 않아 취소했습니다.": "Le texte ne correspond pas : annulé.",
+  "탈퇴했습니다. 이 브라우저의 명단·설정은 그대로 남아 있습니다.": "Compte supprimé. La liste et les paramètres de ce navigateur sont conservés.",
+  "새 소속 이름 (예: ○○병원 내과 전공의)": "Nom du nouveau groupe (ex. internes de médecine, hôpital X)",
+  "이 소속에서 쓸 내 이름(당직표에 나올 이름)": "Votre nom dans ce groupe (tel qu’il figurera au planning)",
+  "만들기": "Créer",
+  "소속을 만들었습니다. [구성원 관리]의 초대 링크를 구성원에게 보내십시오.": "Groupe créé. Envoyez aux membres le lien d’invitation de [Membres].",
+  "'{org}'에서 나갑니다. 이 소속의 내 신청이 지워집니다.": "Quitter « {org} » ? Vos demandes dans ce groupe seront supprimées.",
+  "나가기": "Quitter",
+  "신청 받을 연월 (YYYY-MM)": "Mois des demandes (YYYY-MM)",
+  "YYYY-MM 형식으로 입력하십시오.": "Saisissez au format YYYY-MM.",
+  "마감일 (YYYY-MM-DD, 비우면 치프가 마감할 때까지)": "Date limite (YYYY-MM-DD ; vide = jusqu’à clôture par le chef)",
+  "열기": "Ouvrir",
+  "{ym} 신청을 열었습니다. 구성원에게 알려 주십시오.": "Demandes de {ym} ouvertes. Prévenez les membres.",
+  "제출했습니다. 마감 전까지 고칠 수 있습니다.": "Envoyé. Modifiable jusqu’à la date limite.",
+  "신청을 마감했습니다.": "Demandes closes.",
+  "신청을 다시 열었습니다.": "Demandes rouvertes.",
+  "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "Supprimer toutes les demandes et plannings de {ym} ? Action irréversible.",
+  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "Créer un nouveau lien d’invitation ? L’ancien ne fonctionnera plus.",
+  "'{name}' 승인: 명단(프로필)에서 이 사람의 이름을 확인하십시오. 신청을 명단에 반영할 때 이 이름으로 찾습니다.": "Approuver « {name} » : confirmez son nom tel qu’il figure dans la liste (profil). Les demandes sont appariées par ce nom.",
+  "승인했습니다.": "Approuvé.",
+  "'{name}'의 가입 신청을 거절합니다.": "Refuser la demande de « {name} » ?",
+  "'{name}'의 명단 이름": "Nom dans la liste pour « {name} »",
+  "'{name}'을(를) 치프로 지정합니다. 치프는 모든 신청을 보고 승인·확정할 수 있습니다.": "Nommer « {name} » chef ? Les chefs voient toutes les demandes, approuvent et valident.",
+  "'{name}'을(를) 구성원으로 바꿉니다.": "Rendre « {name} » simple membre ?",
+  "'{name}'을(를) 소속에서 내보냅니다. 이 사람의 신청도 지워집니다.": "Retirer « {name} » du groupe ? Ses demandes seront aussi supprimées.",
+  "지금 명단·설정({n}명)을 소속 서버에 저장합니다. 다른 치프가 [서버 명단 불러오기]로 받을 수 있습니다.": "Enregistrer la liste et les paramètres ({n} personnes) sur le serveur du groupe ? Les autres chefs pourront les récupérer avec [Charger la liste du serveur].",
+  "저장": "Enregistrer",
+  "서버에 저장했습니다.": "Enregistré sur le serveur.",
+  "서버에 저장된 명단이 없습니다.": "Aucune liste enregistrée sur le serveur.",
+  "서버 명단({n}명, {time} · {who})을 이 브라우저의 '{name}' 프로필로 불러옵니다. 같은 이름의 프로필이 있으면 바뀝니다.": "Charger la liste du serveur ({n} personnes, {time} · {who}) dans le profil « {name} » de ce navigateur ? Un profil du même nom sera remplacé.",
+  "불러오기": "Charger",
+  "소속 이름": "Nom du groupe",
+  "'{org}'과(와) 모든 신청·확정본·구성원 기록을 지웁니다. 계속하려면 소속 이름을 그대로 입력하십시오.": "Cela supprime « {org} » et toutes ses demandes, plannings et membres. Pour continuer, tapez exactement le nom du groupe.",
+  "소속을 삭제했습니다.": "Groupe supprimé.",
+  "같은 날을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "Un même jour ne peut pas être à la fois repos et garde souhaitée.",
+  "날짜 형식이 올바르지 않습니다.": "Dates non valides.",
+  "날짜는 1~{n}일만 고를 수 있습니다.": "Seuls les jours 1 à {n} sont possibles.",
+  "최대 {n}일까지 고를 수 있습니다.": "Vous pouvez choisir jusqu’à {n} jours.",
+  "당직표 형식이 올바르지 않습니다.": "Données de planning non valides.",
+  "마감일 형식은 YYYY-MM-DD 입니다.": "La date limite doit être au format YYYY-MM-DD.",
+  "마지막 치프는 구성원으로 바꿀 수 없습니다. 다른 치프를 먼저 지정하십시오.": "Le dernier chef ne peut pas devenir membre. Nommez d’abord un autre chef.",
+  "마지막 치프는 내보낼 수 없습니다.": "Le dernier chef ne peut pas être retiré.",
+  "명단 형식이 올바르지 않습니다.": "Données de liste non valides.",
+  "명단이 너무 큽니다.": "La liste est trop volumineuse.",
+  "상태 값이 올바르지 않습니다.": "Statut non valide.",
+  "소속 이름을 입력하십시오.": "Saisissez un nom de groupe.",
+  "소속에서 쓰는 이름(명단의 이름)을 입력하십시오.": "Saisissez le nom utilisé dans le groupe (nom dans la liste).",
+  "승인 대기 중인 신청이 아닙니다.": "Cette demande n’est pas en attente.",
+  "승인된 구성원만 역할을 바꿀 수 있습니다.": "Seuls les membres approuvés peuvent changer de rôle.",
+  "승인된 구성원만 연결할 수 있습니다.": "Seuls les membres approuvés peuvent être liés.",
+  "아직 제출하지 않은 구성원입니다.": "Ce membre n’a pas encore envoyé.",
+  "알 수 없는 작업입니다.": "Action inconnue.",
+  "연월이 올바르지 않습니다.": "Année/mois non valide.",
+  "요청 형식이 올바르지 않습니다.": "Requête non valide.",
+  "유일한 치프는 나갈 수 없습니다. 다른 구성원을 치프로 지정하십시오.": "Le seul chef ne peut pas partir. Nommez d’abord un autre chef.",
+  "이 소속은 인원이 가득 찼습니다.": "Ce groupe est complet.",
+  "이미 열린 달입니다.": "Ce mois est déjà ouvert.",
+  "이미 이 소속의 구성원입니다.": "Vous êtes déjà membre de ce groupe.",
+  "확인을 위해 소속 이름을 정확히 입력하십시오.": "Tapez exactement le nom du groupe pour confirmer.",
+  "로그인이 필요합니다.": "Connexion requise.",
+  "개인정보 수집·이용에 먼저 동의해 주십시오.": "Acceptez d’abord la collecte et l’utilisation des données personnelles.",
+  "치프만 할 수 있습니다.": "Réservé au chef.",
+  "구성원을 찾을 수 없습니다.": "Membre introuvable.",
+  "기간을 찾을 수 없습니다.": "Mois introuvable.",
+  "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "Groupe introuvable ou adhésion pas encore approuvée.",
+  "소속을 찾을 수 없습니다.": "Groupe introuvable.",
+  "찾을 수 없습니다.": "Introuvable.",
+  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "Code d’invitation non valide. Demandez un nouveau lien au chef.",
+  "보낸 내용이 너무 큽니다.": "Les données envoyées sont trop volumineuses.",
+  "잠시 뒤 다시 시도하십시오.": "Réessayez dans un instant.",
+  "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "Vous êtes le seul chef de « {org} ». Nommez un autre chef avant de supprimer votre compte.",
+  "마감일({d})이 지났습니다. 치프에게 알리십시오.": "La date limite ({d}) est dépassée. Prévenez le chef.",
+  "{y}년 {m}월 당직표가 아닙니다.": "Ce n’est pas le planning de {m}/{y}.",
+  "치프로 있는 소속은 최대 {n}개입니다.": "Vous pouvez être chef d’au plus {n} groupes.",
+  "없는 주소입니다.": "Adresse inconnue.",
+  "허용되지 않은 요청 출처입니다.": "Origine de la requête non autorisée.",
+  "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "Erreur du serveur. Réessayez dans un instant.",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -5022,6 +5845,200 @@ es: {
   // ── v1.27: 검색 노출 ──
   "당직배정 웹앱 — 당직표 자동 생성 무료 웹앱": "Generador de guardias — calendario de guardias gratis para médicos",
   "의사·간호사 월간 당직표를 몇 초 만에 공정하게 자동 생성하는 무료 웹앱. 희망일·제외일·당직 후 휴식·백업·하루 1~3명 배치, 공정성 점수(DFI), 출력·캘린더·QR 공유. 설치·가입 없음, 데이터는 브라우저 밖으로 나가지 않습니다.": "Aplicación web gratuita que crea en segundos calendarios de guardias mensuales equitativos para médicos y enfermeras: fechas preferidas y excluidas, descanso tras guardia, refuerzos, 1–3 personas por día, índice de equidad (DFI), impresión, calendario y QR. Sin instalación ni registro; sus datos no salen del navegador.",
+  // ── v1.28: 팀 모드(§20)·팀 서버 오류 문구 ──
+  "서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.": "No se pudo conectar con el servidor. Compruebe su conexión a Internet.",
+  "확정·공개": "Confirmado y publicado",
+  "마감": "Cerrado",
+  "신청 받는 중": "Abierto a solicitudes",
+  "마감일 지남": "Plazo vencido",
+  "치프": "Jefe",
+  "구성원": "Miembro",
+  "팀": "Equipo",
+  "👥 팀": "👥 Equipo",
+  "팀: 소속·휴무 신청·확정 당직표": "Equipo: grupo, solicitudes de descanso, cuadrante final",
+  "불러오는 중…": "Cargando…",
+  "다시 시도": "Reintentar",
+  "이 로그인 방법은 아직 준비되지 않았습니다. 다른 방법을 쓰거나 운영자에게 문의하십시오.": "Este método de inicio de sesión aún no está disponible. Use otro o contacte al operador.",
+  "로그인 확인 시간이 지났습니다. 다시 로그인하십시오.": "La verificación de inicio de sesión caducó. Inicie sesión de nuevo.",
+  "로그인하지 못했습니다. 다시 시도하십시오.": "No se pudo iniciar sesión. Inténtelo de nuevo.",
+  "팀 모드에서는 치프가 소속을 만들고, 구성원이 다음 달 휴무 희망일을 입력하면 치프가 확인해 당직표를 만들고 확정·공개합니다.": "En modo equipo, el jefe crea un grupo, los miembros indican sus días de descanso deseados del mes siguiente y el jefe los revisa, genera el cuadrante, lo confirma y lo publica.",
+  "카카오로 로그인": "Iniciar sesión con Kakao",
+  "구글로 로그인": "Iniciar sesión con Google",
+  "이름": "Nombre",
+  "로그인하지 않아도 아래 앱은 지금처럼 이 브라우저에서 쓸 수 있습니다.": "Sin iniciar sesión puede seguir usando la app de abajo en este navegador.",
+  "개인정보 처리방침": "Política de privacidad",
+  "{name}님, 팀 기능을 쓰려면 개인정보 수집·이용에 동의해 주십시오.": "{name}, para usar las funciones de equipo, acepte la recogida y el uso de datos personales.",
+  "수집: 로그인 계정 식별자와 별명, 소속에서 쓰는 이름, 월별 휴무·당직 희망일과 메모": "Se recoge: identificador y apodo de la cuenta, nombre usado en el grupo, solicitudes mensuales de descanso y guardia, notas",
+  "목적: 소속 가입과 당직표 작성 · 보관: 탈퇴할 때까지(탈퇴하면 즉시 삭제)": "Finalidad: pertenencia al grupo y elaboración de cuadrantes · Conservación: hasta eliminar la cuenta (borrado inmediato)",
+  "이메일·전화번호·사진은 받지 않습니다. 메모에 건강 정보 등 민감정보를 적지 마십시오.": "No recogemos correo, teléfono ni fotos. No escriba datos de salud u otros datos sensibles en las notas.",
+  "위 내용과 개인정보 처리방침에 동의합니다.": "Acepto lo anterior y la política de privacidad.",
+  "동의하고 시작": "Aceptar y empezar",
+  "로그아웃": "Cerrar sesión",
+  "{name}님": "{name}",
+  "이름 바꾸기": "Cambiar nombre",
+  "서버에서 다시 불러오기": "Recargar desde el servidor",
+  "승인 대기": "Pendiente de aprobación",
+  "초대 코드로 가입": "Unirse con código",
+  "새 소속 만들기(치프)": "Nuevo grupo (jefe)",
+  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나, 치프라면 새 소속을 만드십시오.": "Aún no pertenece a ningún grupo. Abra el enlace de invitación de su jefe o, si es jefe, cree un grupo.",
+  "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "Ha solicitado unirse a '{org}'. Cuando el jefe lo apruebe podrá indicar aquí sus días de descanso.",
+  "신청 취소": "Cancelar solicitud",
+  "계정": "Cuenta",
+  "로그인: {p}": "Sesión con: {p}",
+  "탈퇴(계정과 신청 삭제)": "Eliminar cuenta (y solicitudes)",
+  "명단 이름: {name}": "Nombre en la lista: {name}",
+  "신청 받을 달 열기": "Abrir un mes a solicitudes",
+  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "Use [Abrir un mes a solicitudes] para empezar a recoger los descansos del mes siguiente.",
+  "치프가 아직 신청을 열지 않았습니다.": "El jefe aún no ha abierto las solicitudes.",
+  "소속 나가기": "Salir del grupo",
+  "마감일 {d}": "Plazo {d}",
+  "확정 당직표 보기": "Ver cuadrante final",
+  "버전 {v} · {time}": "Versión {v} · {time}",
+  "내 신청": "Mis solicitudes",
+  "제출 {time}": "Enviado {time}",
+  "치프 확인": "Revisado por el jefe",
+  "확인 표시": "Marcar revisado",
+  "아직 제출하지 않음": "Aún no enviado",
+  "휴무 희망": "Descanso deseado",
+  "당직 희망": "Guardia deseada",
+  "휴무 희망 {a}일 · 당직 희망 {b}일": "Descansos {a} · Guardias deseadas {b}",
+  "메모(선택) 예: 학회 3~5일, 오전만 가능": "Nota (opcional), p. ej. congreso del 3 al 5, solo mañanas",
+  "수정 제출": "Reenviar",
+  "제출": "Enviar",
+  "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "Las solicitudes están cerradas. Avise a su jefe si necesita cambios.",
+  "제출 현황 {a}/{b}명": "Enviados {a}/{b}",
+  "명단 이름": "Nombre en la lista",
+  "메모": "Nota",
+  "미제출": "No enviado",
+  "신청 마감": "Cerrar solicitudes",
+  "신청 다시 열기": "Reabrir solicitudes",
+  "마감일 바꾸기": "Cambiar plazo",
+  "이 달 삭제": "Eliminar este mes",
+  "신청을 명단에 반영": "Aplicar solicitudes a la lista",
+  "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "Ajusta el mes objetivo y sustituye las fechas no disponibles y preferidas de las personas con el mismo nombre.",
+  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Revise la comprobación previa en la app de abajo y pulse [Generar cuadrante]. Elija uno de los 3 planes y edítelo si hace falta.",
+  "선택한 안을 확정·공개": "Confirmar y publicar el plan elegido",
+  "현재 공개: 버전 {v} ({who})": "Publicado: versión {v} ({who})",
+  "공개 전 초안 버전 {v}": "Borrador sin publicar, versión {v}",
+  "아직 공개하지 않았습니다.": "Aún no publicado.",
+  "구성원 관리": "Miembros",
+  "승인 대기 {n}": "{n} pendientes",
+  "초대 링크": "Enlace de invitación",
+  "새 링크로 바꾸기": "Nuevo enlace",
+  "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "Envíe el enlace al chat del grupo. Cuando alguien inicie sesión y pida unirse, apruébelo aquí. Un enlace nuevo anula el anterior.",
+  "승인하기": "Aprobar",
+  "거절": "Rechazar",
+  "역할": "Rol",
+  "(나)": "(yo)",
+  "지금 명단에 이 이름이 없습니다.": "Este nombre no está en la lista actual.",
+  "변경": "Cambiar",
+  "구성원으로": "Hacer miembro",
+  "치프로": "Hacer jefe",
+  "내보내기": "Quitar",
+  "명단 공유(치프끼리)": "Compartir lista (entre jefes)",
+  "치프가 여러 명이면 명단·설정을 서버에 저장해 함께 씁니다. 저장하지 않으면 명단은 이 브라우저에만 있습니다.": "Si hay varios jefes, guarde la lista y la configuración en el servidor para compartirlas. Si no, la lista queda solo en este navegador.",
+  "지금 명단을 서버에 저장": "Guardar la lista en el servidor",
+  "서버 명단 불러오기": "Cargar lista del servidor",
+  "서버 저장 {time} · {who}": "Guardado en el servidor {time} · {who}",
+  "소속 설정": "Ajustes del grupo",
+  "소속 이름 바꾸기": "Renombrar grupo",
+  "소속 삭제(모든 신청·확정본 삭제)": "Eliminar grupo (solicitudes y cuadrantes)",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 계속할까요?": "¿Aplicar las solicitudes de {ym} a la lista? El mes objetivo pasa a {ym}; para los nombres coincidentes, las fechas no disponibles serán los descansos pedidos y las preferidas las guardias pedidas. Ambos campos se vacían para quien no envió nada.",
+  "반영": "Aplicar",
+  "명단에 없는 이름이 있습니다: {list}. 명단 끝에 레벨 3으로 추가할까요?": "Algunos nombres no están en la lista: {list}. ¿Añadirlos al final con nivel 3?",
+  "추가": "Añadir",
+  "{n}명의 신청을 명단에 반영했습니다. 사전 점검을 확인하고 당직표를 생성하십시오.": "Solicitudes de {n} personas aplicadas. Revise la comprobación previa y genere el cuadrante.",
+  "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "El plan elegido es de {a}. Genere un cuadrante para {b}.",
+  "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "¿Confirmar el cuadrante de {ym} ({plan}) y publicarlo para el grupo? Publicar de nuevo lo sustituye por una nueva versión.",
+  "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "Confirmado y publicado. Los miembros pueden verlo con [Ver cuadrante final].",
+  "치프에게 받은 초대 코드(10자) 또는 링크를 붙여 넣으십시오.": "Pegue el código de invitación (10 caracteres) o el enlace de su jefe.",
+  "이미 '{org}'의 구성원입니다.": "Ya es miembro de '{org}'.",
+  "'{org}'에 가입을 신청합니다. 소속에서 쓰는 이름(당직표에 나올 이름)을 입력하십시오.": "Solicitar unirse a '{org}'. Escriba el nombre que usa en el grupo (el que aparecerá en el cuadrante).",
+  "다음": "Siguiente",
+  "치프에게 남길 메모(선택). 예: R2, 3월 입국": "Nota para el jefe (opcional), p. ej. R2, incorporación en marzo",
+  "가입 신청": "Solicitar unirse",
+  "가입을 신청했습니다. 치프가 승인하면 휴무 희망일을 입력할 수 있습니다.": "Solicitud enviada. Cuando el jefe la apruebe podrá indicar sus descansos.",
+  "동의 칸을 선택하십시오.": "Marque la casilla de consentimiento.",
+  "화면에 보일 내 이름": "Su nombre visible",
+  "탈퇴하면 계정, 모든 소속의 신청과 구성원 기록이 바로 지워집니다. 혼자 있는 소속은 함께 지워집니다. 계속하려면 '탈퇴'라고 입력하십시오.": "Eliminar la cuenta borra de inmediato la cuenta, sus solicitudes y sus membresías. Los grupos en los que es el único miembro también se eliminan. Para continuar, escriba 'Eliminar'.",
+  "탈퇴": "Eliminar",
+  "입력이 맞지 않아 취소했습니다.": "El texto no coincide; se canceló.",
+  "탈퇴했습니다. 이 브라우저의 명단·설정은 그대로 남아 있습니다.": "Cuenta eliminada. La lista y la configuración de este navegador se conservan.",
+  "새 소속 이름 (예: ○○병원 내과 전공의)": "Nombre del grupo (p. ej. residentes de Medicina Interna, hospital X)",
+  "이 소속에서 쓸 내 이름(당직표에 나올 이름)": "Su nombre en este grupo (el que aparecerá en el cuadrante)",
+  "만들기": "Crear",
+  "소속을 만들었습니다. [구성원 관리]의 초대 링크를 구성원에게 보내십시오.": "Grupo creado. Envíe a los miembros el enlace de invitación de [Miembros].",
+  "'{org}'에서 나갑니다. 이 소속의 내 신청이 지워집니다.": "¿Salir de '{org}'? Se borrarán sus solicitudes en este grupo.",
+  "나가기": "Salir",
+  "신청 받을 연월 (YYYY-MM)": "Mes de las solicitudes (YYYY-MM)",
+  "YYYY-MM 형식으로 입력하십시오.": "Escríbalo como YYYY-MM.",
+  "마감일 (YYYY-MM-DD, 비우면 치프가 마감할 때까지)": "Plazo (YYYY-MM-DD; en blanco = hasta que el jefe cierre)",
+  "열기": "Abrir",
+  "{ym} 신청을 열었습니다. 구성원에게 알려 주십시오.": "Solicitudes de {ym} abiertas. Avise a los miembros.",
+  "제출했습니다. 마감 전까지 고칠 수 있습니다.": "Enviado. Puede cambiarlo hasta el plazo.",
+  "신청을 마감했습니다.": "Solicitudes cerradas.",
+  "신청을 다시 열었습니다.": "Solicitudes reabiertas.",
+  "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "¿Eliminar todas las solicitudes y cuadrantes de {ym}? No se puede deshacer.",
+  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "¿Crear un enlace de invitación nuevo? El anterior dejará de funcionar.",
+  "'{name}' 승인: 명단(프로필)에서 이 사람의 이름을 확인하십시오. 신청을 명단에 반영할 때 이 이름으로 찾습니다.": "Aprobar a '{name}': confirme su nombre tal como figura en la lista (perfil). Las solicitudes se emparejan por este nombre.",
+  "승인했습니다.": "Aprobado.",
+  "'{name}'의 가입 신청을 거절합니다.": "¿Rechazar la solicitud de '{name}'?",
+  "'{name}'의 명단 이름": "Nombre en la lista de '{name}'",
+  "'{name}'을(를) 치프로 지정합니다. 치프는 모든 신청을 보고 승인·확정할 수 있습니다.": "¿Hacer jefe a '{name}'? Los jefes ven todas las solicitudes, aprueban y confirman.",
+  "'{name}'을(를) 구성원으로 바꿉니다.": "¿Cambiar a '{name}' a miembro?",
+  "'{name}'을(를) 소속에서 내보냅니다. 이 사람의 신청도 지워집니다.": "¿Quitar a '{name}' del grupo? También se borrarán sus solicitudes.",
+  "지금 명단·설정({n}명)을 소속 서버에 저장합니다. 다른 치프가 [서버 명단 불러오기]로 받을 수 있습니다.": "¿Guardar la lista y la configuración ({n} personas) en el servidor del grupo? Otros jefes podrán obtenerlas con [Cargar lista del servidor].",
+  "저장": "Guardar",
+  "서버에 저장했습니다.": "Guardado en el servidor.",
+  "서버에 저장된 명단이 없습니다.": "No hay ninguna lista guardada en el servidor.",
+  "서버 명단({n}명, {time} · {who})을 이 브라우저의 '{name}' 프로필로 불러옵니다. 같은 이름의 프로필이 있으면 바뀝니다.": "¿Cargar la lista del servidor ({n} personas, {time} · {who}) en el perfil '{name}' de este navegador? Un perfil con el mismo nombre se sustituirá.",
+  "불러오기": "Cargar",
+  "소속 이름": "Nombre del grupo",
+  "'{org}'과(와) 모든 신청·확정본·구성원 기록을 지웁니다. 계속하려면 소속 이름을 그대로 입력하십시오.": "Esto elimina '{org}' y todas sus solicitudes, cuadrantes y miembros. Para continuar, escriba el nombre exacto del grupo.",
+  "소속을 삭제했습니다.": "Grupo eliminado.",
+  "같은 날을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "Un día no puede ser a la vez descanso y guardia deseada.",
+  "날짜 형식이 올바르지 않습니다.": "Fechas no válidas.",
+  "날짜는 1~{n}일만 고를 수 있습니다.": "Solo se pueden elegir los días 1–{n}.",
+  "최대 {n}일까지 고를 수 있습니다.": "Puede elegir hasta {n} días.",
+  "당직표 형식이 올바르지 않습니다.": "Datos de cuadrante no válidos.",
+  "마감일 형식은 YYYY-MM-DD 입니다.": "El plazo debe tener el formato YYYY-MM-DD.",
+  "마지막 치프는 구성원으로 바꿀 수 없습니다. 다른 치프를 먼저 지정하십시오.": "El último jefe no puede pasar a miembro. Nombre antes a otro jefe.",
+  "마지막 치프는 내보낼 수 없습니다.": "No se puede quitar al último jefe.",
+  "명단 형식이 올바르지 않습니다.": "Datos de lista no válidos.",
+  "명단이 너무 큽니다.": "La lista es demasiado grande.",
+  "상태 값이 올바르지 않습니다.": "Estado no válido.",
+  "소속 이름을 입력하십시오.": "Escriba un nombre de grupo.",
+  "소속에서 쓰는 이름(명단의 이름)을 입력하십시오.": "Escriba el nombre usado en el grupo (nombre en la lista).",
+  "승인 대기 중인 신청이 아닙니다.": "Esta solicitud no está pendiente.",
+  "승인된 구성원만 역할을 바꿀 수 있습니다.": "Solo los miembros aprobados pueden cambiar de rol.",
+  "승인된 구성원만 연결할 수 있습니다.": "Solo se pueden vincular miembros aprobados.",
+  "아직 제출하지 않은 구성원입니다.": "Este miembro aún no ha enviado.",
+  "알 수 없는 작업입니다.": "Acción desconocida.",
+  "연월이 올바르지 않습니다.": "Año/mes no válido.",
+  "요청 형식이 올바르지 않습니다.": "Solicitud no válida.",
+  "유일한 치프는 나갈 수 없습니다. 다른 구성원을 치프로 지정하십시오.": "El único jefe no puede salir. Nombre antes a otro jefe.",
+  "이 소속은 인원이 가득 찼습니다.": "Este grupo está completo.",
+  "이미 열린 달입니다.": "Ese mes ya está abierto.",
+  "이미 이 소속의 구성원입니다.": "Ya es miembro de este grupo.",
+  "확인을 위해 소속 이름을 정확히 입력하십시오.": "Escriba el nombre exacto del grupo para confirmar.",
+  "로그인이 필요합니다.": "Debe iniciar sesión.",
+  "개인정보 수집·이용에 먼저 동의해 주십시오.": "Acepte primero la recogida y el uso de datos personales.",
+  "치프만 할 수 있습니다.": "Solo un jefe puede hacerlo.",
+  "구성원을 찾을 수 없습니다.": "Miembro no encontrado.",
+  "기간을 찾을 수 없습니다.": "Mes no encontrado.",
+  "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "Grupo no encontrado o aún no aprobado.",
+  "소속을 찾을 수 없습니다.": "Grupo no encontrado.",
+  "찾을 수 없습니다.": "No encontrado.",
+  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "El código de invitación no es válido. Pida un enlace nuevo a su jefe.",
+  "보낸 내용이 너무 큽니다.": "Los datos enviados son demasiado grandes.",
+  "잠시 뒤 다시 시도하십시오.": "Inténtelo de nuevo en un momento.",
+  "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "Es el único jefe de '{org}'. Nombre a otro jefe antes de eliminar su cuenta.",
+  "마감일({d})이 지났습니다. 치프에게 알리십시오.": "El plazo ({d}) ha vencido. Avise a su jefe.",
+  "{y}년 {m}월 당직표가 아닙니다.": "No es el cuadrante de {m}/{y}.",
+  "치프로 있는 소속은 최대 {n}개입니다.": "Puede ser jefe de {n} grupos como máximo.",
+  "없는 주소입니다.": "Dirección desconocida.",
+  "허용되지 않은 요청 출처입니다.": "Origen de la solicitud no permitido.",
+  "서버 오류가 났습니다. 잠시 뒤 다시 시도하십시오.": "Error del servidor. Inténtelo de nuevo en un momento.",
 }
 };
 </script>
@@ -5066,8 +6083,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.27.0', APP_BUILD = '2026-12-01';
+const APP_VERSION = '1.28.0', APP_BUILD = '2026-12-17';
 const CHANGELOG = [
+  '1.28.0 팀 모드(duty.onlymarch.net, 준비 중): 카카오·구글 로그인, 초대 링크로 소속 가입 신청과 치프 승인, 구성원의 월별 휴무·당직 희망 제출, 치프의 확인·명단 반영·확정·공개, 구성원의 확정 당직표 보기. 공개 사이트(onlymarch.net/app/duty)는 지금처럼 서버 없이 동작',
   '1.27.0 검색 노출: 언어별 주소(?lang=)와 hreflang, 언어별 제목·설명, 구조화 데이터(앱·자주 묻는 질문·사용법 영상), 화면 맨 아래 앱 소개·자주 묻는 질문, sitemap.xml·llms.txt',
   '1.26.0 미국 사용자: 내장 공휴일 국가 선택(한국·미국 연방 공휴일 11일과 대체 휴일·없음), Letter 용지, ACGME 근무시간 점검(주 80시간·7일 중 1일 휴무·원내 당직 3일에 1번·24+4시간·14시간 휴식, 뉴욕주 405 선택), 영어 화면 용어를 미국식(call schedule·primary call·post-call)으로 정리, 맨 아래에 로컬 처리 안내와 문의 메일 표시',
   '1.25.1 하루 당직 인원·레벨 설정을 기본으로 접어 두고 현재 설정을 한 줄로 요약(예: 매일 1명(모든 레벨)), 바꿀 때만 펼침',
@@ -5266,6 +6284,7 @@ function translateStatic(){
  * 공유받은 화면은 경로 뒤에 '?shared'만 붙여 구분합니다.
  */
 function loadStats(){
+  if (TEAM) return;   // 팀 서버(로그인 화면)에서는 방문 통계를 쓰지 않습니다(개인정보 처리방침)
   if (location.protocol !== 'https:' || document.getElementById('gcScript')) return;
   window.goatcounter = { path: p => { p = p.replace(/^\/app\/duty\//, '/dutywebapp/').replace(/[?&]lang=[a-z]{2}(?=&|$)/, '').replace(/^([^?]*)&/, '$1?'); return location.hash.startsWith('#s=') ? p + '?shared' : p; } };
   const sc = document.createElement('script');
@@ -5312,6 +6331,7 @@ function applyLang(){
   renderRunSummary(); renderResults();
   if (!$('#undoBar').classList.contains('hidden') && undoMsgFn) $('#undoMsg').textContent = undoMsgFn();
   if (state.shared) renderShared();
+  renderTeam();
 }
 $('#langSelect').addEventListener('change', e => setLang(e.target.value));
 
@@ -8093,6 +9113,417 @@ let hideTip = () => {};                             // setupTips가 채움 (언�
   document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
 })();
 
+/* ─────────────────────────── §20 팀 모드 (duty.onlymarch.net 에서만) ───────────────────────────
+ * 팀 서버(server/)가 index.html 을 보낼 때 <meta name="duty-team"> 를 넣습니다. 이 표시가 없으면(공개 사이트·파일) 이 구역은 아무것도 하지 않습니다.
+ * 서버로 보내는 것: 로그인, 소속 가입, 월별 휴무·당직 희망, (치프) 명단 저장과 확정본(공유 형식 #s= 문자열).
+ * 그 밖의 입력은 지금처럼 이 브라우저에만 저장됩니다. 권한 검사는 모두 서버가 합니다(여기 버튼 숨김은 편의).
+ * 흐름: 치프가 소속을 만들고 초대 링크를 보냄 → 구성원이 로그인해 가입 신청 → 치프 승인(명단 이름 연결)
+ *       → 치프가 다음 달 신청을 엶 → 구성원이 휴무·당직 희망 제출 → 치프가 확인하고 [명단에 반영] → 생성 → [확정·공개]
+ */
+const TEAM = !!document.querySelector('meta[name="duty-team"]');
+const team = { me: null, orgId: null, org: null, periodId: null, reqs: null, sched: null, prof: null, mode: 'off', pick: null, loading: false, error: '' };
+
+async function api(method, path, body){
+  let res, j = null;
+  try {
+    res = await fetch('/api' + path, { method, credentials: 'same-origin', cache: 'no-store',
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {}, body: body !== undefined ? JSON.stringify(body) : undefined });
+  } catch(e){ throw new Error(t('서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.')); }
+  try { j = await res.json(); } catch(e){}
+  if (!res.ok){ const e = new Error(j && j.error ? tServer(j) : t('서버에 연결하지 못했습니다. 인터넷 연결을 확인하십시오.')); e.code = j && j.code; e.status = res.status; throw e; }
+  return j;
+}
+/** 서버 오류 문구: 서버는 한국어 틀(msg)과 값(params)을 함께 보냅니다. 사전에 없으면 서버가 채운 한국어 문구를 그대로 씁니다. */
+function tServer(j){
+  const k = j.msg || j.error;
+  return (LANG === 'ko' || (I18N[LANG] && I18N[LANG][k])) ? t(k, j.params || {}) : j.error;
+}
+/** 서버 작업 하나: 실패하면 안내만 하고 화면은 그대로 둡니다. */
+async function teamDo(fn, okMsg){
+  try { const r = await fn(); if (okMsg) toast(okMsg); return r || true; }
+  catch(e){ toast(e.message); if (e.status === 401){ team.me = null; renderTeam(); } return null; }
+}
+const tPeriod = p => p ? fmtYM(p.year, p.month) : '';
+const tStatus = p => p.status === 'published' ? t('확정·공개') : p.status === 'closed' ? t('마감') : p.editable ? t('신청 받는 중') : t('마감일 지남');
+const tRole = r => r === 'chief' ? t('치프') : t('구성원');
+const curOrg = () => team.me && team.me.orgs ? team.me.orgs.find(o => o.id === team.orgId) : null;
+const curPeriod = () => team.org && team.org.periods ? team.org.periods.find(p => p.id === team.periodId) : null;
+
+async function teamLoad(){
+  team.loading = true; renderTeam();
+  try {
+    team.me = await api('GET', '/me');
+    const orgs = (team.me.orgs || []);
+    if (!orgs.some(o => o.id === team.orgId)){
+      const keep = +sessionStorage.getItem('dfiDuty:teamOrg');
+      const act = orgs.filter(o => o.status === 'active');
+      team.orgId = (act.find(o => o.id === keep) || act[0] || {}).id || null;
+    }
+    await teamLoadOrg();
+    team.error = '';
+  } catch(e){ team.error = e.message; }
+  team.loading = false; renderTeam();
+}
+async function teamLoadOrg(){
+  team.org = null; team.reqs = null; team.sched = null; team.prof = null;
+  const o = curOrg();
+  if (!o || o.status !== 'active' || !team.me.user || !team.me.user.consented) return;
+  sessionStorage.setItem('dfiDuty:teamOrg', String(o.id));
+  team.org = await api('GET', `/orgs/${o.id}`);
+  const ps = team.org.periods;
+  if (!ps.some(p => p.id === team.periodId)) team.periodId = ps.length ? (ps.find(p => p.status !== 'published') || ps[0]).id : null;
+  await teamLoadPeriod();
+}
+async function teamLoadPeriod(){
+  team.reqs = null; team.sched = null; team.pick = null;
+  const p = curPeriod(); if (!p) return;
+  const base = `/orgs/${team.orgId}/periods/${p.id}`;
+  [team.reqs, team.sched] = await Promise.all([api('GET', base + '/requests'), api('GET', base + '/schedule')]);
+  const m = team.reqs.mine;
+  team.pick = { off: new Set(m ? m.off : []), want: new Set(m ? m.want : []), note: m ? m.note : '', dirty: false };
+}
+
+/* ---- 그리기 ---- */
+function renderTeam(){
+  if (!TEAM) return;
+  const el = $('#teamBody'); if (!el) return;
+  $('#teamTitle').textContent = '👥 ' + t('팀');
+  if (team.loading && !team.me){ el.innerHTML = `<p class="muted">${esc(t('불러오는 중…'))}</p>`; return; }
+  if (team.error && !team.me){ el.innerHTML = `<p class="tm-err">${esc(team.error)}</p><button type="button" data-tm="reload">${esc(t('다시 시도'))}</button>`; return; }
+  const me = team.me || {};
+  if (!me.user){ el.innerHTML = teamLoginHTML(me); return; }
+  if (!me.user.consented){ el.innerHTML = teamConsentHTML(me); return; }
+  el.innerHTML = teamMainHTML(me);
+}
+function teamLoginHTML(me){
+  const pv = me.providers || {}, err = new URLSearchParams(location.search).get('login_error');
+  const errMsg = !err ? '' : err === 'config' ? t('이 로그인 방법은 아직 준비되지 않았습니다. 다른 방법을 쓰거나 운영자에게 문의하십시오.')
+               : err === 'state' ? t('로그인 확인 시간이 지났습니다. 다시 로그인하십시오.') : t('로그인하지 못했습니다. 다시 시도하십시오.');
+  return `<p>${esc(t('팀 모드에서는 치프가 소속을 만들고, 구성원이 다음 달 휴무 희망일을 입력하면 치프가 확인해 당직표를 만들고 확정·공개합니다.'))}</p>
+    ${errMsg ? `<p class="tm-err">${esc(errMsg)}</p>` : ''}
+    <div class="row tm-login">
+      <a class="tm-btn tm-kakao" href="/auth/kakao">${esc(t('카카오로 로그인'))}</a>
+      <a class="tm-btn tm-google" href="/auth/google">${esc(t('구글로 로그인'))}</a>
+    </div>
+    ${me.devLogin ? `<div class="row tm-dev"><input id="tmDevId" value="dev1" aria-label="dev id" size="8"><input id="tmDevName" value="" placeholder="${esc(t('이름'))}" aria-label="dev name" size="10"><button type="button" data-tm="devlogin">DEV login</button></div>` : ''}
+    <p class="muted">${esc(t('로그인하지 않아도 아래 앱은 지금처럼 이 브라우저에서 쓸 수 있습니다.'))} <a href="/privacy" target="_blank" rel="noopener">${esc(t('개인정보 처리방침'))}</a></p>`;
+}
+function teamConsentHTML(me){
+  return `<p>${esc(t('{name}님, 팀 기능을 쓰려면 개인정보 수집·이용에 동의해 주십시오.', { name: me.user.name }))}</p>
+    <ul class="tm-list"><li>${esc(t('수집: 로그인 계정 식별자와 별명, 소속에서 쓰는 이름, 월별 휴무·당직 희망일과 메모'))}</li>
+    <li>${esc(t('목적: 소속 가입과 당직표 작성 · 보관: 탈퇴할 때까지(탈퇴하면 즉시 삭제)'))}</li>
+    <li>${esc(t('이메일·전화번호·사진은 받지 않습니다. 메모에 건강 정보 등 민감정보를 적지 마십시오.'))}</li></ul>
+    <label class="tm-check"><input type="checkbox" id="tmAgree"> ${esc(t('위 내용과 개인정보 처리방침에 동의합니다.'))}</label>
+    <div class="row"><button type="button" class="primary" data-tm="consent">${esc(t('동의하고 시작'))}</button>
+      <a href="/privacy" target="_blank" rel="noopener">${esc(t('개인정보 처리방침'))}</a><button type="button" data-tm="logout">${esc(t('로그아웃'))}</button></div>`;
+}
+function teamMainHTML(me){
+  const orgs = me.orgs || [];
+  let h = `<div class="tm-top row"><span>${esc(t('{name}님', { name: me.user.name }))}</span>
+    <button type="button" class="tm-mini" data-tm="rename-me">${esc(t('이름 바꾸기'))}</button>
+    <button type="button" class="tm-mini" data-tm="logout">${esc(t('로그아웃'))}</button>
+    <button type="button" class="tm-mini" data-tm="reload" title="${esc(t('서버에서 다시 불러오기'))}">⟳</button></div>`;
+  h += `<div class="row tm-orgs">` + orgs.map(o =>
+    `<button type="button" class="tm-chip ${o.id === team.orgId ? 'on' : ''}" data-tm="org" data-id="${o.id}">${esc(o.name)}${o.status === 'pending' ? ' · ' + esc(t('승인 대기')) : o.role === 'chief' ? ' · ' + esc(t('치프')) : ''}</button>`).join('') +
+    `<button type="button" class="tm-mini" data-tm="join">＋ ${esc(t('초대 코드로 가입'))}</button><button type="button" class="tm-mini" data-tm="new-org">＋ ${esc(t('새 소속 만들기(치프)'))}</button></div>`;
+  const o = curOrg();
+  if (!orgs.length) h += `<p class="muted">${esc(t('아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나, 치프라면 새 소속을 만드십시오.'))}</p>`;
+  else if (o && o.status === 'pending') h += `<p>${esc(t("'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.", { org: o.name }))}</p><button type="button" data-tm="leave">${esc(t('신청 취소'))}</button>`;
+  else if (team.org) h += teamOrgHTML();
+  h += `<details class="tm-acct"><summary>${esc(t('계정'))}</summary><p class="muted">${esc(t('로그인: {p}', { p: me.user.provider }))} · <a href="/privacy" target="_blank" rel="noopener">${esc(t('개인정보 처리방침'))}</a> · ${esc(t('문의'))} <a href="mailto:${esc(me.contact)}">${esc(me.contact)}</a></p>
+    <button type="button" class="danger" data-tm="delete-me">${esc(t('탈퇴(계정과 신청 삭제)'))}</button></details>`;
+  return h;
+}
+function teamOrgHTML(){
+  const O = team.org, chief = O.role === 'chief', p = curPeriod();
+  let h = `<div class="tm-org"><div class="tm-head"><b>${esc(O.name)}</b> <span class="badge">${esc(tRole(O.role))}</span>
+    <span class="muted">${esc(t('명단 이름: {name}', { name: O.me.personName || O.me.displayName }))}</span></div>`;
+  // 기간 고르기
+  h += `<div class="row tm-periods">` + O.periods.map(x =>
+    `<button type="button" class="tm-chip ${x.id === team.periodId ? 'on' : ''}" data-tm="period" data-id="${x.id}">${esc(tPeriod(x))} · ${esc(tStatus(x))}</button>`).join('') +
+    (chief ? `<button type="button" class="tm-mini" data-tm="new-period">＋ ${esc(t('신청 받을 달 열기'))}</button>` : '') + `</div>`;
+  if (!O.periods.length) h += `<p class="muted">${esc(chief ? t('[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.') : t('치프가 아직 신청을 열지 않았습니다.'))}</p>`;
+  if (p && team.reqs) h += teamPeriodHTML(p, chief);
+  if (chief) h += teamChiefHTML();
+  h += `<div class="row tm-foot"><button type="button" class="tm-mini" data-tm="leave">${esc(t('소속 나가기'))}</button></div></div>`;
+  return h;
+}
+function teamPeriodHTML(p, chief){
+  const S = team.sched || {}, N = new Date(p.year, p.month, 0).getDate(), pk = team.pick, R = team.reqs;
+  let h = `<div class="tm-period"><div class="tm-sub">${esc(t('{ym} · {st}', { ym: tPeriod(p), st: tStatus(p) }))}${p.deadline ? ' · ' + esc(t('마감일 {d}', { d: p.deadline })) : ''}</div>`;
+  if (p.note) h += `<div class="muted">${esc(p.note)}</div>`;
+  if (S.version && (S.published || !chief)) h += `<div class="row tm-pub"><button type="button" class="primary" data-tm="view-sched">📅 ${esc(t('확정 당직표 보기'))}</button><span class="muted">${esc(t('버전 {v} · {time}', { v: S.version, time: fmtDateTime(new Date(S.at)) }))}</span></div>`;
+  // 내 신청
+  const dows = dowNames(), first = new Date(p.year, p.month - 1, 1).getDay();
+  let g = dows.map((d, i) => `<div class="tm-dh ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${esc(d)}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let d = 1; d <= N; d++){
+    const w = (first + d - 1) % 7, cls = pk.off.has(d) ? 'off' : pk.want.has(d) ? 'want' : '';
+    g += `<button type="button" class="tm-day ${cls} ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}" data-tm="day" data-d="${d}" ${p.editable ? '' : 'disabled'}>${d}</button>`;
+  }
+  const mine = R.mine;
+  h += `<div class="tm-mine"><div class="tm-sub">${esc(t('내 신청'))}${mine ? ' · ' + esc(t('제출 {time}', { time: fmtDateTime(new Date(mine.updatedAt)) })) + (mine.checkedAt ? ' · ✔ ' + esc(t('치프 확인')) : '') : ' · ' + esc(t('아직 제출하지 않음'))}</div>`;
+  if (p.editable) h += `<div class="row tm-modes">` + [['off', '🌙 ' + t('휴무 희망')], ['want', '⭐ ' + t('당직 희망')], ['clear', t('지우기')]].map(([k, l]) =>
+      `<button type="button" class="tm-mode ${team.mode === k ? 'on' : ''}" data-tm="mode" data-m="${k}">${esc(l)}</button>`).join('') + `</div>`;
+  h += `<div class="tm-grid">${g}</div>
+    <div class="muted">${esc(t('휴무 희망 {a}일 · 당직 희망 {b}일', { a: pk.off.size, b: pk.want.size }))}</div>`;
+  if (p.editable) h += `<div class="row"><input type="text" id="tmNote" maxlength="300" placeholder="${esc(t('메모(선택) 예: 학회 3~5일, 오전만 가능'))}" value="${esc(pk.note)}" style="flex:1;min-width:200px">
+      <button type="button" class="primary" data-tm="submit">${esc(mine ? t('수정 제출') : t('제출'))}</button></div>`;
+  else h += `<p class="muted">${esc(t('신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.'))}</p>`;
+  h += `</div>`;
+  if (chief) h += teamChiefPeriodHTML(p);
+  return h + `</div>`;
+}
+function teamChiefPeriodHTML(p){
+  const all = team.reqs.all || [], done = all.filter(x => x.request).length, S = team.sched || {};
+  const days = a => a.length ? fmtDays(a) : '-';
+  let h = `<div class="tm-chief"><div class="tm-sub">${esc(t('제출 현황 {a}/{b}명', { a: done, b: all.length }))}</div>
+    <div class="table-wrap"><table class="tm-table"><thead><tr><th>${esc(t('이름'))}</th><th>${esc(t('명단 이름'))}</th><th>🌙 ${esc(t('휴무 희망'))}</th><th>⭐ ${esc(t('당직 희망'))}</th><th>${esc(t('메모'))}</th><th>${esc(t('치프 확인'))}</th></tr></thead><tbody>` +
+    all.map(x => { const r = x.request; return `<tr class="${r ? '' : 'tm-none'}"><td>${esc(x.displayName)}</td><td>${esc(x.personName || '')}</td>
+      <td>${r ? esc(days(r.off)) : esc(t('미제출'))}</td><td>${r ? esc(days(r.want)) : ''}</td><td>${r ? esc(r.note) : ''}</td>
+      <td>${r ? (r.checkedAt ? '✔' : `<button type="button" class="tm-mini" data-tm="check" data-id="${x.memberId}">${esc(t('확인 표시'))}</button>`) : ''}</td></tr>`; }).join('') +
+    `</tbody></table></div>
+    <div class="row">
+      ${p.status === 'open' ? `<button type="button" data-tm="close">${esc(t('신청 마감'))}</button>` : `<button type="button" data-tm="reopen">${esc(t('신청 다시 열기'))}</button>`}
+      <button type="button" class="tm-mini" data-tm="deadline">${esc(t('마감일 바꾸기'))}</button>
+      <button type="button" class="tm-mini danger" data-tm="del-period">${esc(t('이 달 삭제'))}</button></div>
+    <ol class="tm-steps"><li><button type="button" class="primary" data-tm="apply">${esc(t('신청을 명단에 반영'))}</button> <span class="muted">${esc(t('대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.'))}</span></li>
+      <li><span class="muted">${esc(t('아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.'))}</span></li>
+      <li><button type="button" class="primary" data-tm="publish">${esc(t('선택한 안을 확정·공개'))}</button>
+        <span class="muted">${S.version ? esc(S.published ? t('현재 공개: 버전 {v} ({who})', { v: S.version, who: S.author }) : t('공개 전 초안 버전 {v}', { v: S.version })) : esc(t('아직 공개하지 않았습니다.'))}</span></li></ol></div>`;
+  return h;
+}
+function teamChiefHTML(){
+  const O = team.org, mem = O.members || [], pend = mem.filter(m => m.status === 'pending'), act = mem.filter(m => m.status === 'active');
+  const link = location.origin + '/join/' + O.inviteCode;
+  let h = `<details class="tm-box" ${pend.length ? 'open' : ''}><summary>${esc(t('구성원 관리'))} · ${esc(t('{n}명', { n: act.length }))}${pend.length ? ` · <b class="tm-alert">${esc(t('승인 대기 {n}', { n: pend.length }))}</b>` : ''}</summary>
+    <div class="row tm-invite"><span>${esc(t('초대 링크'))}</span><input type="text" readonly value="${esc(link)}" id="tmInvite" style="flex:1;min-width:220px">
+      <button type="button" data-tm="copy-invite">${esc(t('복사'))}</button><button type="button" class="tm-mini" data-tm="rotate">${esc(t('새 링크로 바꾸기'))}</button></div>
+    <p class="muted">${esc(t('링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.'))}</p>`;
+  if (pend.length) h += `<div class="tm-sub">${esc(t('승인 대기'))}</div><ul class="tm-list">` + pend.map(m =>
+    `<li><b>${esc(m.displayName)}</b> ${m.note ? `<span class="muted">${esc(m.note)}</span>` : ''} <span class="muted">${esc(fmtDateTime(new Date(m.requestedAt)))}</span>
+      <button type="button" class="primary tm-mini" data-tm="approve" data-id="${m.id}">${esc(t('승인하기'))}</button><button type="button" class="tm-mini" data-tm="reject" data-id="${m.id}">${esc(t('거절'))}</button></li>`).join('') + '</ul>';
+  const names = new Set(state.people.map(p => p.name.trim()));
+  h += `<div class="table-wrap"><table class="tm-table"><thead><tr><th>${esc(t('이름'))}</th><th>${esc(t('명단 이름'))}</th><th>${esc(t('역할'))}</th><th></th></tr></thead><tbody>` +
+    act.map(m => `<tr><td>${esc(m.displayName)}${m.me ? ' ' + esc(t('(나)')) : ''}</td>
+      <td>${esc(m.personName || '-')}${m.personName && names.size && !names.has(m.personName.trim()) ? ` <span class="tm-warn" title="${esc(t('지금 명단에 이 이름이 없습니다.'))}">⚠</span>` : ''} <button type="button" class="tm-mini" data-tm="link" data-id="${m.id}">${esc(t('변경'))}</button></td>
+      <td>${esc(tRole(m.role))} <button type="button" class="tm-mini" data-tm="role" data-id="${m.id}" data-role="${m.role === 'chief' ? 'member' : 'chief'}">${esc(m.role === 'chief' ? t('구성원으로') : t('치프로'))}</button></td>
+      <td>${m.me ? '' : `<button type="button" class="tm-mini danger" data-tm="remove" data-id="${m.id}">${esc(t('내보내기'))}</button>`}</td></tr>`).join('') + '</tbody></table></div></details>';
+  h += `<details class="tm-box"><summary>${esc(t('명단 공유(치프끼리)'))}</summary>
+    <p class="muted">${esc(t('치프가 여러 명이면 명단·설정을 서버에 저장해 함께 씁니다. 저장하지 않으면 명단은 이 브라우저에만 있습니다.'))}</p>
+    <div class="row"><button type="button" data-tm="save-prof">${esc(t('지금 명단을 서버에 저장'))}</button><button type="button" data-tm="load-prof">${esc(t('서버 명단 불러오기'))}</button>
+    ${team.prof && team.prof.updatedAt ? `<span class="muted">${esc(t('서버 저장 {time} · {who}', { time: fmtDateTime(new Date(team.prof.updatedAt)), who: team.prof.updatedBy }))}</span>` : ''}</div></details>
+    <details class="tm-box"><summary>${esc(t('소속 설정'))}</summary><div class="row">
+    <button type="button" class="tm-mini" data-tm="rename-org">${esc(t('소속 이름 바꾸기'))}</button>
+    <button type="button" class="tm-mini danger" data-tm="del-org">${esc(t('소속 삭제(모든 신청·확정본 삭제)'))}</button></div></details>`;
+  return h;
+}
+
+/* ---- 동작 ---- */
+const tmPath = (x = '') => `/orgs/${team.orgId}${x}`;
+const tmPPath = (x = '') => tmPath(`/periods/${team.periodId}${x}`);
+async function teamRefresh(){ await teamDo(async () => { team.me = await api('GET', '/me'); await teamLoadOrg(); }); renderTeam(); }
+
+async function teamApply(){
+  const p = curPeriod(), all = (team.reqs && team.reqs.all) || [];
+  if (!p) return;
+  if (!(await ask(t('{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 계속할까요?', { ym: tPeriod(p) }), { yes: t('반영') }))) return;
+  flushSave();
+  if (+state.settings.year !== p.year || +state.settings.month !== p.month){
+    state.settings.year = p.year; state.settings.month = p.month; state.settings.holidays = builtinStr(p.year, p.month);
+  }
+  const find = nm => state.people.find(x => x.name.trim() === String(nm || '').trim());
+  let n = 0; const missing = [];
+  for (const x of all){
+    const nm = x.personName || x.displayName, r = x.request, P = find(nm);
+    if (!P){ if (r) missing.push({ nm, r }); continue; }
+    P.avoid = r ? r.off.join(', ') : ''; P.wish = r ? r.want.join(', ') : ''; n++;
+  }
+  if (missing.length && await ask(t('명단에 없는 이름이 있습니다: {list}. 명단 끝에 레벨 3으로 추가할까요?', { list: missing.map(m => m.nm).join(', ') }), { yes: t('추가') })){
+    for (const m of missing){ const P = blankPerson(); P.name = m.nm; P.avoid = m.r.off.join(', '); P.wish = m.r.want.join(', '); state.people.push(P); n++; }
+  }
+  renderAll(); scheduleSave(); renderTeam();
+  toast(t('{n}명의 신청을 명단에 반영했습니다. 사전 점검을 확인하고 당직표를 생성하십시오.', { n }));
+  $('#ctrlCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+async function teamPublish(){
+  const p = curPeriod(), R = state.result;
+  if (!p) return;
+  if (!R){ toast(t('먼저 당직표를 생성하십시오.')); return; }
+  if (R.cfg.year !== p.year || R.cfg.month !== p.month){ toast(t('선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.', { a: fmtYM(R.cfg.year, R.cfg.month), b: tPeriod(p) })); return; }
+  if (!(await confirmIfStale('save'))) return;
+  if (!(await ask(t('{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.', { ym: tPeriod(p), plan: planLabel(R.rank || 1) }), { yes: t('확정·공개') }))) return;
+  const ok = await teamDo(() => api('POST', tmPPath('/schedule'), { share: encodeShare(R), publish: true }), t('확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.'));
+  if (ok) await teamRefresh();
+}
+function teamViewSched(){
+  const S = team.sched; if (!S || !S.share) return;
+  const o = curOrg(); if (o) sessionStorage.setItem('dfiDuty:teamHl', (team.org.me.personName || team.org.me.displayName || '').trim());
+  location.hash = '#s=' + S.share;   // 공유 화면(보기 전용)으로 열림. [닫고 앱 사용하기]로 돌아옴
+}
+async function teamJoin(code){
+  if (!code){ code = await ask(t('치프에게 받은 초대 코드(10자) 또는 링크를 붙여 넣으십시오.'), { input: true, placeholder: 'ABCDE23456' }); if (!code) return; }
+  code = String(code).trim().replace(/^.*\/join\//, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  const info = await teamDo(() => api('GET', '/invite/' + encodeURIComponent(code))); if (!info) return;
+  if (info.status === 'active'){ team.orgId = info.orgId; await teamRefresh(); toast(t("이미 '{org}'의 구성원입니다.", { org: info.name })); return; }
+  const name = await ask(t("'{org}'에 가입을 신청합니다. 소속에서 쓰는 이름(당직표에 나올 이름)을 입력하십시오.", { org: info.name }), { input: true, value: team.me.user.name, yes: t('다음') });
+  if (!name) return;
+  const note = await ask(t('치프에게 남길 메모(선택). 예: R2, 3월 입국'), { input: true, yes: t('가입 신청') });
+  if (note === null) return;
+  const r = await teamDo(() => api('POST', `/invite/${encodeURIComponent(code)}/join`, { displayName: name, note }), t('가입을 신청했습니다. 치프가 승인하면 휴무 희망일을 입력할 수 있습니다.'));
+  if (r){ team.orgId = r.orgId; await teamRefresh(); }
+}
+const TEAM_ACTIONS = {
+  reload: () => teamLoad(),
+  devlogin: () => { location.href = `/auth/dev-login?id=${encodeURIComponent($('#tmDevId').value)}&name=${encodeURIComponent($('#tmDevName').value || $('#tmDevId').value)}`; },
+  logout: async () => { await teamDo(() => fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' })); team.me = null; team.org = null; await teamLoad(); },
+  consent: async () => {
+    if (!$('#tmAgree').checked){ toast(t('동의 칸을 선택하십시오.')); return; }
+    if (await teamDo(() => api('POST', '/me/consent'))){ await teamLoad(); teamAfterLogin(); }
+  },
+  'rename-me': async () => {
+    const n = await ask(t('화면에 보일 내 이름'), { input: true, value: team.me.user.name }); if (!n) return;
+    if (await teamDo(() => api('PATCH', '/me', { name: n }))) await teamRefresh();
+  },
+  'delete-me': async () => {
+    const c = await ask(t("탈퇴하면 계정, 모든 소속의 신청과 구성원 기록이 바로 지워집니다. 혼자 있는 소속은 함께 지워집니다. 계속하려면 '탈퇴'라고 입력하십시오."), { input: true, yes: t('탈퇴') });
+    if (c !== '탈퇴' && c !== t('탈퇴')) { if (c != null) toast(t('입력이 맞지 않아 취소했습니다.')); return; }
+    if (await teamDo(() => api('DELETE', '/me'), t('탈퇴했습니다. 이 브라우저의 명단·설정은 그대로 남아 있습니다.'))){ team.me = null; team.orgId = null; await teamLoad(); }
+  },
+  org: async el => { team.orgId = +el.dataset.id; team.periodId = null; await teamDo(teamLoadOrg); renderTeam(); },
+  join: () => teamJoin(),
+  'new-org': async () => {
+    const name = await ask(t('새 소속 이름 (예: ○○병원 내과 전공의)'), { input: true, yes: t('다음') }); if (!name) return;
+    const dn = await ask(t('이 소속에서 쓸 내 이름(당직표에 나올 이름)'), { input: true, value: team.me.user.name, yes: t('만들기') }); if (!dn) return;
+    const r = await teamDo(() => api('POST', '/orgs', { name, displayName: dn }), t('소속을 만들었습니다. [구성원 관리]의 초대 링크를 구성원에게 보내십시오.'));
+    if (r){ team.orgId = r.id; await teamRefresh(); }
+  },
+  leave: async () => {
+    const o = curOrg(); if (!o) return;
+    if (!(await ask(t("'{org}'에서 나갑니다. 이 소속의 내 신청이 지워집니다.", { org: o.name }), { yes: t('나가기') }))) return;
+    if (await teamDo(() => api('POST', tmPath('/leave')))){ team.orgId = null; await teamRefresh(); }
+  },
+  period: async el => { team.periodId = +el.dataset.id; await teamDo(teamLoadPeriod); renderTeam(); },
+  'new-period': async () => {
+    const ps = team.org.periods; let y, m;
+    if (ps.length){ const l = ps[0]; y = l.month === 12 ? l.year + 1 : l.year; m = l.month === 12 ? 1 : l.month + 1; } else ({ y, m } = nextMonth());
+    const ym = await ask(t('신청 받을 연월 (YYYY-MM)'), { input: true, value: `${y}-${pad2(m)}`, yes: t('다음') }); if (!ym) return;
+    const mt = /^(\d{4})-(\d{1,2})$/.exec(ym.trim()); if (!mt){ toast(t('YYYY-MM 형식으로 입력하십시오.')); return; }
+    y = +mt[1]; m = +mt[2];
+    const pd = new Date(y, m - 2, 15), def = `${pd.getFullYear()}-${pad2(pd.getMonth() + 1)}-15`;
+    const dl = await ask(t('마감일 (YYYY-MM-DD, 비우면 치프가 마감할 때까지)'), { input: true, value: def, yes: t('열기') }); if (dl === null) return;
+    const r = await teamDo(() => api('POST', tmPath('/periods'), { year: y, month: m, deadline: dl.trim() || null }), t('{ym} 신청을 열었습니다. 구성원에게 알려 주십시오.', { ym: fmtYM(y, m) }));
+    if (r){ team.periodId = r.id; await teamRefresh(); }
+  },
+  mode: el => { team.mode = el.dataset.m; renderTeam(); },
+  day: el => {
+    const d = +el.dataset.d, pk = team.pick; pk.off.delete(d); pk.want.delete(d);
+    const was = el.classList.contains(team.mode);
+    if (team.mode !== 'clear' && !was) pk[team.mode].add(d);
+    pk.note = ($('#tmNote') || {}).value || pk.note; pk.dirty = true; renderTeam();
+  },
+  submit: async () => {
+    const pk = team.pick, note = ($('#tmNote') || {}).value || '';
+    const ok = await teamDo(() => api('PUT', tmPPath('/requests/me'), { off: [...pk.off].sort((a, b) => a - b), want: [...pk.want].sort((a, b) => a - b), note }), t('제출했습니다. 마감 전까지 고칠 수 있습니다.'));
+    if (ok){ await teamDo(teamLoadPeriod); renderTeam(); }
+  },
+  'view-sched': () => teamViewSched(),
+  check: async el => { if (await teamDo(() => api('POST', tmPPath(`/requests/${el.dataset.id}/check`)))){ await teamDo(teamLoadPeriod); renderTeam(); } },
+  close: async () => { if (await teamDo(() => api('PATCH', tmPPath(), { status: 'closed' }), t('신청을 마감했습니다.'))) await teamRefresh(); },
+  reopen: async () => { if (await teamDo(() => api('PATCH', tmPPath(), { status: 'open' }), t('신청을 다시 열었습니다.'))) await teamRefresh(); },
+  deadline: async () => {
+    const p = curPeriod(); const dl = await ask(t('마감일 (YYYY-MM-DD, 비우면 치프가 마감할 때까지)'), { input: true, value: p.deadline || '' }); if (dl === null) return;
+    if (await teamDo(() => api('PATCH', tmPPath(), { deadline: dl.trim() || null }))) await teamRefresh();
+  },
+  'del-period': async () => {
+    const p = curPeriod();
+    if (!(await ask(t('{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.', { ym: tPeriod(p) }), { yes: t('삭제') }))) return;
+    if (await teamDo(() => api('DELETE', tmPPath()))){ team.periodId = null; await teamRefresh(); }
+  },
+  apply: () => teamApply(),
+  publish: () => teamPublish(),
+  'copy-invite': () => copyText($('#tmInvite').value),
+  rotate: async () => {
+    if (!(await ask(t('새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.'), { yes: t('변경') }))) return;
+    if (await teamDo(() => api('POST', tmPath('/invite')))) await teamRefresh();
+  },
+  approve: async el => {
+    const m = team.org.members.find(x => x.id === +el.dataset.id); if (!m) return;
+    const pn = await ask(t("'{name}' 승인: 명단(프로필)에서 이 사람의 이름을 확인하십시오. 신청을 명단에 반영할 때 이 이름으로 찾습니다.", { name: m.displayName }), { input: true, value: m.displayName, yes: t('승인하기') });
+    if (!pn) return;
+    if (await teamDo(() => api('POST', tmPath(`/members/${m.id}`), { action: 'approve', personName: pn }), t('승인했습니다.'))) await teamRefresh();
+  },
+  reject: async el => {
+    const m = team.org.members.find(x => x.id === +el.dataset.id); if (!m) return;
+    if (!(await ask(t("'{name}'의 가입 신청을 거절합니다.", { name: m.displayName }), { yes: t('거절') }))) return;
+    if (await teamDo(() => api('POST', tmPath(`/members/${m.id}`), { action: 'reject' }))) await teamRefresh();
+  },
+  link: async el => {
+    const m = team.org.members.find(x => x.id === +el.dataset.id); if (!m) return;
+    const pn = await ask(t("'{name}'의 명단 이름", { name: m.displayName }), { input: true, value: m.personName || m.displayName }); if (pn === null) return;
+    if (await teamDo(() => api('POST', tmPath(`/members/${m.id}`), { action: 'link', personName: pn }))) await teamRefresh();
+  },
+  role: async el => {
+    const m = team.org.members.find(x => x.id === +el.dataset.id); if (!m) return;
+    const role = el.dataset.role;
+    if (!(await ask(role === 'chief' ? t("'{name}'을(를) 치프로 지정합니다. 치프는 모든 신청을 보고 승인·확정할 수 있습니다.", { name: m.displayName }) : t("'{name}'을(를) 구성원으로 바꿉니다.", { name: m.displayName })))) return;
+    if (await teamDo(() => api('POST', tmPath(`/members/${m.id}`), { action: 'role', role }))) await teamRefresh();
+  },
+  remove: async el => {
+    const m = team.org.members.find(x => x.id === +el.dataset.id); if (!m) return;
+    if (!(await ask(t("'{name}'을(를) 소속에서 내보냅니다. 이 사람의 신청도 지워집니다.", { name: m.displayName }), { yes: t('내보내기') }))) return;
+    if (await teamDo(() => api('POST', tmPath(`/members/${m.id}`), { action: 'remove' }))) await teamRefresh();
+  },
+  'save-prof': async () => {
+    flushSave();
+    if (!(await ask(t('지금 명단·설정({n}명)을 소속 서버에 저장합니다. 다른 치프가 [서버 명단 불러오기]로 받을 수 있습니다.', { n: state.people.length }), { yes: t('저장') }))) return;
+    const r = await teamDo(() => api('PUT', tmPath('/profile'), { data: serialize() }), t('서버에 저장했습니다.'));
+    if (r) team.prof = { updatedAt: r.updatedAt, updatedBy: team.me.user.name }, renderTeam();
+  },
+  'load-prof': async () => {
+    const r = await teamDo(() => api('GET', tmPath('/profile'))); if (!r) return;
+    if (!r.data){ toast(t('서버에 저장된 명단이 없습니다.')); return; }
+    const name = team.org.name;
+    if (!(await ask(t("서버 명단({n}명, {time} · {who})을 이 브라우저의 '{name}' 프로필로 불러옵니다. 같은 이름의 프로필이 있으면 바뀝니다.", { n: r.data.p.length, time: fmtDateTime(new Date(r.updatedAt)), who: r.updatedBy, name }), { yes: t('불러오기') }))) return;
+    flushSave(); deserialize(r.data); state.profile = name; Store.setLast(name); clearResults(); saveNow(); renderAll();
+    team.prof = { updatedAt: r.updatedAt, updatedBy: r.updatedBy }; renderTeam();
+    toast(t("'{name}' 프로필을 불러왔습니다.", { name }));
+  },
+  'rename-org': async () => {
+    const n = await ask(t('소속 이름'), { input: true, value: team.org.name }); if (!n) return;
+    if (await teamDo(() => api('PATCH', tmPath(), { name: n }))) await teamRefresh();
+  },
+  'del-org': async () => {
+    const c = await ask(t("'{org}'과(와) 모든 신청·확정본·구성원 기록을 지웁니다. 계속하려면 소속 이름을 그대로 입력하십시오.", { org: team.org.name }), { input: true, yes: t('삭제') });
+    if (c == null) return;
+    if (await teamDo(() => api('DELETE', tmPath(), { confirm: c }), t('소속을 삭제했습니다.'))){ team.orgId = null; await teamRefresh(); }
+  },
+};
+function teamAfterLogin(){
+  const q = new URLSearchParams(location.search), code = q.get('join');
+  if (code && team.me && team.me.user && team.me.user.consented){
+    q.delete('join'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    teamJoin(code);
+  }
+}
+function teamInit(){
+  if (!TEAM) return;
+  $('#teamCard').classList.remove('hidden'); $('#btnTeam').classList.remove('hidden');
+  $('#teamBody').addEventListener('click', e => {
+    const b = e.target.closest('[data-tm]'); if (!b || b.disabled) return;
+    const f = TEAM_ACTIONS[b.dataset.tm]; if (f) f(b);
+  });
+  $('#btnTeam').addEventListener('click', () => $('#teamCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  const q = new URLSearchParams(location.search);
+  if (q.has('team') || q.has('join')) setTimeout(() => $('#teamCard').scrollIntoView({ block: 'start' }), 50);
+  teamLoad().then(() => {
+    teamAfterLogin();
+    // 로그인 돌아오기 표시(team=1, login_error)는 주소에서 지웁니다(lang 은 유지)
+    const u = new URL(location.href); let ch = false;
+    for (const k of ['team', 'login_error']) if (u.searchParams.has(k)){ u.searchParams.delete(k); ch = true; }
+    if (ch) history.replaceState(history.state, '', u.toString());
+  });
+}
+
 /* ─────────────────────────── §19 초기화 ───────────────────────────
    저장소 확인 → 마지막 프로필 자동 불러오기 → 없으면 빈 상태로 시작 */
 (function init(){
@@ -8119,7 +9550,12 @@ let hideTip = () => {};                             // setupTips가 채움 (언�
     const S = decodeShare(location.hash.slice(3));
     if (S){
       state.shared = S; state.shHl = -1; state.profile = ''; renderAll();
-      document.body.classList.add('shared-mode'); renderShared(); return;
+      document.body.classList.add('shared-mode');
+      if (TEAM){   // 팀에서 [확정 당직표 보기]로 열었으면 내 이름을 강조
+        const hl = sessionStorage.getItem('dfiDuty:teamHl'); sessionStorage.removeItem('dfiDuty:teamHl');
+        if (hl) state.shHl = S.cfg.people.findIndex(p => p.name.trim() === hl);
+      }
+      renderShared(); return;
     }
     history.replaceState(null, '', location.pathname + location.search);
     setTimeout(() => toast(t('공유 링크를 읽을 수 없습니다. 링크가 잘렸는지 확인하십시오.')), 300);
@@ -8130,6 +9566,7 @@ let hideTip = () => {};                             // setupTips가 채움 (언�
   const last = Store.getLast();
   if (last && applyProfile(last, true)) toast(t("'{name}' 프로필을 불러왔습니다.", { name: last }));
   else { state.profile = ''; renderAll(); }
+  teamInit();
 })();
 </script>
 <script>

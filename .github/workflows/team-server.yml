@@ -1,0 +1,103 @@
+# 팀 모드 서버(duty.onlymarch.net) 검사와 배포 번들 게시.
+# 매 push 에서 서버 테스트를 하고 번들을 만들어 시험 실행합니다. main 에서 둘 다 통과하면
+# 번들을 team-release 가지에 커밋 하나로 올립니다. 서버는 2분마다 그 가지를 확인해 받아 갑니다(dutyteam-autodeploy.timer).
+# 서버는 빌드하지 않고, GitHub 에는 서버 비밀값이 없습니다. (본보기: marchvoca 의 ci-deploy.yml)
+name: 팀 서버 CI / 배포
+
+on:
+  push:
+    branches-ignore: [team-release]
+    paths: ['server/**', 'index.html', '.github/workflows/team-server.yml']
+  pull_request:
+    paths: ['server/**', 'index.html', '.github/workflows/team-server.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: team-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    # 서버와 같은 Ubuntu 24.04 · Node 22: 번들에 든 better-sqlite3 바이너리가 서버 Node ABI 와 맞아야 합니다.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: bash -n deploy/dutyteam && bash -n deploy/install.sh
+      - name: 번들 만들기
+        run: scripts/build-release.sh "$RUNNER_TEMP/release"
+      - name: 번들을 서버처럼 실행해 보기
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          d="$RUNNER_TEMP/data"; mkdir -p "$d"
+          cat > "$RUNNER_TEMP/env" <<ENV
+          NODE_ENV=production
+          TZ=Asia/Seoul
+          PORT=3300
+          BASE_URL=https://duty.onlymarch.net
+          DATABASE_PATH=$d/dutyteam.db
+          ENV
+          E="--env-file=$RUNNER_TEMP/env"
+          node $E src/db.js migrate
+          node $E server.js > "$RUNNER_TEMP/server.log" 2>&1 &
+          for _ in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:3300/api/health | grep -q '"ok":true'; then ok=1; break; fi
+            sleep 1
+          done
+          tail -20 "$RUNNER_TEMP/server.log"
+          [ "${ok:-}" = 1 ] || { echo "health check failed"; exit 1; }
+          curl -fsS http://127.0.0.1:3300/ | grep -q 'name="duty-team"' || { echo "index.html 없음"; exit 1; }
+          curl -fsS -o /dev/null -w "privacy %{http_code}\n" http://127.0.0.1:3300/privacy
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3300/auth/dev-login)" = 404 || { echo "운영 모드에서 개발 로그인이 열림"; exit 1; }
+          curl -sS -o /dev/null -D "$RUNNER_TEMP/h" http://127.0.0.1:3300/auth/kakao
+          grep -qi '^location: /?team=1&login_error=config' "$RUNNER_TEMP/h" || { cat "$RUNNER_TEMP/h"; echo "키 없을 때 안내 실패"; exit 1; }
+          node $E scripts/db-tool.js backup "$d/ci.db" && node $E scripts/db-tool.js stats
+          cat RELEASE
+      - name: 게시용으로 묶기
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: tar -C "$RUNNER_TEMP/release" -czf "$RUNNER_TEMP/release.tgz" .
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          name: team-release
+          path: ${{ runner.temp }}/release.tgz
+          retention-days: 3
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [bundle]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: team-publish
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: team-release
+          path: ${{ runner.temp }}
+      - name: team-release 가지에 올리기 (커밋 하나, 이력 교체)
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir rel && tar -C rel -xzf "$RUNNER_TEMP/release.tgz" && cd rel
+          git init -q -b team-release
+          git add -A -f
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "team-release ${GITHUB_SHA::7}" -m "Built from ${GITHUB_SHA} by run ${GITHUB_RUN_ID}"
+          git push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/team-release
+          echo "team-release ← ${GITHUB_SHA::7}. 서버가 2분 안에 가져가 배포합니다." >> "$GITHUB_STEP_SUMMARY"

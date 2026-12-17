@@ -1,0 +1,164 @@
+/*
+ * 팀 모드 종단 테스트 (Playwright + 개발용 팀 서버)
+ * 실행: (cd server && npm ci) && node tests/team-e2e.js
+ * 임시 DB로 server/server.js 를 DEV_LOGIN=1 로 띄우고, 치프·구성원 두 브라우저로 전체 흐름을 확인합니다.
+ *   T1 로그인 전 화면(카카오·구글·DEV) · 방문 통계 미로드 · 팀 버튼
+ *   T2 동의 → 소속 만들기 → 초대 링크
+ *   T3 구성원: /join/코드 → 로그인 → 동의 → 가입 신청(대기)
+ *   T4 치프: 승인(명단 이름) → 다음 달 열기
+ *   T5 구성원: 휴무·당직 희망 고르고 제출
+ *   T6 치프: 제출 현황·확인 표시 → 명단에 반영(없는 이름 추가) → 제외일·희망일 확인
+ *   T7 치프: 생성 → 확정·공개 → 구성원: 확정 당직표 보기(공유 화면, 내 이름 강조)
+ *   T8 다른 달 결과는 공개 거절 · 마감 뒤 구성원 제출 불가
+ *   T9 일본어 화면: 팀 영역에 한글 없음 · 서버 오류 문구 번역
+ *   T10 탈퇴(유일한 치프 보호) · 로그아웃
+ */
+const { chromium } = require('playwright');
+const { spawn } = require('child_process');
+const path = require('path'), fs = require('fs'), os = require('os');
+const ROOT = path.join(__dirname, '..');
+const PORT = 3390 + Math.floor(Math.random() * 50), BASE = `http://127.0.0.1:${PORT}`;
+const results = []; const log = (id, ok, msg = '') => { results.push({ id, ok }); console.log((ok ? 'PASS' : 'FAIL') + ' ' + id + ' — ' + msg); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+(async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dutyteam-e2e-'));
+  const srv = spawn(process.execPath, ['server.js'], { cwd: path.join(ROOT, 'server'), env: { ...process.env, NODE_ENV: 'development', DEV_LOGIN: '1', PORT: String(PORT), HOSTNAME_BIND: '127.0.0.1', STATIC_DIR: ROOT, DATA_DIR: dataDir, BASE_URL: BASE }, stdio: ['ignore', 'pipe', 'pipe'] });
+  let srvLog = ''; srv.stdout.on('data', d => srvLog += d); srv.stderr.on('data', d => srvLog += d);
+  for (let i = 0; i < 50; i++){ try { if ((await fetch(BASE + '/api/health')).ok) break; } catch(e){} await sleep(100); }
+
+  const b = await chromium.launch();
+  const mk = async (locale = 'ko-KR') => {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, locale });
+    const p = await ctx.newPage(); p.errs = []; p.reqs = [];
+    p.on('pageerror', e => p.errs.push('pageerror: ' + e.message));
+    p.on('console', m => { if (m.type() === 'error' && !/the server responded with a status of 4\d\d/.test(m.text())) p.errs.push('console: ' + m.text()); });
+    p.on('dialog', d => { p.errs.push('native dialog: ' + d.message()); d.dismiss(); });
+    p.on('request', r => p.reqs.push(r.url()));
+    return p;
+  };
+  const tb = p => p.locator('#teamBody');
+  const answer = async (p, value, yes = true) => {
+    await p.waitForSelector('#askDialog[open]');
+    if (value !== undefined) await p.fill('#askInput', value);
+    await p.click(yes ? '#askYes' : '#askNo'); await p.waitForTimeout(250);
+  };
+  const tm = (p, act, extra = '') => p.click(`#teamBody [data-tm="${act}"]${extra}`);
+  const settle = p => p.waitForTimeout(400);
+
+  const chief = await mk(), mem = await mk();
+  try {
+    // T1
+    await chief.goto(BASE + '/');
+    await chief.waitForSelector('#teamBody .tm-kakao');
+    const t1 = await chief.evaluate(() => ({ team: !document.querySelector('#teamCard').classList.contains('hidden'), btn: !document.querySelector('#btnTeam').classList.contains('hidden'),
+      google: !!document.querySelector('#teamBody .tm-google'), dev: !!document.querySelector('#tmDevId'), robots: document.querySelector('meta[name=robots]').content }));
+    const gc = chief.reqs.some(u => /goatcounter|gc\.zgo/.test(u));
+    log('T1 로그인 전: 팀 카드·버튼·카카오/구글·DEV·noindex·통계 미로드', t1.team && t1.btn && t1.google && t1.dev && /noindex/.test(t1.robots) && !gc, JSON.stringify(t1));
+
+    // T2
+    await chief.fill('#tmDevId', 'chief1'); await chief.fill('#tmDevName', '김치프'); await tm(chief, 'devlogin');
+    await chief.waitForSelector('#tmAgree');
+    await tm(chief, 'consent'); await settle(chief);
+    const noAgree = await chief.locator('#toast').textContent();
+    await chief.check('#tmAgree'); await tm(chief, 'consent');
+    await chief.waitForSelector('#teamBody [data-tm="new-org"]');
+    await tm(chief, 'new-org'); await answer(chief, '테스트병원 내과'); await answer(chief, '김치프');
+    await chief.waitForSelector('#tmInvite', { state: 'attached' });
+    const invite = await chief.inputValue('#tmInvite');
+    log('T2 동의 필수 → 소속 만들기 → 초대 링크', /동의 칸/.test(noAgree) && /\/join\/[A-Z0-9]{10}$/.test(invite) && /테스트병원 내과/.test(await tb(chief).textContent()), invite);
+
+    // T3
+    await mem.goto(invite);
+    await mem.waitForSelector('#tmDevId');
+    const keepJoin = new URL(mem.url()).searchParams.get('join');
+    await mem.fill('#tmDevId', 'mem1'); await mem.fill('#tmDevName', '이레지'); await tm(mem, 'devlogin');
+    await mem.waitForSelector('#tmAgree'); await mem.check('#tmAgree'); await tm(mem, 'consent');
+    // 동의 직후 ?join= 이 남아 있었다면 가입 대화상자가 자동으로 열림 — dev-login 은 /?team=1 로 돌아오므로 코드는 수동 입력
+    await settle(mem);
+    if (!(await mem.locator('#askDialog[open]').count())){ await tm(mem, 'join'); await answer(mem, invite); }
+    await answer(mem, '이레지'); await answer(mem, 'R2');
+    await settle(mem);
+    const t3 = await tb(mem).textContent();
+    log('T3 구성원 가입 신청 → 승인 대기', !!keepJoin && /승인 대기/.test(t3) && /가입을 신청했습니다/.test(t3), keepJoin);
+
+    // T4
+    await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="approve"]');
+    await tm(chief, 'approve'); await answer(chief, '이레지');
+    await settle(chief);
+    await tm(chief, 'new-period'); await answer(chief); await answer(chief, '');   // 기본 연월, 마감일 없음
+    await chief.waitForSelector('#teamBody .tm-grid');
+    const per = await chief.evaluate(() => team.org.periods[0]);
+    const nm = await chief.evaluate(() => nextMonth());
+    log('T4 승인 → 다음 달 열기', per && per.year === nm.y && per.month === nm.m && per.status === 'open' && /1\/2|1명|2명/.test(await tb(chief).textContent()), JSON.stringify(per));
+
+    // T5
+    await tm(mem, 'reload'); await mem.waitForSelector('#teamBody .tm-grid');
+    await tm(mem, 'day', '[data-d="3"]'); await tm(mem, 'day', '[data-d="4"]');
+    await tm(mem, 'mode', '[data-m="want"]'); await tm(mem, 'day', '[data-d="10"]'); await tm(mem, 'day', '[data-d="4"]');   // 4일은 휴무 → 당직 희망으로 바뀜
+    await mem.fill('#tmNote', '학회'); await tm(mem, 'submit'); await settle(mem);
+    const mine = await mem.evaluate(() => team.reqs.mine);
+    log('T5 휴무·당직 희망 제출', mine && JSON.stringify(mine.off) === '[3]' && JSON.stringify(mine.want) === '[4,10]' && mine.note === '학회', JSON.stringify(mine));
+
+    // T6
+    await chief.click('#btnSample'); if (await chief.locator('#askDialog[open]').count()) await answer(chief);
+    await settle(chief);
+    await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="check"]');
+    await tm(chief, 'check'); await settle(chief);
+    const checked = await chief.evaluate(() => team.reqs.all.find(x => x.displayName === '이레지').request.checkedAt);
+    await tm(chief, 'apply'); await answer(chief); await answer(chief);   // 반영 확인 → 없는 이름 추가
+    await settle(chief);
+    const t6 = await chief.evaluate(() => { const P = state.people.find(p => p.name === '이레지'); return { y: state.settings.year, m: state.settings.month, avoid: P && P.avoid, wish: P && P.wish, n: state.people.length }; });
+    log('T6 확인 표시 → 명단에 반영(없는 이름 추가)', !!checked && t6.y === nm.y && t6.m === nm.m && t6.avoid === '3' && t6.wish === '4, 10', JSON.stringify(t6));
+
+    // T7
+    await chief.click('#btnGenerate');
+    await chief.waitForFunction(() => state.result && !document.querySelector('#btnGenerate').disabled, null, { timeout: 120000 });
+    await tm(chief, 'publish'); if (await chief.locator('#askDialog[open]').count()) await answer(chief);
+    if (await chief.locator('#askDialog[open]').count()) await answer(chief);
+    await settle(chief);
+    const sched = await chief.evaluate(() => team.sched);
+    await tm(mem, 'reload'); await mem.waitForSelector('#teamBody [data-tm="view-sched"]');
+    await tm(mem, 'view-sched'); await mem.waitForSelector('body.shared-mode', { timeout: 10000 });
+    const t7 = await mem.evaluate(() => ({ hl: state.shHl, name: state.shared.cfg.people[state.shHl] && state.shared.cfg.people[state.shHl].name, team: getComputedStyle(document.querySelector('#teamCard')).display }));
+    const memDuty = await mem.evaluate(() => { const i = state.shHl, R = state.shared; return R.duty.map((d, k) => (k > 0 && (Array.isArray(d) ? d.includes(i) : d === i)) ? k : 0).filter(Boolean); });
+    log('T7 생성 → 확정·공개 → 구성원 보기(내 이름 강조, 휴무일 배정 없음)', sched && sched.published && sched.version === 1 && t7.name === '이레지' && t7.team === 'none' && !memDuty.includes(3), JSON.stringify({ t7, memDuty }));
+    await mem.click('#shExit'); await mem.waitForSelector('#teamBody .tm-grid');
+
+    // T8
+    const wrong = await chief.evaluate(async () => { const R = state.result; const keep = R.cfg.month; R.cfg.month = keep === 12 ? 1 : keep + 1;
+      const r = await fetch(`/api/orgs/${team.orgId}/periods/${team.periodId}/schedule`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ share: encodeShare(R), publish: false }) });
+      R.cfg.month = keep; return { s: r.status, j: await r.json() }; });
+    // 공개 후 기간은 published 상태 → 구성원 제출 불가
+    const late = await mem.evaluate(async () => { const r = await fetch(`/api/orgs/${team.orgId}/periods/${team.periodId}/requests/me`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ off: [1], want: [] }) }); return { s: r.status, j: await r.json() }; });
+    log('T8 다른 달 결과 거절 · 공개 뒤 제출 불가', wrong.s === 400 && wrong.j.code === 'month' && wrong.j.params && late.s === 400 && late.j.code === 'closed' && !(await mem.locator('#tmNote').count()), JSON.stringify({ wrong: wrong.j.msg, late: late.j.code }));
+
+    // T9 일본어
+    await mem.selectOption('#langSelect', 'ja'); await settle(mem);
+    const jaTxt = await mem.evaluate(() => document.querySelector('#teamCard').innerText + ' ' + [...document.querySelectorAll('#teamCard [title],#teamCard [placeholder],#btnTeam')].map(e => (e.title || '') + (e.placeholder || '') + e.textContent).join(' '));
+    const hangul = (jaTxt.match(/[가-힣]+/g) || []).filter(w => !/이레지|테스트병원|내과|김치프|학회/.test(w));
+    await tm(mem, 'leave'); await answer(mem);   // 구성원은 나갈 수 있음
+    await settle(mem);
+    log('T9 일본어: 팀 영역 한글 없음 · 구성원 나가기', hangul.length === 0 && !(await mem.evaluate(() => team.me.orgs.length)), hangul.join(','));
+
+    // T10 유일한 치프 탈퇴 보호 → (구성원이 나갔으니 혼자) 탈퇴 가능
+    await chief.selectOption('#langSelect', 'en'); await settle(chief);
+    const lastChief = await chief.evaluate(async () => {
+      // 구성원을 다시 들이기 위해 초대 → 가입 → 승인 없이 대기 상태는 '혼자' 판정에서 제외되므로 직접 오류 문구만 확인
+      return typeof tServer === 'function' ? tServer({ error: "'X'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.", msg: "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.", params: { org: 'X' } }) : '';
+    });
+    await chief.click('#teamBody .tm-acct > summary'); await tm(chief, 'delete-me'); await answer(chief, 'Delete'); await settle(chief);
+    await chief.waitForSelector('#teamBody .tm-kakao');
+    const left = await chief.evaluate(() => state.people.length);
+    log('T10 오류 문구 번역 · 탈퇴 후 로그인 화면 · 브라우저 명단 유지', /only chief of 'X'/.test(lastChief) && left > 0, lastChief);
+
+    for (const [n, p] of [['chief', chief], ['member', mem]]) log('E ' + n + ' JS 오류 없음', p.errs.length === 0, p.errs.slice(0, 3).join(' | '));
+  } catch(e){
+    log('X 예외', false, e.stack.split('\n').slice(0, 3).join(' '));
+    console.log(srvLog.slice(-2000));
+  }
+  await b.close(); srv.kill(); fs.rmSync(dataDir, { recursive: true, force: true });
+  const f = results.filter(r => !r.ok).length;
+  console.log(`\n총 ${results.length}건 · 통과 ${results.length - f} · 실패 ${f}`);
+  process.exit(f ? 1 : 0);
+})();

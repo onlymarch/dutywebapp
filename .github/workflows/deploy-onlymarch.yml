@@ -37,7 +37,7 @@ jobs:
           fi
           umask 077; mkdir -p ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/app_key; printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
-          tar -czf - --exclude=./.git --exclude=./.github --exclude=./tests -C . . | ssh -i ~/.ssh/app_key -o IdentitiesOnly=yes \
+          tar -czf - --exclude=./.git --exclude=./.github --exclude=./tests --exclude=./server -C . . | ssh -i ~/.ssh/app_key -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 "$USER_@$HOST"
           rm -f ~/.ssh/app_key
       - name: 응답 확인

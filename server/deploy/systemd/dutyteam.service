@@ -1,0 +1,25 @@
+# 당직배정 웹앱 팀 모드 (duty.onlymarch.net). Caddy 뒤 127.0.0.1:3300 에서만 듣습니다.
+[Unit]
+Description=dutyteam (duty roster team mode)
+After=network.target
+
+[Service]
+Type=simple
+User=dutyteam
+Group=dutyteam
+WorkingDirectory=/var/www/duty.onlymarch.net/current
+EnvironmentFile=/etc/dutyteam/env
+Environment=NODE_OPTIONS=--max-old-space-size=128
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=3
+MemoryMax=192M
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/dutyteam
+
+[Install]
+WantedBy=multi-user.target
