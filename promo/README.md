@@ -29,7 +29,7 @@ The vertical version opens the same `index.html` with `?vert`; only the CSS layo
 ffmpeg -y -i assets/promo-20s.mp4 -vf "fps=10,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" assets/promo-preview.gif
 ```
 
-Requires Playwright (Chromium) and ffmpeg. `qr.svg` points to https://onlymarch.github.io/dutywebapp/. The video has a stereo AAC soundtrack; the GIF preview is silent.
+Requires Playwright (Chromium) and ffmpeg. `qr.svg` points to https://onlymarch.net/app/duty/. The video has a stereo AAC soundtrack; the GIF preview is silent.
 
 ## Guide videos (English, Korean)
 

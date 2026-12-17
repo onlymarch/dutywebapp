@@ -4,11 +4,11 @@
 
 A free, single-file web app that builds a month of on-call duty rosters for doctors in seconds and scores each plan with a **Duty Fairness Index (DFI)**.
 
-**Try it now:** https://onlymarch.github.io/dutywebapp/
+**Try it now:** https://onlymarch.net/app/duty/
 
-[![20-second intro: from a messy hand-made roster to a fair plan in seconds](assets/promo-preview.gif)](https://onlymarch.github.io/dutywebapp/assets/promo-20s.mp4)
+[![20-second intro: from a messy hand-made roster to a fair plan in seconds](assets/promo-preview.gif)](https://onlymarch.net/app/duty/assets/promo-20s.mp4)
 
-▶ [Watch the 20-second intro in full HD with sound (MP4, 1080p)](https://onlymarch.github.io/dutywebapp/assets/promo-20s.mp4) · [Vertical version for Shorts/Reels (1080×1920)](https://onlymarch.github.io/dutywebapp/assets/promo-shorts-20s.mp4)
+▶ [Watch the 20-second intro in full HD with sound (MP4, 1080p)](https://onlymarch.net/app/duty/assets/promo-20s.mp4) · [Vertical version for Shorts/Reels (1080×1920)](https://onlymarch.net/app/duty/assets/promo-shorts-20s.mp4)
 
 - No install, no sign-up, no server — **your roster never leaves your browser**
 - Preferred / available / unavailable dates and weekdays, rest days after duty, monthly limits, weights
@@ -23,7 +23,7 @@ Current version: **v1.27.0** (2026-12-01)
 
 ## How to use
 
-🎬 **Short video guide** (~30 s) (with narration and soft background music; in the app, open it with the **?** button at the top or **▶ Watch the video guide** at the bottom — first-time visitors also see a short welcome bar with the video and sample data, which never returns once closed): [English](https://onlymarch.github.io/dutywebapp/assets/guide-en-30s.mp4) · [한국어](https://onlymarch.github.io/dutywebapp/assets/guide-ko-30s.mp4)
+🎬 **Short video guide** (~30 s) (with narration and soft background music; in the app, open it with the **?** button at the top or **▶ Watch the video guide** at the bottom — first-time visitors also see a short welcome bar with the video and sample data, which never returns once closed): [English](https://onlymarch.net/app/duty/assets/guide-en-30s.mp4) · [한국어](https://onlymarch.net/app/duty/assets/guide-ko-30s.mp4)
 
 1. **Settings** — Pick the target month. Choose the built-in holidays (Korea, United States or none) or type your public holidays and click them on the mini calendar. Use the sliders to set rest days after a duty (0–5) and the target DFI (50–100, in steps of 5). The number of attempts is automatic (see *Attempts* below). Under **Staff per day & levels** (collapsed by default, showing a one-line summary such as "Every day: 1 (all levels)"; expand it to change), choose for each weekday (Mon–Sun) and for public holidays how many people are on duty (1–3) and which levels can fill each slot, and name the slots (e.g. Senior / Junior). Example: weekdays = 1 from Lv1–2 + 1 from Lv3–4, weekends = 1 from any level. The default (1 per day, all levels) works exactly as before.
 2. **Staff roster** — Enter name, level, weight, monthly max, preferred dates, preferred weekdays, available dates, unavailable dates and unavailable weekdays. Write dates like `3, 15, 20~22`; ranges accept both `~` and `-`. `-5` means days 1–5 and `25-` means the 25th to the end of the month. If a range ends past the last day (e.g. `15-31` in February), it is cut at the month end. You can also pick dates on a calendar with the 📅 button.
@@ -37,7 +37,7 @@ Pick a language from the dropdown at the top of the page: **English · 한국어
 
 - The whole interface switches instantly, including tooltips, dialogs, the print sheet and CSV.
 - On first visit the app follows your browser's language (English if it is not one of the six). After that, your choice is remembered in this browser.
-- Each language also has its own link, e.g. [`?lang=en`](https://onlymarch.github.io/dutywebapp/?lang=en) or [`?lang=ko`](https://onlymarch.github.io/dutywebapp/?lang=ko); the address follows the language you pick, so a shared link opens in the same language.
+- Each language also has its own link, e.g. [`?lang=en`](https://onlymarch.net/app/duty/?lang=en) or [`?lang=ko`](https://onlymarch.net/app/duty/?lang=ko); the address follows the language you pick, so a shared link opens in the same language.
 - Names and other text you type are never translated. Built-in holidays are chosen separately from the language: Korea (default in Korean), United States (default for US browsers) or none (the holiday field starts empty each month).
 
 ## For US programs (ACGME)

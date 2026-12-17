@@ -2,7 +2,7 @@
 
 > Free web app that builds fair monthly on-call (call) schedules — duty rosters, rotas, 당직표 — for doctors, residents and nurses in seconds. No install, no sign-up, no server: all data is processed locally in the browser. Interface in Korean, English, Japanese, Chinese (Simplified), French and Spanish.
 
-- App: https://onlymarch.github.io/dutywebapp/ (language links: ?lang=ko, ?lang=en, ?lang=ja, ?lang=zh, ?lang=fr, ?lang=es)
+- App: https://onlymarch.net/app/duty/ (language links: ?lang=ko, ?lang=en, ?lang=ja, ?lang=zh, ?lang=fr, ?lang=es)
 - Source code and full documentation: https://github.com/onlymarch/dutywebapp (MIT License)
 - Contact: onlymarch+dutyweb@gmail.com
 
@@ -28,8 +28,8 @@
 
 ## Guides
 
-- Video guide (English, ~33 s): https://onlymarch.github.io/dutywebapp/assets/guide-en-30s.mp4
-- Video guide (Korean, ~35 s): https://onlymarch.github.io/dutywebapp/assets/guide-ko-30s.mp4
+- Video guide (English, ~33 s): https://onlymarch.net/app/duty/assets/guide-en-30s.mp4
+- Video guide (Korean, ~35 s): https://onlymarch.net/app/duty/assets/guide-ko-30s.mp4
 - README (English): https://github.com/onlymarch/dutywebapp/blob/main/README.md
 - README (한국어): https://github.com/onlymarch/dutywebapp/blob/main/README.ko.md
 
