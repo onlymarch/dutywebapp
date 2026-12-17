@@ -98,7 +98,7 @@ Grades: S ≥ 90, A ≥ 80, B ≥ 70, C < 70. Hover (or tap) the ⓘ marks and m
 A separate address for chiefs and members working together: **https://duty.onlymarch.net** (live since 2026-12-17), also linked as **[👥 Use as a team]** at the bottom of the public site. It uses the same `index.html`; the **👥 Team** panel appears only when the team server marks the page.
 
 1. The chief signs in with Kakao or Google, agrees to the privacy terms and creates a **group**.
-2. In **[Members]**, the chief adds members' names — several at once, separated by commas. Optional `[level,weight,monthly max]` after a name sets work conditions (e.g. `Alex Kim[1,1.2,8], Sam Lee[2], Jo Park`). Names can also be imported from the staff list.
+2. In **[Members]**, the chief adds members' names — several at once, separated by commas. Optional `[level,weight,monthly max]` after a name sets work conditions (e.g. `Alex Kim[1,1.2,8], Sam Lee[2], Jo Park`). Names can also be imported from the staff list and reordered by dragging the ⠿ handle.
 3. The chief sets per-person **limits** for day-off and call requests (max days per month; blank = no limit).
 4. Members can ask to join in two ways:
    - **Invite link** from the chief: sign in and enter a name. It doesn't have to be on the list; it is added when the chief approves.

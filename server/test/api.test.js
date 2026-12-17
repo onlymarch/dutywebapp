@@ -46,7 +46,7 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const add = await chief.post(`/api/orgs/${orgId}/people`, { names: ['이전공A', '박레지', '이전공A', ' '] }); assert.equal(add.body.added, 2);
     const tk = await mem.post(`/api/orgs/${orgId}/join`, { displayName: '김치프' }); assert.equal(tk.body.code, 'taken');
     const tk2 = await mem.post(`/api/invite/${code}/join`, { displayName: '김치프' }); assert.equal(tk2.body.code, 'taken');   // 초대 코드로도 남이 쓴 이름은 불가
-    const j = await mem.post(`/api/orgs/${orgId}/join`, { displayName: '이전공a', note: 'R2' }); assert.equal(j.body.status, 'pending'); assert.equal(j.body.listed, true);
+    const j = await mem.post(`/api/orgs/${orgId}/join`, { displayName: ' 이전 공 a ', note: 'R2' });   // 띄어쓰기·대소문자 무관 assert.equal(j.body.status, 'pending'); assert.equal(j.body.listed, true);
     const before = await mem.get(`/api/orgs/${orgId}`); assert.equal(before.status, 404); // 승인 전에는 못 봄
     const o = await chief.get(`/api/orgs/${orgId}`);
     const p = o.body.members.find(x => x.status === 'pending'); memberId = p.id; assert.equal(p.note, 'R2');
@@ -236,4 +236,28 @@ test('초대 코드로는 명단에 없는 이름도 신청, 승인하면 명단
   assert.deepEqual((await a.get(`/api/org-search?q=${encodeURIComponent('외과')}`)).body, []);
   assert.equal((await a.post(`/api/orgs/${orgId}/join`, { displayName: '치프' })).status, 404);
   assert.equal((await chief.get(`/api/orgs/${orgId}`)).body.name, '외과 전공의');
+});
+
+test('구성원 명단 순서 바꾸기', async (t) => {
+  const s = await startServer();
+  t.after(s.close);
+  const chief = await client(s.base).loginConsent('c', '치프');
+  const orgId = (await chief.post('/api/orgs', { name: '순서', displayName: '치프' })).body.id;
+  await chief.post(`/api/orgs/${orgId}/people`, { names: ['가', '나', '다'] });
+  const ids = (await chief.get(`/api/orgs/${orgId}`)).body.people.map(x => x.id);
+  assert.equal((await chief.post(`/api/orgs/${orgId}/people/order`, { ids: ids.slice(1) })).body.code, 'stale');
+  assert.equal((await chief.post(`/api/orgs/${orgId}/people/order`, { ids: [ids[3], ids[0], ids[2], ids[1]] })).status, 200);
+  assert.deepEqual((await chief.get(`/api/orgs/${orgId}`)).body.people.map(x => x.name), ['다', '치프', '나', '가']);
+  await chief.post(`/api/orgs/${orgId}/people`, { names: ['라'] });   // 새 이름은 맨 아래
+  assert.deepEqual((await chief.get(`/api/orgs/${orgId}`)).body.people.map(x => x.name), ['다', '치프', '나', '가', '라']);
+});
+
+test('이름의 띄어쓰기: 한글은 지우고 영문은 한 칸으로', async (t) => {
+  const s = await startServer();
+  t.after(s.close);
+  const chief = await client(s.base).loginConsent('c', '치프');
+  const orgId = (await chief.post('/api/orgs', { name: '띄어쓰기', displayName: '김 치프' })).body.id;
+  await chief.post(`/api/orgs/${orgId}/people`, { names: ['홍 길 동[2]', 'Alex   Kim', '이 영희'] });
+  assert.deepEqual((await chief.get(`/api/orgs/${orgId}`)).body.people.map(x => x.name + (x.level || '')), ['김치프', '홍길동2', 'Alex Kim', '이영희']);
+  const dup = await chief.post(`/api/orgs/${orgId}/people`, { names: ['홍길동'] }); assert.equal(dup.body.added, 0);
 });

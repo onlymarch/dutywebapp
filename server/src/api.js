@@ -9,6 +9,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const L = config.limits;
   const q = (sql) => db.prepare(sql);
   const now = () => Date.now();
+  // 사람 이름: 한글이 들어 있으면 띄어쓰기를 모두 지움('홍 길동' → '홍길동'), 아니면 여러 칸을 한 칸으로(영문 이름 보존)
+  const personName = (v, max = L.nameChars) => { const x = cleanText(v, max); return /[가-힣]/.test(x) ? x.replace(/\s+/g, '') : x; };
   const h = fn => (req, res, next) => { try { const out = fn(req, res); if (out !== undefined) res.json(out); } catch (e) { next(e); } };
   const intParam = (v) => { const n = Number(v); if (!Number.isInteger(n) || n <= 0) throw new HttpError(404, '찾을 수 없습니다.'); return n; };
 
@@ -33,6 +35,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     editable: p.status === 'open' && (!p.deadline || todayKST() <= p.deadline) });
   // 치프가 등록한 구성원 명단(가입 가능한 이름)과 사람별 신청 한도
   const personOf = memberId => q('SELECT * FROM org_people WHERE member_id = ?').get(memberId);
+  const nextSort = orgId => (q('SELECT MAX(sort) m FROM org_people WHERE org_id = ?').get(orgId).m || 0) + 1;
   const peopleCount = orgId => q('SELECT COUNT(*) n FROM org_people WHERE org_id = ?').get(orgId).n;
   const releasePerson = memberId => q('UPDATE org_people SET member_id = NULL WHERE member_id = ?').run(memberId);
   const limitVal = v => {
@@ -47,8 +50,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const parseName = v => {
     const raw = cleanText(v, L.nameChars + 20);
     const m = /^(.*?)\s*[\[［]\s*([\d.]*)\s*(?:[,，]\s*([\d.]*)\s*)?(?:[,，]\s*([\d.]*)\s*)?[\]］]$/.exec(raw);
-    if (!m || !(m[2] || m[3] || m[4]) || !cleanText(m[1], L.nameChars)) return { name: cleanText(raw, L.nameChars) };
-    const out = { name: cleanText(m[1], L.nameChars) };
+    if (!m || !(m[2] || m[3] || m[4]) || !personName(m[1])) return { name: personName(raw) };
+    const out = { name: personName(m[1]) };
     if (m[2]) out.level = levelVal(m[2]);
     if (m[3]) out.weight = weightVal(m[3]);
     if (m[4]) out.maxDuty = maxVal(m[4]);
@@ -137,7 +140,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   // ---------- 소속 ----------
   r.post('/orgs', auth.requireConsent, h(req => {
     const name = cleanText(req.body && req.body.name, 60);
-    const displayName = cleanText(req.body && req.body.displayName, L.nameChars) || req.user.name;
+    const displayName = personName(req.body && req.body.displayName) || personName(req.user.name);
     if (!name) throw new HttpError(400, '소속 이름을 입력하십시오.');
     const n = q("SELECT COUNT(*) n FROM memberships WHERE user_id = ? AND role = 'chief' AND status = 'active'").get(req.user.id).n;
     if (n >= L.orgsPerUser) throw new HttpError(400, '치프로 있는 소속은 최대 {n}개입니다.', null, { n: L.orgsPerUser });
@@ -147,7 +150,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       q("INSERT INTO memberships (org_id, user_id, role, status, display_name, person_name, created_at, decided_at) VALUES (?, ?, 'chief', 'active', ?, ?, ?, ?)")
         .run(id, req.user.id, displayName, displayName, now(), now());
       const mid = q('SELECT id FROM memberships WHERE org_id = ? AND user_id = ?').get(id, req.user.id).id;
-      q('INSERT INTO org_people (org_id, name, member_id, created_at) VALUES (?, ?, ?, ?)').run(id, displayName, mid, now());
+      q('INSERT INTO org_people (org_id, name, member_id, sort, created_at) VALUES (?, ?, ?, 1, ?)').run(id, displayName, mid, now());
       audit(req, 'org.create', { orgId: id, data: { name } });
     })();
     return { id: Number(id) };
@@ -165,7 +168,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
         .map(x => ({ id: x.id, role: x.role, status: x.status, displayName: x.display_name, personName: x.person_name, note: x.note || '', requestedAt: x.created_at, provider: x.provider, me: x.uid === req.user.id }));
       out.people = q(`SELECT p.*, m.status mstatus, m.role mrole, u.provider, (m.user_id = ?) isme FROM org_people p
                       LEFT JOIN memberships m ON m.id = p.member_id LEFT JOIN users u ON u.id = m.user_id
-                      WHERE p.org_id = ? ORDER BY p.id`).all(req.user.id, org.id).map(personOut);
+                      WHERE p.org_id = ? ORDER BY p.sort, p.id`).all(req.user.id, org.id).map(personOut);
       for (const x of out.members) { const pp = out.people.find(y => y.memberId === x.id); x.personId = pp ? pp.id : null; }
     }
     return out;
@@ -216,7 +219,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   //   소속 찾기: 치프가 명단에 미리 등록한(아직 아무도 쓰지 않은) 이름이어야 신청 가능
   //   어느 경로든 치프가 승인해야 구성원이 됩니다(이름만 알면 남을 사칭할 수 있으므로).
   function joinOrg(req, org, { listedOnly }) {
-    const displayName = cleanText(req.body && req.body.displayName, L.nameChars);
+    const displayName = personName(req.body && req.body.displayName);
     const note = cleanText(req.body && req.body.note, L.noteChars);
     if (!displayName) throw new HttpError(400, '소속에서 쓰는 이름(명단의 이름)을 입력하십시오.');
     const cnt = q("SELECT COUNT(*) n FROM memberships WHERE org_id = ? AND status IN ('active','pending')").get(org.id).n;
@@ -277,7 +280,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
         const same = q('SELECT * FROM org_people WHERE org_id = ? AND name = ?').get(org.id, t.display_name);
         if (same && same.member_id) throw new HttpError(409, "'{name}'(으)로는 이미 다른 계정이 가입했습니다. 본인이 맞으면 치프에게 알리십시오.", 'taken', { name: same.name });
         if (!same && peopleCount(org.id) >= L.membersPerOrg) throw new HttpError(400, '명단은 최대 {n}명입니다.', null, { n: L.membersPerOrg });
-        const pid = same ? same.id : q('INSERT INTO org_people (org_id, name, created_at) VALUES (?, ?, ?)').run(org.id, t.display_name, now()).lastInsertRowid;
+        const pid = same ? same.id : q('INSERT INTO org_people (org_id, name, sort, created_at) VALUES (?, ?, ?, ?)').run(org.id, t.display_name, nextSort(org.id), now()).lastInsertRowid;
         q('UPDATE org_people SET member_id = ? WHERE id = ?').run(t.id, pid);
         P = personOf(t.id);
       }
@@ -338,12 +341,23 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
           continue;
         }
         if (peopleCount(org.id) >= L.membersPerOrg) throw new HttpError(400, '명단은 최대 {n}명입니다.', null, { n: L.membersPerOrg });
-        const id = q('INSERT INTO org_people (org_id, name, created_at) VALUES (?, ?, ?)').run(org.id, it.name, now()).lastInsertRowid;
+        const id = q('INSERT INTO org_people (org_id, name, sort, created_at) VALUES (?, ?, ?, ?)').run(org.id, it.name, nextSort(org.id), now()).lastInsertRowid;
         setAttrs(id, it); added++;
       }
     })();
     audit(req, 'people.add', { orgId: org.id, data: { added, leveled } });
     return { ok: true, added, skipped: items.length - added, leveled };
+  }));
+  // 치프: 명단 순서 바꾸기. ids 는 이 소속 명단의 모든 id 를 원하는 순서로
+  r.post('/orgs/:orgId/people/order', auth.requireConsent, h(req => {
+    const { org } = orgFor(req, { chief: true });
+    const ids = (req.body && req.body.ids) || [];
+    const have = q('SELECT id FROM org_people WHERE org_id = ?').all(org.id).map(x => x.id);
+    if (!Array.isArray(ids) || ids.length !== have.length || new Set(ids).size !== ids.length || !ids.every(i => have.includes(i)))
+      throw new HttpError(400, '명단이 바뀌었습니다. 새로 고친 뒤 다시 하십시오.', 'stale');
+    db.transaction(() => ids.forEach((id, i) => q('UPDATE org_people SET sort = ? WHERE id = ?').run(i + 1, id)))();
+    audit(req, 'people.order', { orgId: org.id, data: { n: ids.length } });
+    return { ok: true };
   }));
   r.post('/orgs/:orgId/people/limits', auth.requireConsent, h(req => {
     const { org } = orgFor(req, { chief: true });
@@ -451,13 +465,14 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     // 제출 현황: 모든 구성원이 누가 냈는지는 볼 수 있음(날짜·메모는 치프만)
     out.board = q(`SELECT COALESCE(m.person_name, m.display_name) name, (r.updated_at IS NOT NULL) done, (m.user_id = ?) me FROM memberships m
                    LEFT JOIN requests r ON r.user_id = m.user_id AND r.period_id = ?
-                   WHERE m.org_id = ? AND m.status = 'active' ORDER BY name`).all(req.user.id, p.id, org.id)
+                   LEFT JOIN org_people op ON op.member_id = m.id
+                   WHERE m.org_id = ? AND m.status = 'active' ORDER BY op.sort IS NULL, op.sort, name`).all(req.user.id, p.id, org.id)
       .map(x => ({ name: x.name, done: !!x.done, me: !!x.me }));
     if (m.role === 'chief') {
       out.all = q(`SELECT m.id memberId, m.display_name, m.person_name, m.role, op.off_max, op.want_max, op.level, op.weight, op.max_duty, r.* FROM memberships m
                    LEFT JOIN requests r ON r.user_id = m.user_id AND r.period_id = ?
                    LEFT JOIN org_people op ON op.member_id = m.id
-                   WHERE m.org_id = ? AND m.status = 'active' ORDER BY m.display_name`).all(p.id, org.id)
+                   WHERE m.org_id = ? AND m.status = 'active' ORDER BY op.sort IS NULL, op.sort, m.display_name`).all(p.id, org.id)
         .map(x => ({ memberId: x.memberId, displayName: x.display_name, personName: x.person_name, role: x.role, level: x.level, weight: x.weight, maxDuty: x.max_duty, offMax: x.off_max, wantMax: x.want_max, request: x.updated_at ? reqOut(x) : null }));
     }
     return out;

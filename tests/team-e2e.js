@@ -87,10 +87,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const notListed = await mem.locator('#toast').textContent();   // 치프가 명단에 등록하기 전에는 찾기로 가입 불가
     // 치프: 구성원 명단에 이름 등록
     await tm(chief, 'add-names'); await answer(chief, '이레지[2,1.5,7], 박인턴'); await settle(chief);
+    // 구성원 명단: 박인턴(3번째)을 끌어 이레지(2번째) 위로 → 서버에 저장 → 다시 불러와도 유지 → 원래대로
+    const dragTo = async (fromIdx, toIdx) => {
+      await chief.evaluate(() => { const d = document.querySelector('#teamBody details.tm-box'); if (d) d.open = true; });
+      const h = await chief.locator('#tmPeople .drag-h').nth(fromIdx).boundingBox(), r = await chief.locator('#tmPeople tbody tr').nth(toIdx).boundingBox();
+      await chief.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await chief.mouse.down();
+      await chief.mouse.move(h.x + 5, r.y + r.height * 0.3, { steps: 8 }); await chief.mouse.move(h.x + 5, r.y + r.height * 0.2, { steps: 2 }); await chief.mouse.up();
+      await settle(chief);
+    };
+    await dragTo(2, 1);
+    await tm(chief, 'reload'); await settle(chief);
+    const pOrder = await chief.evaluate(() => team.org.people.map(x => x.name).join(','));
+    await dragTo(2, 1); await settle(chief);
     const ppl = await chief.evaluate(() => team.org.people.map(x => x.name + (x.level || '') + ':' + (x.status || '-')).join(','));
     await findJoin('테스트', '이레지');
     const t3 = await tb(mem).textContent();
-    log('T3 소속 찾기: 명단에 없는 이름 거절 → 치프가 이름[조건] 등록 → 가입 신청(승인 대기)', !!keepJoin && /명단에 없습니다/.test(notListed) && ppl === '김치프:active,이레지2:-,박인턴:-' && /승인 대기/.test(t3) && /가입을 신청했습니다/.test(t3), JSON.stringify({ keepJoin, notListed, ppl }));
+    log('T3 소속 찾기: 명단에 없는 이름 거절 → 치프가 이름[조건] 등록·끌어서 순서 바꾸기 → 가입 신청(승인 대기)', !!keepJoin && /명단에 없습니다/.test(notListed) && ppl === '김치프:active,이레지2:-,박인턴:-' && pOrder === '김치프,박인턴,이레지' && /승인 대기/.test(t3) && /가입을 신청했습니다/.test(t3), JSON.stringify({ keepJoin, notListed, ppl, pOrder }));
 
     // T4
     await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="approve"]');
