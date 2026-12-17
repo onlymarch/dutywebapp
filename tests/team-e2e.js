@@ -8,7 +8,7 @@
  *   T4 치프: 승인(명단 이름) → 다음 달 열기
  *   T5 구성원: 휴무·당직 희망 고르고 제출
  *   T6 치프: 제출 현황·확인 표시 → 명단에 반영(없는 이름 추가) → 제외일·희망일 확인
- *   T7 치프: 생성 → 확정·공개 → 구성원: 확정 당직표 보기(공유 화면, 내 이름 강조)
+ *   T7 치프: 생성 → 확정·공개 → 구성원: 확정 당직표 보기(공유 화면, 내 이름 강조), T7b 링크 복사
  *   T8 다른 달 결과는 공개 거절 · 마감 뒤 구성원 제출 불가
  *   T9 일본어 화면: 팀 영역에 한글 없음 · 서버 오류 문구 번역
  *   T10 탈퇴(유일한 치프 보호) · 로그아웃
@@ -168,6 +168,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const t7 = await mem.evaluate(() => ({ hl: state.shHl, name: state.shared.cfg.people[state.shHl] && state.shared.cfg.people[state.shHl].name, team: getComputedStyle(document.querySelector('#teamCard')).display }));
     const memDuty = await mem.evaluate(() => { const i = state.shHl, R = state.shared; return R.duty.map((d, k) => (k > 0 && (Array.isArray(d) ? d.includes(i) : d === i)) ? k : 0).filter(Boolean); });
     log('T7 생성 → 확정·공개 → 구성원 보기(내 이름 강조, 휴무일 배정 없음)', sched && sched.published && sched.version === 1 && t7.name === '이레지' && t7.team === 'none' && !memDuty.includes(3), JSON.stringify({ t7, memDuty }));
+    // T7b 공유받은 당직표 [🔗 링크 복사] → 주소의 #s=… 그대로, 공유 화면으로 다시 열림
+    await mem.evaluate(() => { window.__cp = ''; navigator.clipboard.writeText = v => { window.__cp = v; return Promise.resolve(); }; });
+    await mem.click('#shCopy'); await mem.waitForFunction(() => window.__cp, null, { timeout: 5000 });
+    const cp = await mem.evaluate(() => ({ url: window.__cp, hash: location.hash, base: location.origin + location.pathname }));
+    log('T7b 공유받은 당직표 링크 복사', cp.url === cp.base + cp.hash && cp.hash === '#s=' + sched.share, cp.url.slice(0, 80));
     await mem.click('#shExit'); await mem.waitForSelector('#tmOpenReq');
 
     // T8
