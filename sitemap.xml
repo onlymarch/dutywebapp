@@ -13,14 +13,14 @@
     <video:video>
       <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-en-thumb.jpg</video:thumbnail_loc>
       <video:title>Duty Roster Generator — video guide</video:title>
-      <video:description>Five steps to a fair call schedule: settings, staff, generate, compare and swap, print or save.</video:description>
+      <video:description>Three steps to a fair call schedule: month and rules, staff, then generate, compare, swap and print.</video:description>
       <video:content_loc>https://onlymarch.net/app/duty/assets/guide-en-30s.mp4</video:content_loc>
       <video:duration>33</video:duration>
     </video:video>
     <video:video>
       <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-ko-thumb.jpg</video:thumbnail_loc>
       <video:title>당직배정 웹앱 사용법 영상</video:title>
-      <video:description>다섯 단계로 공정한 당직표 만들기: 설정, 근무자 입력, 생성, 비교·교체, 출력·저장.</video:description>
+      <video:description>세 단계로 공정한 당직표 만들기: 기간·규칙, 근무자, 당직표 생성·비교·교체·출력.</video:description>
       <video:content_loc>https://onlymarch.net/app/duty/assets/guide-ko-30s.mp4</video:content_loc>
       <video:duration>35</video:duration>
     </video:video>
@@ -38,7 +38,7 @@
     <video:video>
       <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-ko-thumb.jpg</video:thumbnail_loc>
       <video:title>당직배정 웹앱 사용법 영상</video:title>
-      <video:description>다섯 단계로 공정한 당직표 만들기: 설정, 근무자 입력, 생성, 비교·교체, 출력·저장.</video:description>
+      <video:description>세 단계로 공정한 당직표 만들기: 기간·규칙, 근무자, 당직표 생성·비교·교체·출력.</video:description>
       <video:content_loc>https://onlymarch.net/app/duty/assets/guide-ko-30s.mp4</video:content_loc>
       <video:duration>35</video:duration>
     </video:video>
@@ -56,7 +56,7 @@
     <video:video>
       <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-en-thumb.jpg</video:thumbnail_loc>
       <video:title>Duty Roster Generator — video guide</video:title>
-      <video:description>Five steps to a fair call schedule: settings, staff, generate, compare and swap, print or save.</video:description>
+      <video:description>Three steps to a fair call schedule: month and rules, staff, then generate, compare, swap and print.</video:description>
       <video:content_loc>https://onlymarch.net/app/duty/assets/guide-en-30s.mp4</video:content_loc>
       <video:duration>33</video:duration>
     </video:video>

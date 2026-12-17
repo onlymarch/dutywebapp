@@ -29,9 +29,9 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#0b1022;font-fam
 .cap .s{font-size:28px;color:#c9d3f2;margin-top:8px;padding-left:72px;line-height:1.35}
 /* 단계 표시 (오른쪽 아래) */
 #steps{position:absolute;right:70px;bottom:126px;display:flex;gap:10px}   /* 자막 제목 줄 오른쪽 */
-#steps span{font-size:20px;font-weight:700;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#9aa6c9}
+#steps span{white-space:nowrap;font-size:20px;font-weight:700;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#9aa6c9}
 #steps span b{display:none}
-.stepon{position:absolute;opacity:0;font-size:20px;font-weight:800;padding:9px 16px;border-radius:999px;background:#2f5bea;border:1px solid #9db4ff;color:#fff}
+.stepon{white-space:nowrap;position:absolute;opacity:0;font-size:20px;font-weight:800;padding:9px 16px;border-radius:999px;background:#2f5bea;border:1px solid #9db4ff;color:#fff}
 /* 제목·마무리 카드 */
 .card{position:absolute;inset:0;background:radial-gradient(1200px 800px at 70% 30%,#16204a 0%,#0a0f22 60%,#05070f 100%);opacity:0;display:flex;flex-direction:column;justify-content:center;padding:0 160px}
 .card .k{font-size:34px;color:#38d9ff;font-weight:700;letter-spacing:1px}
@@ -66,16 +66,16 @@ const IMG = n => `guide/${LANG}/${n}.png`;
 
 /* ---------------- 문구 (영어·한국어) ---------------- */
 const TX = {
-  en: { kick: 'QUICK GUIDE', title: 'How to use', app: 'Duty Roster Generator · 5 steps',
-    steps: ['Settings', 'Staff roster', 'Generate', 'Results', 'Print & save'],
+  en: { kick: 'QUICK GUIDE', title: 'How to use', app: 'Duty Roster Generator · 3 steps',
+    steps: ['Month & rules', 'Staff', 'Schedule'],
     cap: {
       '1a': ['Pick the target month', 'Type your public holidays or click them on the mini calendar.'],
       '1b': ['Set the rules', 'Rest days after a weekday or holiday duty, and the target fairness score (DFI).'],
       '1c': ['People per day — only if needed', 'Expand to set 1–3 people per day and the levels for each slot, e.g. weekdays: senior + junior.'],
       '2a': ['Add your staff', 'Add people one by one, or load the sample to try it out.'],
-      '2b': ['Enter preferences', 'Type dates like 3, 15, 20-22 — and click weekdays to prefer or exclude them.'],
-      '2c': ['Or pick dates on a calendar', 'Choose Preferred, Available or Unavailable, then click the days.'],
-      '3a': ['Check, then generate', 'The pre-check flags conflicting input first. Then click Generate.'],
+      '2b': ['Tap a person', 'Their sheet opens: name, level, and preferred or unavailable weekdays.'],
+      '2c': ['Pick dates on a calendar', 'Choose Preferred, Available or Unavailable, then tap the days.'],
+      '3a': ['Check, then generate', 'The pre-check flags conflicting input. The Generate button is always at the bottom.'],
       '3b': ['Done in a moment', 'Hundreds to thousands of plans are tested; the summary shows how the best score improved.'],
       '4a': ['Compare the top 3 plans', 'Click a card to choose the plan you want to print.'],
       '4b': ["See anyone's duties", "Click a name to highlight that person's days — copy the list in one click."],
@@ -84,16 +84,16 @@ const TX = {
       '5a': ['Print or save', 'Print, save a printable file or CSV — and back up to JSON to move devices.'],
       '5b': ['A one-page A4 roster', 'With staff statistics — add a DFI summary, approval box or QR code if you like.'] },
     endK: 'TRY IT NOW — FREE', endH: 'Make this month’s roster', endM: 'No install · No sign-up · Your roster stays in your browser' },
-  ko: { kick: '빠른 사용 안내', title: '사용 방법', app: '당직배정 웹앱 · 5단계',
-    steps: ['설정', '근무자 명단', '생성', '결과', '출력·저장'],
+  ko: { kick: '빠른 사용 안내', title: '사용 방법', app: '당직배정 웹앱 · 3단계',
+    steps: ['기간·규칙', '근무자', '당직표'],
     cap: {
       '1a': ['대상 연월을 고릅니다', '공휴일은 자동으로 입력됩니다. 미니 달력을 눌러 추가할 수도 있습니다.'],
       '1b': ['규칙을 정합니다', '평일·휴일 당직 후 배정 제외일과 목표 공정성 점수(DFI)를 정합니다.'],
       '1c': ['하루 인원 — 필요할 때만', '펼쳐서 요일마다 1~3명과 자리별 레벨을 정합니다. 예: 평일 상급 + 하급.'],
       '2a': ['근무자를 입력합니다', '한 명씩 추가하거나, 샘플 데이터로 바로 체험해 볼 수 있습니다.'],
-      '2b': ['희망 조건을 입력합니다', '날짜는 3, 15, 20-22처럼 쓰고, 요일 버튼으로 희망·제외 요일을 고릅니다.'],
-      '2c': ['달력에서 고를 수도 있습니다', '희망·가능·제외 중 하나를 고른 뒤 날짜를 누르면 됩니다.'],
-      '3a': ['점검하고 생성합니다', '사전 점검이 입력 충돌을 먼저 알려 줍니다. 그다음 [당직표 생성]을 누릅니다.'],
+      '2b': ['사람을 누릅니다', '근무자 창에서 이름·레벨과 희망·제외 요일을 정합니다.'],
+      '2c': ['달력에서 날짜를 고릅니다', '희망·가능·제외 중 하나를 고른 뒤 날짜를 누르면 됩니다.'],
+      '3a': ['점검하고 생성합니다', '사전 점검이 입력 충돌을 알려 줍니다. [당직표 생성]은 늘 화면 아래에 있습니다.'],
       '3b': ['순식간에 완료됩니다', '수백~수천 개 안을 시험하고, 최고 점수가 어떻게 올라갔는지 요약해 보여 줍니다.'],
       '4a': ['상위 3개 안을 비교합니다', '카드를 눌러 출력할 안을 고릅니다.'],
       '4b': ['개인별 근무일을 봅니다', '이름을 누르면 그 사람의 근무일이 강조되고, 목록을 바로 복사할 수 있습니다.'],
@@ -111,8 +111,8 @@ const SHOTS = [['s1',2.6,7.6],['s2z',7.6,9.0],['s2a',9.0,10.4],['s2b',10.4,11.8]
                ['s4a',18.6,20.0],['s4b0',20.0,20.8],['s4b',20.8,22.0],['s4c',22.0,23.6],['s4d',23.6,25.2],['s5a',25.2,26.6]];
 // 자막: [키, 단계(1~5), 시작, 끝]
 const CAPS = [['1a',1,2.7,5.0],['1b',1,5.0,7.6],['2a',2,7.6,9.0],['2b',2,9.0,11.8],['2c',2,11.8,14.6],['3a',3,14.6,16.4],['3b',3,16.4,18.6],
-              ['4a',4,18.6,20.0],['4b',4,20.0,22.0],['4c',4,22.0,23.6],['4d',4,23.6,25.2],['5a',5,25.2,26.6],['5b',5,26.6,28.4]];
-const STEP_T = [[1,2.6,7.6],[2,7.6,14.6],[3,14.6,18.6],[4,18.6,25.2],[5,25.2,28.4]];
+              ['4a',3,18.6,20.0],['4b',3,20.0,22.0],['4c',3,22.0,23.6],['4d',3,23.6,25.2],['5a',3,25.2,26.6],['5b',3,26.6,28.4]];
+const STEP_T = [[1,2.6,7.6],[2,7.6,14.6],[3,14.6,28.4]];   // v1.30: 탭 3개(기간·규칙 / 근무자 / 당직표)
 // 좌표 도우미 (영상 픽셀)
 const R = (s, k) => M[s][k];
 const C = (s, k, fx = .5, fy = .5) => { const r = R(s, k); return [r[0] + r[2] * fx, r[1] + r[3] * fy]; };
@@ -147,9 +147,9 @@ const CAM = [[0,960,540,1],[2.9,960,540,1],
   F(3.4, mid(C('s1','ym'), C('s1','miniCal')), 1.55), F(4.9, mid(C('s1','ym'), C('s1','miniCal')), 1.55),
   F(5.4, mid(C('s1','restW'), C('s1','minDFI')), 1.5), F(7.3, mid(C('s1','restW'), C('s1','minDFI')), 1.5), [7.6,960,540,1],
   F(7.9, C('s2z','sample'), 1.5), F(8.9, C('s2z','sample'), 1.5),
-  F(9.3, mid(C('s2a','avail'), C('s2a','wishDow')), 1.75), F(11.5, mid(C('s2a','avail'), C('s2a','wishDow')), 1.75),
-  F(11.9, C('s2c','dp'), 1.45), F(14.4, C('s2c','dp'), 1.45),
-  F(14.8, mid(C('s3a','gen'), C('s3a','precheck')), 1.4), F(16.4, mid(C('s3a','gen'), C('s3a','precheck')), 1.4),
+  F(9.3, C('s2a','avail'), 1.25), F(10.2, C('s2a','avail'), 1.25),          // 목록에서 한 사람
+  F(10.8, C('s2c','dp'), 1.3), F(14.4, C('s2c','dp'), 1.3),              // 근무자 창 전체
+  F(14.8, C('s3a','precheck',.3), 1.3), F(15.3, C('s3a','precheck',.3), 1.3), F(15.7, C('s3a','gen'), 1.3), F(16.4, C('s3a','gen'), 1.3),   // 사전 점검 → 하단 바의 생성 버튼
   F(16.6, mid(C('s3b','tiles'), C('s3b','chart')), 1.25), F(18.4, mid(C('s3b','tiles'), C('s3b','chart')), 1.25),
   F(18.7, C('s4a','cand2'), 1.35), F(20.0, C('s4a','cand2'), 1.35),
   F(20.2, C('s4b0','name'), 1.5), F(20.8, C('s4b0','name'), 1.5), F(21.0, mid(C('s4b','name'), C('s4b','hl')), 1.45), F(21.9, mid(C('s4b','name'), C('s4b','hl')), 1.45),

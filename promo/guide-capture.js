@@ -19,10 +19,11 @@ for(const lang of ['en','ko']){
   const shot=async(name,targets)=>{await p.screenshot({path:path.join(dir,name+'.png')});const t={};for(const [k,s] of Object.entries(targets))t[k]=await rect(s);M[name]=t;};
   // 영어 화면은 내장 공휴일이 없으므로 직접 입력한 모습(크리스마스)으로 촬영
   const hol=async()=>{if(lang!=='ko'){await p.fill('#holidays','25');await p.waitForTimeout(500);}};
-  const gen=async()=>{await p.click('#btnGenerate');await p.waitForFunction(()=>!document.querySelector('#btnGenerate').disabled,null,{timeout:60000});await p.waitForTimeout(400);if(await p.$('#diagDialog[open]'))await p.click('#diagClose');};
+  const tab=async n=>{await p.click(`#tabs [data-tab="${n}"]`);await p.waitForTimeout(150);};   // v1.30: 탭 화면
+  const gen=async()=>{await p.click('#abGen');await p.waitForFunction(()=>!document.querySelector('#btnGenerate').disabled,null,{timeout:60000});await p.waitForTimeout(400);if(await p.$('#diagDialog[open]'))await p.click('#diagClose');};
 
   // ① 설정 (샘플을 불러온 깨끗한 상태)
-  await p.click('#btnSample');await p.waitForTimeout(700);await hol();
+  await p.click('#btnSample');await p.waitForTimeout(700);await tab('month');await hol();
   await p.evaluate(()=>{const el=document.querySelector('#minDFI');el.value='70';el.dispatchEvent(new Event('input'));});await p.waitForTimeout(500);
   await center('#ctrlCard','top');
   await shot('s1',{ym:'#ym',holidays:'#holidays',miniCal:'#miniCal',restW:'.sg-rule',minDFI:'.sg-gen'});
@@ -34,27 +35,32 @@ for(const lang of ['en','ko']){
   await p.mouse.move(5,5);await p.waitForTimeout(300);await center('.sg-slots');
   await shot('s1b',{fold:'#slotFold > summary',tbl:'#slotTbl',mon:'[data-slot-n="1"]',lv:'#slotTbl tbody tr:nth-child(1) td:nth-child(3)'});
   await p.click('#slotReset');await p.fill('[data-slot-name="0"]','');await p.fill('[data-slot-name="1"]','');await p.click('#slotFold > summary');await p.waitForTimeout(500);
-  // ② 명단
-  await center('#btnSample');
-  await shot('s2z',{sample:'#btnSample',add:'#btnAddRow',table:'#rosterWrap'});
-  await center('#rosterCard','top');
-  await shot('s2a',{sample:'#btnSample',add:'#btnAddRow',avail:'#roster input[data-i="1"][data-f="avail"]',wishDow:'#roster tr:nth-child(2) td:nth-child(8) .dow',dp:'#roster [data-dp="1"]'});
-  await p.click('#roster input[data-i="1"][data-f="avail"]');await p.keyboard.type('20-22',{delay:20});await p.waitForTimeout(200);
-  await p.click('#roster tr:nth-child(2) td:nth-child(8) .dow button[data-k="3"]');await p.waitForTimeout(150);
-  await p.mouse.move(5,5);
-  await shot('s2b',{avail:'#roster tr:nth-child(2) td:nth-child(9)',wishDow:'#roster tr:nth-child(2) td:nth-child(8) .dow'});
-  await p.click('#roster [data-dp="1"]');await p.click('#dp [data-dd="12"]');await p.click('#dp [data-mode="avoid"]');await p.click('#dp [data-dd="25"]');
+  // ② 근무자: 목록 → 사람을 누르면 근무자 창 → 달력에서 날짜 고르기
+  await tab('people');await center('#btnSample');
+  await shot('s2z',{sample:'#btnSample',add:'#btnAddRow',table:'#rosterList'});
+  const row='#rosterList .pl-row:nth-child(2) .pl-main';
+  await center(row);
+  await shot('s2a',{sample:'#btnSample',add:'#btnAddRow',avail:row,wishDow:row,dp:row});
+  await p.click(row);await p.waitForSelector('#psDlg[open]');
+  await p.click('#psDlg [data-psdow="wishDow"][data-k="3"]');await p.mouse.move(5,5);await p.waitForTimeout(200);
+  await shot('s2b',{avail:'#psDlg .ps-grid',wishDow:'#psDlg .ps-dowrow .dow'});
+  M.s2a.dp=await rect('#psDlg [data-psmode="avoid"]');   // 근무자 창 안의 [제외일] 버튼(창이 열린 뒤 커서가 누를 곳)
+  await p.click('#psDlg [data-psd="12"]');await p.click('#psDlg [data-psmode="avoid"]');await p.click('#psDlg [data-psd="25"]');
   await p.mouse.move(5,5);await p.waitForTimeout(150);
-  await shot('s2c',{dp:'#dp',dpbtn:'#roster [data-dp="1"]',day:'#dp [data-dd="25"]'});
-  await p.keyboard.press('Escape');
+  await shot('s2c',{dp:'#psDlg',dpbtn:'#psDlg [data-psmode="avoid"]',day:'#psDlg [data-psd="25"]'});
+  await p.click('#psDlg .ps-foot [data-ps="close"]');
   // 입력 원상 복구 (생성 결과가 샘플 기준이 되도록)
-  await p.click('#btnSample');await p.click('#askYes');await p.waitForTimeout(700);await hol();
+  await p.click('#btnSample');await p.click('#askYes');await p.waitForTimeout(700);await tab('month');await hol();
   await p.evaluate(()=>{const el=document.querySelector('#minDFI');el.value='70';el.dispatchEvent(new Event('input'));});await p.waitForTimeout(500);
   // ③ 생성
-  await center('#genCard','top');
-  await shot('s3a',{precheck:'#precheck',gen:'#btnGenerate'});
-  await gen();await center('#genCard','top');
+  await tab('sched');await center('#genCard','top');
+  // 하단 고정 바는 영상의 자막 띠에 가려지므로 이 장면에서만 자막 띠 바로 위로 올려서 찍습니다(실제 앱에서는 화면 맨 아래).
+  await p.evaluate(()=>{document.querySelector('#actbar').style.bottom='215px';});
+  await shot('s3a',{precheck:'#precheck',gen:'#abGen'});
+  await p.evaluate(()=>{document.querySelector('#actbar').style.bottom='';});
+  await gen();await p.evaluate(()=>{document.querySelector('#runDet').open=true;});await center('#genCard','top');
   await shot('s3b',{prog:'#progText',tiles:'.run-tiles',chart:'.run-chart'});
+  await p.evaluate(()=>{document.querySelector('#runDet').open=false;});
   // ④ 결과
   await center('.cand-section','top');
   await shot('s4a',{cand2:'[data-cand="1"]',cand1:'[data-cand="0"]'});

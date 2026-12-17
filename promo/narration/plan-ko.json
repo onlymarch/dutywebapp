@@ -3,49 +3,49 @@
   "key": "00",
   "slot": 0.4,
   "start": 0.4,
-  "len": 2.439,
+  "len": 2.308,
   "tempo": 1.0
  },
  {
   "key": "1a",
   "slot": 2.7,
-  "start": 2.959,
+  "start": 2.828,
   "len": 2.236,
   "tempo": 1.0
  },
  {
   "key": "1b",
   "slot": 5.0,
-  "start": 5.315,
+  "start": 5.184,
   "len": 2.494,
   "tempo": 1.0
  },
  {
   "key": "1c",
   "slot": 7.6,
-  "start": 7.929,
-  "len": 2.522,
-  "tempo": 1.189
+  "start": 7.798,
+  "len": 2.669,
+  "tempo": 1.13
  },
  {
   "key": "2a",
   "slot": 10.0,
-  "start": 10.572,
+  "start": 10.587,
   "len": 1.309,
   "tempo": 1.25
  },
  {
   "key": "2b",
   "slot": 11.4,
-  "start": 12.0,
-  "len": 2.534,
+  "start": 12.016,
+  "len": 2.381,
   "tempo": 1.0
  },
  {
   "key": "2c",
   "slot": 14.2,
-  "start": 14.654,
-  "len": 1.899,
+  "start": 14.517,
+  "len": 2.174,
   "tempo": 1.0
  },
  {

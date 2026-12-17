@@ -12,13 +12,13 @@ The file names keep `-30s` for stable links; since v1.25 (the *staff per day* sc
 
 | Key | Caption starts (s) | English | 한국어 |
 |---|---|---|---|
-| 00 | 0.4 | Five steps to a fair duty roster. | 다섯 단계로 당직표를 만듭니다. |
+| 00 | 0.4 | Three steps to a fair duty roster. | 세 단계로 당직표를 만듭니다. |
 | 1a | 2.7 | Pick the month, and mark the holidays. | 연월과 공휴일을 확인합니다. |
 | 1b | 5.0 | Set rest days, and a target score. | 제외일과 목표 점수를 정합니다. |
 | 1c | 7.6 | Need two on duty? Expand to set the slots. | 하루 인원은 필요할 때만 펼쳐서 정합니다. |
 | 2a | 10.0 | Add your staff. | 근무자를 입력합니다. |
-| 2b | 11.4 | Type preferred dates, and tap weekdays. | 희망일을 쓰고, 요일을 누릅니다. |
-| 2c | 14.2 | Or pick the days on a calendar. | 달력에서 고를 수도 있습니다. |
+| 2b | 11.4 | Tap a person to set their preferences. | 사람을 눌러 조건을 정합니다. |
+| 2c | 14.2 | Pick the days on a calendar. | 달력에서 날짜를 고릅니다. |
 | 3a | 17.0 | Check, then generate. | 점검 후 생성합니다. |
 | 3b | 18.8 | Thousands of plans, in seconds. | 몇 초 만에 수천 개 안을 시험합니다. |
 | 4a | 21.0 | Compare the top three. | 상위 세 안을 비교합니다. |
