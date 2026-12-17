@@ -199,7 +199,7 @@ do_status() {
   echo "backups : $(ls -1 "$BACKUPS"/db-*.sqlite.gz 2>/dev/null | wc -l)개, 최근 $(ls -1t "$BACKUPS"/db-*.sqlite.gz 2>/dev/null | head -n1)"
   systemctl list-timers 'dutyteam-*' --no-pager 2>/dev/null | head -n 4 || true
 }
-SETTABLE_KEYS="KAKAO_REST_API_KEY KAKAO_CLIENT_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET CONTACT_EMAIL SESSION_DAYS"
+SETTABLE_KEYS="KAKAO_REST_API_KEY KAKAO_CLIENT_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET CONTACT_EMAIL SESSION_DAYS INACTIVE_DAYS"
 do_set_env() {
   local key=${1:-} value tmp
   case " $SETTABLE_KEYS " in *" $key "*) ;; *) die "사용법: dutyteam set-env <KEY>   (KEY: $SETTABLE_KEYS)" ;; esac

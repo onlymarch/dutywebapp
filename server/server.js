@@ -4,6 +4,7 @@ const path = require('path');
 const config = require('./src/config');
 const { open, migrate } = require('./src/db');
 const { createApp } = require('./src/app');
+const { purgeInactive } = require('./src/purge');
 
 try { // 배포 번들의 RELEASE 파일 (commit=…)
   const rel = fs.readFileSync(path.join(__dirname, 'RELEASE'), 'utf8');
@@ -17,6 +18,12 @@ if (config.isProd && !config.baseUrl.startsWith('https://')) console.warn('⚠�
 
 const app = createApp({ db, config });
 const server = app.listen(config.port, config.host, () => console.log(`dutyteam: http://${config.host}:${config.port} (${config.baseUrl})`));
+// 오래 쓰지 않은 계정 정리: 시작할 때와 6시간마다
+function purge() {
+  try { const r = purgeInactive(db, { days: config.inactiveDays }); if (r.users) console.log(`미사용 계정 정리(${config.inactiveDays}일): 계정 ${r.users}, 치프 승계 ${r.chiefs}, 소속 ${r.orgs}`); }
+  catch (e) { console.error('미사용 계정 정리 실패:', e.message); }
+}
+purge(); setInterval(purge, 6 * 3600e3).unref();
 function shutdown() { server.close(() => { db.close(); process.exit(0); }); setTimeout(() => process.exit(0), 5000).unref(); }
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);

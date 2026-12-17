@@ -37,12 +37,36 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
   await t.test('가입 신청과 승인', async () => {
     const pv = await mem.get(`/api/invite/${code.toLowerCase()}`); assert.equal(pv.body.name, '내과 전공의');
     const bad = await mem.post('/api/invite/AAAAAAAAAA/join', { displayName: '이전공' }); assert.equal(bad.status, 404);
-    const j = await mem.post(`/api/invite/${code}/join`, { displayName: '이전공', note: 'R2' }); assert.equal(j.body.status, 'pending');
+    // 소속 찾기: 2자 이상, 일부만 입력해도 찾음 / 찾기로 가입할 때는 명단에 있는 이름만 (만들 때 치프 이름만 있음)
+    assert.equal((await mem.get('/api/org-search?q=내')).status, 400);
+    const found = await mem.get(`/api/org-search?q=${encodeURIComponent('전공')}`); assert.deepEqual(found.body, [{ id: orgId, name: '내과 전공의', status: null }]);
+    assert.deepEqual((await mem.get('/api/org-search?q=%25%25')).body, []);   // % 는 글자 그대로
+    const nl = await mem.post(`/api/orgs/${orgId}/join`, { displayName: '이전공A' }); assert.equal(nl.body.code, 'not-listed');
+    assert.equal((await mem.post(`/api/orgs/${orgId}/people`, { names: ['x'] })).status, 404);
+    const add = await chief.post(`/api/orgs/${orgId}/people`, { names: ['이전공A', '박레지', '이전공A', ' '] }); assert.equal(add.body.added, 2);
+    const tk = await mem.post(`/api/orgs/${orgId}/join`, { displayName: '김치프' }); assert.equal(tk.body.code, 'taken');
+    const tk2 = await mem.post(`/api/invite/${code}/join`, { displayName: '김치프' }); assert.equal(tk2.body.code, 'taken');   // 초대 코드로도 남이 쓴 이름은 불가
+    const j = await mem.post(`/api/orgs/${orgId}/join`, { displayName: '이전공a', note: 'R2' }); assert.equal(j.body.status, 'pending'); assert.equal(j.body.listed, true);
     const before = await mem.get(`/api/orgs/${orgId}`); assert.equal(before.status, 404); // 승인 전에는 못 봄
     const o = await chief.get(`/api/orgs/${orgId}`);
     const p = o.body.members.find(x => x.status === 'pending'); memberId = p.id; assert.equal(p.note, 'R2');
     const denied = await mem.post(`/api/orgs/${orgId}/members/${memberId}`, { action: 'approve' }); assert.equal(denied.status, 404);
-    const ok = await chief.post(`/api/orgs/${orgId}/members/${memberId}`, { action: 'approve', personName: '이전공A' }); assert.equal(ok.status, 200);
+    const ppl = o.body.people; assert.deepEqual(ppl.map(x => x.name), ['김치프', '이전공A', '박레지']);
+    // '이름[n]'은 레벨로 인식, 이미 있는 이름이면 레벨만 고침
+    assert.equal((await chief.post(`/api/orgs/${orgId}/people`, { names: ['구번[9]'] })).status, 400);   // 레벨 범위 밖
+    assert.equal((await chief.post(`/api/orgs/${orgId}/people`, { names: ['가[1,0]'] })).status, 400);  // 가중치 범위 밖
+    const lv = await chief.post(`/api/orgs/${orgId}/people`, { names: ['이전공A [2]', '최인턴［4，1.5，8］', '구번[R2]', '오레지[,,6]'] }); assert.deepEqual([lv.body.added, lv.body.leveled], [3, 1]);
+    const o3 = await chief.get(`/api/orgs/${orgId}`), L3 = Object.fromEntries(o3.body.people.map(x => [x.name, [x.level, x.weight, x.maxDuty].join('/')]));
+    assert.deepEqual(L3, { 김치프: '//', 이전공A: '2//', 박레지: '//', 최인턴: '4/1.5/8', '구번[R2]': '//', 오레지: '//6' });
+    const ci = o3.body.people.find(x => x.name === '최인턴');
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${ci.id}`, { level: 5 })).status, 400);
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${ci.id}`, { name: '최인턴[1,,2]' })).status, 200);
+    const ci2 = (await chief.get(`/api/orgs/${orgId}`)).body.people.find(x => x.id === ci.id); assert.deepEqual([ci2.level, ci2.weight, ci2.maxDuty], [1, 1.5, 2]);
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${ci.id}`, { weight: null, maxDuty: 40 })).status, 400);
+    for (const x of o3.body.people.filter(x => ['최인턴', '구번[R2]', '오레지'].includes(x.name))) await chief.del(`/api/orgs/${orgId}/people/${x.id}`);
+    assert.equal(ppl[1].memberId, memberId); assert.equal(ppl[1].status, 'pending'); assert.equal(p.personId, ppl[1].id);
+    assert.equal((await chief.del(`/api/orgs/${orgId}/people/${ppl[1].id}`)).status, 400); // 가입한 이름은 못 지움
+    const ok = await chief.post(`/api/orgs/${orgId}/members/${memberId}`, { action: 'approve' }); assert.equal(ok.status, 200);
     const me = await mem.get('/api/me'); assert.equal(me.body.orgs[0].status, 'active'); assert.equal(me.body.orgs[0].personName, '이전공A');
     const view = await mem.get(`/api/orgs/${orgId}`); assert.equal(view.body.role, 'member'); assert.equal(view.body.members, undefined); assert.equal(view.body.inviteCode, undefined);
   });
@@ -52,10 +76,32 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const dup = await chief.post(`/api/orgs/${orgId}/periods`, { year: 2027, month: 1 }); assert.equal(dup.status, 400);
     const bad = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [32], want: [] }); assert.equal(bad.status, 400);
     const both = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [3], want: [3] }); assert.equal(both.status, 400);
+    // 사람별 한도: 휴무 2일, 당직 1일
+    const o = await chief.get(`/api/orgs/${orgId}`), pid = o.body.people.find(x => x.memberId === memberId).id;
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${pid}`, { offMax: 40 })).status, 400);
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${pid}`, { offMax: 2, wantMax: 1 })).status, 200);
+    const lim = await mem.get(`/api/orgs/${orgId}/periods/${periodId}/requests`); assert.deepEqual(lim.body.limits, { off: 2, want: 1 });
+    const over = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [3, 1, 2], want: [10] }); assert.equal(over.body.code, 'limit'); assert.deepEqual(over.body.params, { n: 2 });
+    const over2 = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [1], want: [10, 11] }); assert.equal(over2.body.msg, '당직 희망은 최대 {n}일까지 고를 수 있습니다.');
+    // 일괄 지정: 휴무 한도 제한 없음으로
+    assert.equal((await chief.post(`/api/orgs/${orgId}/people/limits`, { offMax: null })).body.changed, 3);
     const ok = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [3, 1, 2], want: [10], note: '학회' }); assert.equal(ok.status, 200);
     const mine = await mem.get(`/api/orgs/${orgId}/periods/${periodId}/requests`); assert.deepEqual(mine.body.mine.off, [1, 2, 3]); assert.equal(mine.body.all, undefined);
+    // 구성원도 제출 여부는 보지만 날짜는 못 봄
+    assert.deepEqual(mine.body.board, [{ name: '김치프', done: false, me: false }, { name: '이전공A', done: true, me: true }]);
+    assert.ok(!JSON.stringify(mine.body.board).includes('off'));
     const all = await chief.get(`/api/orgs/${orgId}/periods/${periodId}/requests`);
     const row = all.body.all.find(x => x.memberId === memberId); assert.deepEqual(row.request.want, [10]); assert.equal(row.personName, '이전공A');
+    assert.equal(row.offMax, null); assert.equal(row.wantMax, 1);
+    // 이름 바꾸기는 연결된 구성원에도 반영, 다른 이름으로 연결 바꾸기
+    const o2 = await chief.get(`/api/orgs/${orgId}`), park = o2.body.people.find(x => x.name === '박레지');
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${park.id}`, { name: '김치프' })).status, 400);
+    assert.equal((await chief.post(`/api/orgs/${orgId}/members/${memberId}`, { action: 'link', personId: park.id })).status, 200);
+    assert.equal((await mem.get('/api/me')).body.orgs[0].personName, '박레지');
+    const freed = o2.body.people.find(x => x.name === '이전공A');
+    assert.equal((await chief.del(`/api/orgs/${orgId}/people/${freed.id}`)).status, 200); // 비어진 이름은 지울 수 있음
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${park.id}`, { name: '이전공A' })).status, 200);
+    assert.equal((await mem.get('/api/me')).body.orgs[0].personName, '이전공A');
     const ck = await chief.post(`/api/orgs/${orgId}/periods/${periodId}/requests/${memberId}/check`); assert.equal(ck.status, 200);
   });
   await t.test('마감 뒤에는 고칠 수 없음, 다시 열면 가능', async () => {
@@ -122,4 +168,72 @@ test('카카오·구글 로그인 (가짜 응답)', async (t) => {
     assert.equal(me.body.devLogin, false);
   }
   assert.equal((await client(s.base).get('/auth/dev-login?id=x')).status, 404);
+});
+
+test('90일 넘게 쓰지 않은 계정 정리', async (t) => {
+  const { purgeInactive } = require('../src/purge');
+  const s = await startServer();
+  t.after(s.close);
+  const chief = await client(s.base).loginConsent('c', '치프');
+  const a = await client(s.base).loginConsent('a', '가');
+  const solo = await client(s.base).loginConsent('solo', '혼자');
+  const orgId = (await chief.post('/api/orgs', { name: '소속', displayName: '치프' })).body.id;
+  const soloOrg = (await solo.post('/api/orgs', { name: '혼자 소속', displayName: '혼자' })).body.id;
+  await chief.post(`/api/orgs/${orgId}/people`, { names: ['가'] });
+  const code = (await chief.get(`/api/orgs/${orgId}`)).body.inviteCode;
+  await a.post(`/api/invite/${code}/join`, { displayName: '가' });
+  const mid = (await chief.get(`/api/orgs/${orgId}`)).body.members.find(x => x.status === 'pending').id;
+  await chief.post(`/api/orgs/${orgId}/members/${mid}`, { action: 'approve' });
+  assert.throws(() => purgeInactive(s.db, { days: 0 }));
+  const day = 864e5, now = Date.now();
+  // 치프와 혼자 소속 사람은 100일 전 마지막 접속, '가'는 어제 접속
+  s.db.prepare("UPDATE users SET last_seen_at = ?, created_at = ? WHERE provider_uid IN ('c', 'solo')").run(now - 100 * day, now - 200 * day);
+  s.db.prepare("UPDATE users SET last_seen_at = ? WHERE provider_uid = 'a'").run(now - day);
+  assert.deepEqual(purgeInactive(s.db, { days: 90, now }), { users: 2, chiefs: 1, orgs: 1 });
+  assert.equal(s.db.prepare('SELECT COUNT(*) n FROM users').get().n, 1);
+  assert.equal(s.db.prepare('SELECT COUNT(*) n FROM orgs WHERE id = ?').get(soloOrg).n, 0);
+  const o = await a.get(`/api/orgs/${orgId}`); assert.equal(o.body.role, 'chief'); // 남은 구성원이 치프를 이어받음
+  assert.equal(o.body.people.find(x => x.name === '치프').memberId, null);            // 지운 사람의 명단 이름은 비워짐
+  assert.equal((await chief.get('/api/me')).body.user, null);
+  assert.deepEqual(purgeInactive(s.db, { days: 90, now }), { users: 0, chiefs: 0, orgs: 0 });
+});
+
+test('여러 소속: 혼자인 소속에서 나가도 다른 소속은 그대로', async (t) => {
+  const s = await startServer();
+  t.after(s.close);
+  const boss = await client(s.base).loginConsent('boss', '치프');
+  const me = await client(s.base).loginConsent('me', '나');
+  const a = (await boss.post('/api/orgs', { name: 'A병원', displayName: '치프' })).body.id;
+  await boss.post(`/api/orgs/${a}/people`, { names: ['나'] });
+  const code = (await boss.get(`/api/orgs/${a}`)).body.inviteCode;
+  await me.post(`/api/invite/${code}/join`, { displayName: '나' });
+  const mid = (await boss.get(`/api/orgs/${a}`)).body.members.find(x => x.status === 'pending').id;
+  await boss.post(`/api/orgs/${a}/members/${mid}`, { action: 'approve' });
+  const b = (await me.post('/api/orgs', { name: 'B병원(혼자)', displayName: '나' })).body.id;   // 두 번째 소속: 나 혼자(치프)
+  assert.equal((await me.get('/api/me')).body.orgs.length, 2);
+  assert.equal((await me.post(`/api/orgs/${b}/leave`)).status, 200);
+  const after = (await me.get('/api/me')).body.orgs;
+  assert.deepEqual(after.map(o => [o.name, o.status]), [['A병원', 'active']]);   // A병원은 그대로
+  assert.equal(s.db.prepare('SELECT COUNT(*) n FROM orgs WHERE id = ?').get(b).n, 0);  // 혼자였던 B병원만 지워짐
+});
+
+test('초대 코드로는 명단에 없는 이름도 신청, 승인하면 명단에 추가 · 소속 찾기 끄기', async (t) => {
+  const s = await startServer();
+  t.after(s.close);
+  const chief = await client(s.base).loginConsent('c', '치프');
+  const a = await client(s.base).loginConsent('a', '새사람');
+  const orgId = (await chief.post('/api/orgs', { name: '외과 전공의', displayName: '치프' })).body.id;
+  const code = (await chief.get(`/api/orgs/${orgId}`)).body.inviteCode;
+  const j = await a.post(`/api/invite/${code}/join`, { displayName: '새사람' }); assert.equal(j.body.status, 'pending'); assert.equal(j.body.listed, false);
+  const o = await chief.get(`/api/orgs/${orgId}`), m = o.body.members.find(x => x.status === 'pending');
+  assert.equal(m.personId, null); assert.equal(o.body.people.length, 1);
+  assert.equal((await chief.post(`/api/orgs/${orgId}/members/${m.id}`, { action: 'approve' })).status, 200);
+  const o2 = await chief.get(`/api/orgs/${orgId}`); const p = o2.body.people.find(x => x.name === '새사람');
+  assert.equal(p.memberId, m.id); assert.equal(p.status, 'active');
+  // 소속 찾기에서 숨기기
+  assert.equal(o2.body.searchable, true);
+  assert.equal((await chief.patch(`/api/orgs/${orgId}`, { searchable: false })).status, 200);
+  assert.deepEqual((await a.get(`/api/org-search?q=${encodeURIComponent('외과')}`)).body, []);
+  assert.equal((await a.post(`/api/orgs/${orgId}/join`, { displayName: '치프' })).status, 404);
+  assert.equal((await chief.get(`/api/orgs/${orgId}`)).body.name, '외과 전공의');
 });

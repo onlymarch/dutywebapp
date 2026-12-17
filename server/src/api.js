@@ -31,6 +31,56 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const activeChiefs = orgId => q("SELECT COUNT(*) n FROM memberships WHERE org_id = ? AND role = 'chief' AND status = 'active'").get(orgId).n;
   const periodOut = p => ({ id: p.id, year: p.year, month: p.month, status: p.status, deadline: p.deadline, note: p.note || '',
     editable: p.status === 'open' && (!p.deadline || todayKST() <= p.deadline) });
+  // 치프가 등록한 구성원 명단(가입 가능한 이름)과 사람별 신청 한도
+  const personOf = memberId => q('SELECT * FROM org_people WHERE member_id = ?').get(memberId);
+  const peopleCount = orgId => q('SELECT COUNT(*) n FROM org_people WHERE org_id = ?').get(orgId).n;
+  const releasePerson = memberId => q('UPDATE org_people SET member_id = NULL WHERE member_id = ?').run(memberId);
+  const limitVal = v => {
+    if (v === null || v === '') return null;
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 0 || n > 31) throw new HttpError(400, '한도는 0~31 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.');
+    return n;
+  };
+  // 이름 뒤 대괄호 = [레벨, 가중치, 월 최대]. 앞에서부터 필요한 만큼, 빈칸은 건너뜀
+  //   '홍길동[2]' → 레벨 2 · '홍길동[2,1.5,8]' → 레벨 2, 가중치 1.5, 월 최대 8 · '홍길동[,,6]' → 월 최대만 6
+  //   대괄호 안이 숫자 형식이 아니면 이름의 일부로 봅니다. 값이 범위를 벗어나면 오류
+  const parseName = v => {
+    const raw = cleanText(v, L.nameChars + 20);
+    const m = /^(.*?)\s*[\[［]\s*([\d.]*)\s*(?:[,，]\s*([\d.]*)\s*)?(?:[,，]\s*([\d.]*)\s*)?[\]］]$/.exec(raw);
+    if (!m || !(m[2] || m[3] || m[4]) || !cleanText(m[1], L.nameChars)) return { name: cleanText(raw, L.nameChars) };
+    const out = { name: cleanText(m[1], L.nameChars) };
+    if (m[2]) out.level = levelVal(m[2]);
+    if (m[3]) out.weight = weightVal(m[3]);
+    if (m[4]) out.maxDuty = maxVal(m[4]);
+    return out;
+  };
+  const levelVal = v => {
+    if (v === null || v === '') return null;
+    const n = Number(v);
+    if (![1, 2, 3, 4].includes(n)) throw new HttpError(400, '레벨은 1~4 중 하나입니다.');
+    return n;
+  };
+  const weightVal = v => {
+    if (v === null || v === '') return null;
+    const n = Number(v);
+    if (!(n >= 0.1 && n <= 10)) throw new HttpError(400, '가중치는 0.1~10 사이 숫자입니다.');
+    return Math.round(n * 100) / 100;
+  };
+  const maxVal = v => {
+    if (v === null || v === '') return null;
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 0 || n > 31) throw new HttpError(400, '월 최대는 0~31 사이 정수입니다. 비우면 제한이 없습니다.');
+    return n;
+  };
+  // 명단 행의 레벨·가중치·월 최대를 주어진 것만 고침
+  const setAttrs = (id, a) => {
+    if (a.level !== undefined) q('UPDATE org_people SET level = ? WHERE id = ?').run(levelVal(a.level), id);
+    if (a.weight !== undefined) q('UPDATE org_people SET weight = ? WHERE id = ?').run(weightVal(a.weight), id);
+    if (a.maxDuty !== undefined) q('UPDATE org_people SET max_duty = ? WHERE id = ?').run(maxVal(a.maxDuty), id);
+  };
+  const hasAttrs = a => a.level !== undefined || a.weight !== undefined || a.maxDuty !== undefined;
+  const personOut = x => ({ id: x.id, name: x.name, level: x.level, weight: x.weight, maxDuty: x.max_duty, offMax: x.off_max, wantMax: x.want_max, memberId: x.member_id,
+    status: x.mstatus || null, role: x.mrole || null, provider: x.provider || null, me: !!x.isme });
   const dayList = (v, N, max) => {
     if (v == null) return [];
     if (!Array.isArray(v)) throw new HttpError(400, '날짜 형식이 올바르지 않습니다.');
@@ -96,6 +146,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       id = q('INSERT INTO orgs (name, invite_code, created_at) VALUES (?, ?, ?)').run(name, inviteCode(), now()).lastInsertRowid;
       q("INSERT INTO memberships (org_id, user_id, role, status, display_name, person_name, created_at, decided_at) VALUES (?, ?, 'chief', 'active', ?, ?, ?, ?)")
         .run(id, req.user.id, displayName, displayName, now(), now());
+      const mid = q('SELECT id FROM memberships WHERE org_id = ? AND user_id = ?').get(id, req.user.id).id;
+      q('INSERT INTO org_people (org_id, name, member_id, created_at) VALUES (?, ?, ?, ?)').run(id, displayName, mid, now());
       audit(req, 'org.create', { orgId: id, data: { name } });
     })();
     return { id: Number(id) };
@@ -106,18 +158,28 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const out = { id: org.id, name: org.name, role: m.role, me: { displayName: m.display_name, personName: m.person_name } };
     out.periods = q('SELECT * FROM periods WHERE org_id = ? ORDER BY year DESC, month DESC LIMIT 24').all(org.id).map(periodOut);
     if (m.role === 'chief') {
-      out.inviteCode = org.invite_code;
+      out.inviteCode = org.invite_code; out.searchable = !!org.searchable;
       out.members = q(`SELECT m.id, m.role, m.status, m.display_name, m.person_name, m.note, m.created_at, u.provider, u.id uid
                        FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.org_id = ? AND m.status IN ('active', 'pending')
                        ORDER BY m.status DESC, m.role, m.display_name`).all(org.id)
         .map(x => ({ id: x.id, role: x.role, status: x.status, displayName: x.display_name, personName: x.person_name, note: x.note || '', requestedAt: x.created_at, provider: x.provider, me: x.uid === req.user.id }));
+      out.people = q(`SELECT p.*, m.status mstatus, m.role mrole, u.provider, (m.user_id = ?) isme FROM org_people p
+                      LEFT JOIN memberships m ON m.id = p.member_id LEFT JOIN users u ON u.id = m.user_id
+                      WHERE p.org_id = ? ORDER BY p.id`).all(req.user.id, org.id).map(personOut);
+      for (const x of out.members) { const pp = out.people.find(y => y.memberId === x.id); x.personId = pp ? pp.id : null; }
     }
     return out;
   }));
 
   r.patch('/orgs/:orgId', auth.requireConsent, h(req => {
     const { org } = orgFor(req, { chief: true });
-    const name = cleanText(req.body && req.body.name, 60);
+    const b = req.body || {};
+    if (b.searchable !== undefined) {
+      q('UPDATE orgs SET searchable = ? WHERE id = ?').run(b.searchable ? 1 : 0, org.id);
+      audit(req, 'org.searchable', { orgId: org.id, data: { on: !!b.searchable } });
+      if (b.name === undefined) return { ok: true };
+    }
+    const name = cleanText(b.name, 60);
     if (!name) throw new HttpError(400, '소속 이름을 입력하십시오.');
     q('UPDATE orgs SET name = ? WHERE id = ?').run(name, org.id);
     audit(req, 'org.rename', { orgId: org.id, data: { name } });
@@ -149,10 +211,11 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     return { orgId: org.id, name: org.name, status: m ? m.status : null };
   }));
 
-  r.post('/invite/:code/join', auth.requireConsent, h(req => {
-    if (!limiter.take('invite:' + req.user.id, 30, 600e3)) throw new HttpError(429, '잠시 뒤 다시 시도하십시오.');
-    const org = q('SELECT * FROM orgs WHERE invite_code = ?').get(String(req.params.code).toUpperCase());
-    if (!org) throw new HttpError(404, '초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.', 'invite');
+  // 가입 신청 (두 경로)
+  //   초대 코드: 아무 이름으로나 신청 가능. 명단에 같은 이름이 비어 있으면 그 이름에 연결, 없으면 치프가 승인할 때 명단에 추가
+  //   소속 찾기: 치프가 명단에 미리 등록한(아직 아무도 쓰지 않은) 이름이어야 신청 가능
+  //   어느 경로든 치프가 승인해야 구성원이 됩니다(이름만 알면 남을 사칭할 수 있으므로).
+  function joinOrg(req, org, { listedOnly }) {
     const displayName = cleanText(req.body && req.body.displayName, L.nameChars);
     const note = cleanText(req.body && req.body.note, L.noteChars);
     if (!displayName) throw new HttpError(400, '소속에서 쓰는 이름(명단의 이름)을 입력하십시오.');
@@ -160,10 +223,44 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const m = membership(org.id, req.user.id);
     if (m && m.status === 'active') throw new HttpError(400, '이미 이 소속의 구성원입니다.');
     if (!m && cnt >= L.membersPerOrg) throw new HttpError(400, '이 소속은 인원이 가득 찼습니다.');
-    if (m) q("UPDATE memberships SET status = 'pending', role = 'member', display_name = ?, note = ?, created_at = ?, decided_at = NULL WHERE id = ?").run(displayName, note, now(), m.id);
-    else q('INSERT INTO memberships (org_id, user_id, display_name, note, created_at) VALUES (?, ?, ?, ?, ?)').run(org.id, req.user.id, displayName, note, now());
-    audit(req, 'member.request', { orgId: org.id, data: { displayName } });
-    return { ok: true, status: 'pending', orgId: org.id };
+    const P = q('SELECT * FROM org_people WHERE org_id = ? AND name = ?').get(org.id, displayName);
+    if (listedOnly) {
+      if (!peopleCount(org.id)) throw new HttpError(400, '치프가 아직 구성원 명단을 등록하지 않았습니다. 초대 링크로 가입하거나 치프에게 알리십시오.', 'no-people');
+      if (!P) throw new HttpError(400, "'{name}'은(는) 이 소속의 구성원 명단에 없습니다. 치프가 등록한 이름과 똑같이 입력하거나 초대 링크로 가입하십시오.", 'not-listed', { name: displayName });
+    }
+    if (P && P.member_id && !(m && P.member_id === m.id)) throw new HttpError(409, "'{name}'(으)로는 이미 다른 계정이 가입했습니다. 본인이 맞으면 치프에게 알리십시오.", 'taken', { name: P.name });
+    const name = P ? P.name : displayName;
+    db.transaction(() => {
+      let mid;
+      if (m) { q("UPDATE memberships SET status = 'pending', role = 'member', display_name = ?, person_name = ?, note = ?, created_at = ?, decided_at = NULL WHERE id = ?").run(name, name, note, now(), m.id); mid = m.id; }
+      else mid = q('INSERT INTO memberships (org_id, user_id, display_name, person_name, note, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(org.id, req.user.id, name, name, note, now()).lastInsertRowid;
+      releasePerson(mid);
+      if (P) q('UPDATE org_people SET member_id = ? WHERE id = ?').run(mid, P.id);
+    })();
+    audit(req, 'member.request', { orgId: org.id, data: { displayName: name, via: listedOnly ? 'search' : 'invite', listed: !!P } });
+    return { ok: true, status: 'pending', orgId: org.id, listed: !!P };
+  }
+  r.post('/invite/:code/join', auth.requireConsent, h(req => {
+    if (!limiter.take('invite:' + req.user.id, 30, 600e3)) throw new HttpError(429, '잠시 뒤 다시 시도하십시오.');
+    const org = q('SELECT * FROM orgs WHERE invite_code = ?').get(String(req.params.code).toUpperCase());
+    if (!org) throw new HttpError(404, '초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.', 'invite');
+    return joinOrg(req, org, { listedOnly: false });
+  }));
+  // 소속 찾기: 이름 일부(2자 이상)로 검색. 치프가 [소속 찾기에 표시]를 끈 소속은 나오지 않음
+  r.get('/org-search', auth.requireConsent, h(req => {
+    if (!limiter.take('search:' + req.user.id, 60, 600e3)) throw new HttpError(429, '잠시 뒤 다시 시도하십시오.');
+    const qs = cleanText(req.query.q, 60);
+    if (qs.length < 2) throw new HttpError(400, '소속 이름을 2자 이상 입력하십시오.');
+    const like = '%' + qs.replace(/[\\%_]/g, c => '\\' + c) + '%';
+    return q(`SELECT o.id, o.name, m.status FROM orgs o LEFT JOIN memberships m ON m.org_id = o.id AND m.user_id = ?
+              WHERE o.searchable = 1 AND o.name LIKE ? ESCAPE '\\' ORDER BY (o.name = ?) DESC, length(o.name), o.name LIMIT 10`).all(req.user.id, like, qs)
+      .map(x => ({ id: x.id, name: x.name, status: x.status && x.status !== 'rejected' ? x.status : null }));
+  }));
+  r.post('/orgs/:orgId/join', auth.requireConsent, h(req => {
+    if (!limiter.take('invite:' + req.user.id, 30, 600e3)) throw new HttpError(429, '잠시 뒤 다시 시도하십시오.');
+    const org = q('SELECT * FROM orgs WHERE id = ? AND searchable = 1').get(intParam(req.params.orgId));
+    if (!org) throw new HttpError(404, '소속을 찾을 수 없습니다.');
+    return joinOrg(req, org, { listedOnly: true });
   }));
 
   // 치프: 가입 승인·거절·내보내기, 역할, 명단 이름 연결
@@ -175,11 +272,19 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const isLastChief = t.role === 'chief' && t.status === 'active' && activeChiefs(org.id) <= 1;
     if (act === 'approve') {
       if (t.status !== 'pending') throw new HttpError(400, '승인 대기 중인 신청이 아닙니다.');
-      const person = cleanText(b.personName, L.nameChars) || t.display_name;
-      q("UPDATE memberships SET status = 'active', person_name = ?, decided_at = ? WHERE id = ?").run(person, now(), t.id);
+      let P = personOf(t.id);
+      if (!P) { // 초대 코드로 명단에 없는 이름으로 신청한 경우: 명단에 추가(같은 이름이 비어 있으면 연결)
+        const same = q('SELECT * FROM org_people WHERE org_id = ? AND name = ?').get(org.id, t.display_name);
+        if (same && same.member_id) throw new HttpError(409, "'{name}'(으)로는 이미 다른 계정이 가입했습니다. 본인이 맞으면 치프에게 알리십시오.", 'taken', { name: same.name });
+        if (!same && peopleCount(org.id) >= L.membersPerOrg) throw new HttpError(400, '명단은 최대 {n}명입니다.', null, { n: L.membersPerOrg });
+        const pid = same ? same.id : q('INSERT INTO org_people (org_id, name, created_at) VALUES (?, ?, ?)').run(org.id, t.display_name, now()).lastInsertRowid;
+        q('UPDATE org_people SET member_id = ? WHERE id = ?').run(t.id, pid);
+        P = personOf(t.id);
+      }
+      q("UPDATE memberships SET status = 'active', person_name = ?, decided_at = ? WHERE id = ?").run(P.name, now(), t.id);
     } else if (act === 'reject') {
       if (t.status !== 'pending') throw new HttpError(400, '승인 대기 중인 신청이 아닙니다.');
-      q("UPDATE memberships SET status = 'rejected', decided_at = ? WHERE id = ?").run(now(), t.id);
+      db.transaction(() => { q("UPDATE memberships SET status = 'rejected', decided_at = ? WHERE id = ?").run(now(), t.id); releasePerson(t.id); })();
     } else if (act === 'remove') {
       if (isLastChief) throw new HttpError(400, '마지막 치프는 내보낼 수 없습니다.');
       q('DELETE FROM requests WHERE user_id = ? AND period_id IN (SELECT id FROM periods WHERE org_id = ?)').run(t.user_id, org.id);
@@ -190,8 +295,12 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       if (role === 'member' && isLastChief) throw new HttpError(400, '마지막 치프는 구성원으로 바꿀 수 없습니다. 다른 치프를 먼저 지정하십시오.');
       q('UPDATE memberships SET role = ? WHERE id = ?').run(role, t.id);
     } else if (act === 'link') {
-      if (t.status !== 'active') throw new HttpError(400, '승인된 구성원만 연결할 수 있습니다.');
-      q('UPDATE memberships SET person_name = ? WHERE id = ?').run(cleanText(b.personName, L.nameChars) || null, t.id);
+      // 다른 이름(명단에서 아직 아무도 쓰지 않은 이름)으로 바꿔 연결
+      const P = q('SELECT * FROM org_people WHERE id = ? AND org_id = ?').get(Number(b.personId), org.id);
+      if (!P) throw new HttpError(404, '명단에서 이름을 찾을 수 없습니다.');
+      if (P.member_id && P.member_id !== t.id) throw new HttpError(409, "'{name}'(으)로는 이미 다른 계정이 가입했습니다. 본인이 맞으면 치프에게 알리십시오.", 'taken', { name: P.name });
+      db.transaction(() => { releasePerson(t.id); q('UPDATE org_people SET member_id = ? WHERE id = ?').run(t.id, P.id); q('UPDATE memberships SET person_name = ? WHERE id = ?').run(P.name, t.id); })();
+      b.personName = P.name;
     } else throw new HttpError(400, '알 수 없는 작업입니다.');
     audit(req, 'member.' + act, { orgId: org.id, data: { member: t.display_name, role: b.role, personName: b.personName } });
     return { ok: true };
@@ -210,6 +319,72 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       if (m.role === 'chief' && !others) q('DELETE FROM orgs WHERE id = ?').run(orgId);
       else audit(req, 'member.leave', { orgId, data: { member: m.display_name } });
     })();
+    return { ok: true };
+  }));
+
+  // ---------- 구성원 명단(가입 가능한 이름)·신청 한도 (치프) ----------
+  r.post('/orgs/:orgId/people', auth.requireConsent, h(req => {
+    const { org } = orgFor(req, { chief: true });
+    const raw = req.body && req.body.names;
+    if (!Array.isArray(raw)) throw new HttpError(400, '이름을 입력하십시오.');
+    const items = raw.map(parseName).filter(x => x.name);
+    if (!items.length) throw new HttpError(400, '이름을 입력하십시오.');
+    let added = 0, leveled = 0;
+    db.transaction(() => {
+      for (const it of items) {
+        const have = q('SELECT id FROM org_people WHERE org_id = ? AND name = ?').get(org.id, it.name);
+        if (have) { // 이미 있는 이름: '[…]'을 붙였으면 그 값만 고침
+          if (hasAttrs(it)) { setAttrs(have.id, it); leveled++; }
+          continue;
+        }
+        if (peopleCount(org.id) >= L.membersPerOrg) throw new HttpError(400, '명단은 최대 {n}명입니다.', null, { n: L.membersPerOrg });
+        const id = q('INSERT INTO org_people (org_id, name, created_at) VALUES (?, ?, ?)').run(org.id, it.name, now()).lastInsertRowid;
+        setAttrs(id, it); added++;
+      }
+    })();
+    audit(req, 'people.add', { orgId: org.id, data: { added, leveled } });
+    return { ok: true, added, skipped: items.length - added, leveled };
+  }));
+  r.post('/orgs/:orgId/people/limits', auth.requireConsent, h(req => {
+    const { org } = orgFor(req, { chief: true });
+    const b = req.body || {};
+    const sets = [], vals = [];
+    if (b.offMax !== undefined) { sets.push('off_max = ?'); vals.push(limitVal(b.offMax)); }
+    if (b.wantMax !== undefined) { sets.push('want_max = ?'); vals.push(limitVal(b.wantMax)); }
+    if (!sets.length) throw new HttpError(400, '바꿀 내용이 없습니다.');
+    const n = q(`UPDATE org_people SET ${sets.join(', ')} WHERE org_id = ?`).run(...vals, org.id).changes;
+    audit(req, 'people.limits', { orgId: org.id, data: { offMax: b.offMax, wantMax: b.wantMax } });
+    return { ok: true, changed: n };
+  }));
+  r.patch('/orgs/:orgId/people/:personId', auth.requireConsent, h(req => {
+    const { org } = orgFor(req, { chief: true });
+    const P = q('SELECT * FROM org_people WHERE id = ? AND org_id = ?').get(intParam(req.params.personId), org.id);
+    if (!P) throw new HttpError(404, '명단에서 이름을 찾을 수 없습니다.');
+    const b = req.body || {};
+    db.transaction(() => {
+      if (b.name !== undefined) {
+        const pn = parseName(b.name), nm = pn.name;
+        for (const k of ['level', 'weight', 'maxDuty']) if (pn[k] !== undefined && b[k] === undefined) b[k] = pn[k];
+        if (!nm) throw new HttpError(400, '이름을 입력하십시오.');
+        const dup = q('SELECT id FROM org_people WHERE org_id = ? AND name = ? AND id != ?').get(org.id, nm, P.id);
+        if (dup) throw new HttpError(400, "'{name}'은(는) 이미 명단에 있습니다.", null, { name: nm });
+        q('UPDATE org_people SET name = ? WHERE id = ?').run(nm, P.id);
+        if (P.member_id) q('UPDATE memberships SET person_name = ? WHERE id = ?').run(nm, P.member_id);
+      }
+      setAttrs(P.id, b);
+      if (b.offMax !== undefined) q('UPDATE org_people SET off_max = ? WHERE id = ?').run(limitVal(b.offMax), P.id);
+      if (b.wantMax !== undefined) q('UPDATE org_people SET want_max = ? WHERE id = ?').run(limitVal(b.wantMax), P.id);
+    })();
+    audit(req, 'people.update', { orgId: org.id, data: { name: P.name, to: b.name, level: b.level, weight: b.weight, maxDuty: b.maxDuty, offMax: b.offMax, wantMax: b.wantMax } });
+    return { ok: true };
+  }));
+  r.delete('/orgs/:orgId/people/:personId', auth.requireConsent, h(req => {
+    const { org } = orgFor(req, { chief: true });
+    const P = q('SELECT * FROM org_people WHERE id = ? AND org_id = ?').get(intParam(req.params.personId), org.id);
+    if (!P) throw new HttpError(404, '명단에서 이름을 찾을 수 없습니다.');
+    if (P.member_id) throw new HttpError(400, '가입한 구성원의 이름은 지울 수 없습니다. 먼저 구성원을 내보내십시오.');
+    q('DELETE FROM org_people WHERE id = ?').run(P.id);
+    audit(req, 'people.delete', { orgId: org.id, data: { name: P.name } });
     return { ok: true };
   }));
 
@@ -271,22 +446,32 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   r.get('/orgs/:orgId/periods/:periodId/requests', auth.requireConsent, h(req => {
     const { org, m, p } = periodFor(req);
     const mine = q('SELECT * FROM requests WHERE period_id = ? AND user_id = ?').get(p.id, req.user.id);
-    const out = { period: periodOut(p), mine: mine ? reqOut(mine) : null };
-    if (m.role === 'chief') {
-      out.all = q(`SELECT m.id memberId, m.display_name, m.person_name, m.role, r.* FROM memberships m
+    const P = personOf(m.id);
+    const out = { period: periodOut(p), mine: mine ? reqOut(mine) : null, limits: { off: P ? P.off_max : null, want: P ? P.want_max : null } };
+    // 제출 현황: 모든 구성원이 누가 냈는지는 볼 수 있음(날짜·메모는 치프만)
+    out.board = q(`SELECT COALESCE(m.person_name, m.display_name) name, (r.updated_at IS NOT NULL) done, (m.user_id = ?) me FROM memberships m
                    LEFT JOIN requests r ON r.user_id = m.user_id AND r.period_id = ?
+                   WHERE m.org_id = ? AND m.status = 'active' ORDER BY name`).all(req.user.id, p.id, org.id)
+      .map(x => ({ name: x.name, done: !!x.done, me: !!x.me }));
+    if (m.role === 'chief') {
+      out.all = q(`SELECT m.id memberId, m.display_name, m.person_name, m.role, op.off_max, op.want_max, op.level, op.weight, op.max_duty, r.* FROM memberships m
+                   LEFT JOIN requests r ON r.user_id = m.user_id AND r.period_id = ?
+                   LEFT JOIN org_people op ON op.member_id = m.id
                    WHERE m.org_id = ? AND m.status = 'active' ORDER BY m.display_name`).all(p.id, org.id)
-        .map(x => ({ memberId: x.memberId, displayName: x.display_name, personName: x.person_name, role: x.role, request: x.updated_at ? reqOut(x) : null }));
+        .map(x => ({ memberId: x.memberId, displayName: x.display_name, personName: x.person_name, role: x.role, level: x.level, weight: x.weight, maxDuty: x.max_duty, offMax: x.off_max, wantMax: x.want_max, request: x.updated_at ? reqOut(x) : null }));
     }
     return out;
   }));
   r.put('/orgs/:orgId/periods/:periodId/requests/me', auth.requireConsent, h(req => {
-    const { org, p } = periodFor(req);
+    const { org, m, p } = periodFor(req);
     if (p.status !== 'open') throw new HttpError(400, '신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.', 'closed');
     if (p.deadline && todayKST() > p.deadline) throw new HttpError(400, '마감일({d})이 지났습니다. 치프에게 알리십시오.', 'deadline', { d: p.deadline });
     const N = daysInMonth(p.year, p.month), b = req.body || {};
     const off = dayList(b.off, N, N), want = dayList(b.want, N, N);
     if (off.some(d => want.includes(d))) throw new HttpError(400, '같은 날을 휴무와 당직 희망으로 함께 고를 수 없습니다.');
+    const P = personOf(m.id);
+    if (P && P.off_max != null && off.length > P.off_max) throw new HttpError(400, '휴무 희망은 최대 {n}일까지 고를 수 있습니다.', 'limit', { n: P.off_max });
+    if (P && P.want_max != null && want.length > P.want_max) throw new HttpError(400, '당직 희망은 최대 {n}일까지 고를 수 있습니다.', 'limit', { n: P.want_max });
     q(`INSERT INTO requests (period_id, user_id, off, want, note, updated_at) VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT(period_id, user_id) DO UPDATE SET off = excluded.off, want = excluded.want, note = excluded.note, updated_at = excluded.updated_at, checked_at = NULL`)
       .run(p.id, req.user.id, JSON.stringify(off), JSON.stringify(want), cleanText(b.note, L.noteChars), now());

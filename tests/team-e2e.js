@@ -43,7 +43,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     if (value !== undefined) await p.fill('#askInput', value);
     await p.click(yes ? '#askYes' : '#askNo'); await p.waitForTimeout(250);
   };
-  const tm = (p, act, extra = '') => p.click(`#teamBody [data-tm="${act}"]${extra}`);
+  const tm = (p, act, extra = '') => p.click(`:is(#teamBody,#tmDlg[open]) [data-tm="${act}"]${extra}`);
   const settle = p => p.waitForTimeout(400);
 
   const chief = await mk(), mem = await mk();
@@ -77,40 +77,72 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await mem.waitForSelector('#tmAgree'); await mem.check('#tmAgree'); await tm(mem, 'consent');
     // 동의 직후 ?join= 이 남아 있었다면 가입 대화상자가 자동으로 열림 — dev-login 은 /?team=1 로 돌아오므로 코드는 수동 입력
     await settle(mem);
-    if (!(await mem.locator('#askDialog[open]').count())){ await tm(mem, 'join'); await answer(mem, invite); }
-    await answer(mem, '이레지'); await answer(mem, 'R2');
-    await settle(mem);
+    if (await mem.locator('#askDialog[open]').count()) await answer(mem, undefined, false);   // 초대 코드 대신 소속 찾기로
+    const findJoin = async (q, name) => {
+      await tm(mem, 'find-org'); await mem.fill('#tmOrgQ', q);
+      await mem.waitForSelector('#tmOrgList [data-tm="pick-org"]'); await tm(mem, 'pick-org');
+      await answer(mem, name); await answer(mem, 'R2'); await settle(mem);
+    };
+    await findJoin('병원 내', '이레지');
+    const notListed = await mem.locator('#toast').textContent();   // 치프가 명단에 등록하기 전에는 찾기로 가입 불가
+    // 치프: 구성원 명단에 이름 등록
+    await tm(chief, 'add-names'); await answer(chief, '이레지[2,1.5,7], 박인턴'); await settle(chief);
+    const ppl = await chief.evaluate(() => team.org.people.map(x => x.name + (x.level || '') + ':' + (x.status || '-')).join(','));
+    await findJoin('테스트', '이레지');
     const t3 = await tb(mem).textContent();
-    log('T3 구성원 가입 신청 → 승인 대기', !!keepJoin && /승인 대기/.test(t3) && /가입을 신청했습니다/.test(t3), keepJoin);
+    log('T3 소속 찾기: 명단에 없는 이름 거절 → 치프가 이름[조건] 등록 → 가입 신청(승인 대기)', !!keepJoin && /명단에 없습니다/.test(notListed) && ppl === '김치프:active,이레지2:-,박인턴:-' && /승인 대기/.test(t3) && /가입을 신청했습니다/.test(t3), JSON.stringify({ keepJoin, notListed, ppl }));
 
     // T4
     await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="approve"]');
-    await tm(chief, 'approve'); await answer(chief, '이레지');
+    await tm(chief, 'approve');
     await settle(chief);
+    // 이레지의 한도: 휴무 1일, 당직 2일 (칸을 고치면 바로 저장)
+    const pid = await chief.evaluate(() => team.org.people.find(x => x.name === '이레지').id);
+    await chief.evaluate(() => { const d = document.querySelector('#teamBody details.tm-box'); if (d) d.open = true; });
+    await chief.fill(`.tm-lim[data-pid="${pid}"][data-k="offMax"]`, '1'); await chief.press(`.tm-lim[data-pid="${pid}"][data-k="offMax"]`, 'Tab'); await settle(chief);
+    await chief.fill(`.tm-lim[data-pid="${pid}"][data-k="wantMax"]`, '2'); await chief.press(`.tm-lim[data-pid="${pid}"][data-k="wantMax"]`, 'Tab'); await settle(chief);
+    if (process.env.TEAM_SHOTS) await chief.locator('#teamBody details.tm-box').first().screenshot({ path: path.join(process.env.TEAM_SHOTS, 'members.png') });
+    const lim = await chief.evaluate(() => { const x = team.org.people.find(y => y.name === '이레지'); return x.offMax + '/' + x.wantMax + '/' + x.status; });
     await tm(chief, 'new-period'); await answer(chief); await answer(chief, '');   // 기본 연월, 마감일 없음
-    await chief.waitForSelector('#teamBody .tm-grid');
+    await chief.waitForSelector('#tmOpenReq');
     const per = await chief.evaluate(() => team.org.periods[0]);
     const nm = await chief.evaluate(() => nextMonth());
-    log('T4 승인 → 다음 달 열기', per && per.year === nm.y && per.month === nm.m && per.status === 'open' && /1\/2|1명|2명/.test(await tb(chief).textContent()), JSON.stringify(per));
+    log('T4 승인(이름 입력 없이) · 한도 지정 → 다음 달 열기', lim === '1/2/active' && per && per.year === nm.y && per.month === nm.m && per.status === 'open' && /1\/2|1명|2명/.test(await tb(chief).textContent()), JSON.stringify({ per, lim }));
 
     // T5
-    await tm(mem, 'reload'); await mem.waitForSelector('#teamBody .tm-grid');
-    await tm(mem, 'day', '[data-d="3"]'); await tm(mem, 'day', '[data-d="4"]');
-    await tm(mem, 'mode', '[data-m="want"]'); await tm(mem, 'day', '[data-d="10"]'); await tm(mem, 'day', '[data-d="4"]');   // 4일은 휴무 → 당직 희망으로 바뀜
+    await tm(mem, 'reload'); await mem.waitForSelector('#tmOpenReq');
+    await tm(mem, 'open-req'); await mem.waitForSelector('#tmDlg[open] .tm-guide');
+    const guide = await mem.locator('#tmDlg .tm-guide').textContent();
+    const SHOTS = process.env.TEAM_SHOTS;   // 화면 확인용(선택): TEAM_SHOTS=폴더
+    if (SHOTS) await mem.screenshot({ path: path.join(SHOTS, 'req-dialog.png') });
+        await tm(mem, 'day', '[data-d="3"]'); await tm(mem, 'day', '[data-d="4"]');   // 한도 1일 → 4일은 안 들어감
+    const limMsg = await mem.locator('#toast').textContent(), cnt1 = await mem.locator('#tmCount').textContent();
+    await tm(mem, 'mode', '[data-m="want"]'); await tm(mem, 'day', '[data-d="10"]'); await tm(mem, 'day', '[data-d="4"]'); await tm(mem, 'day', '[data-d="11"]');   // 당직 한도 2일 → 11일은 안 들어감
     await mem.fill('#tmNote', '학회'); await tm(mem, 'submit'); await settle(mem);
     const mine = await mem.evaluate(() => team.reqs.mine);
-    log('T5 휴무·당직 희망 제출', mine && JSON.stringify(mine.off) === '[3]' && JSON.stringify(mine.want) === '[4,10]' && mine.note === '학회', JSON.stringify(mine));
+    const dlgClosed = !(await mem.locator('#tmDlg[open]').count());
+    if (SHOTS) await mem.locator('#teamBody .tm-period').screenshot({ path: path.join(SHOTS, 'period.png') });
+    const board = await mem.locator('#teamBody .tm-board').textContent();
+    const memSees = await mem.evaluate(() => JSON.stringify(team.reqs.board) + (team.reqs.all ? 'ALL' : ''));
+    log('T5 신청 창(안내·달력·메모)에서 한도 안 제출 → 제출 현황(날짜는 비공개)', /휴무 희망 1일까지/.test(guide) && dlgClosed && /✔ 이레지/.test(board) && /김치프/.test(board) && !/ALL|"off"/.test(memSees) && /최대 1일/.test(limMsg) && /1\/1/.test(cnt1) && mine && JSON.stringify(mine.off) === '[3]' && JSON.stringify(mine.want) === '[4,10]' && mine.note === '학회', JSON.stringify({ mine, limMsg, cnt1, board, guide }));
 
     // T6
     await chief.click('#btnSample'); if (await chief.locator('#askDialog[open]').count()) await answer(chief);
     await settle(chief);
+    // 근무자 명단: 1번 손잡이를 끌어 3번 아래에 놓기
+    const before = await chief.evaluate(() => state.people.slice(0, 4).map(p => p.name));
+    const h0 = await chief.locator('#roster .drag-h').first().boundingBox(), r2 = await chief.locator('#roster tbody tr').nth(2).boundingBox();
+    await chief.mouse.move(h0.x + h0.width / 2, h0.y + h0.height / 2); await chief.mouse.down();
+    await chief.mouse.move(h0.x + 5, r2.y + r2.height * 0.6, { steps: 8 }); await chief.mouse.move(h0.x + 5, r2.y + r2.height * 0.8, { steps: 2 }); await chief.mouse.up();
+    const after = await chief.evaluate(() => state.people.slice(0, 4).map(p => p.name));
+    log('T5b 근무자 명단 끌어서 순서 바꾸기', JSON.stringify(after) === JSON.stringify([before[1], before[2], before[0], before[3]]), JSON.stringify({ before, after }));
     await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="check"]');
     await tm(chief, 'check'); await settle(chief);
     const checked = await chief.evaluate(() => team.reqs.all.find(x => x.displayName === '이레지').request.checkedAt);
     await tm(chief, 'apply'); await answer(chief); await answer(chief);   // 반영 확인 → 없는 이름 추가
     await settle(chief);
-    const t6 = await chief.evaluate(() => { const P = state.people.find(p => p.name === '이레지'); return { y: state.settings.year, m: state.settings.month, avoid: P && P.avoid, wish: P && P.wish, n: state.people.length }; });
-    log('T6 확인 표시 → 명단에 반영(없는 이름 추가)', !!checked && t6.y === nm.y && t6.m === nm.m && t6.avoid === '3' && t6.wish === '4, 10', JSON.stringify(t6));
+    const t6 = await chief.evaluate(() => { const P = state.people.find(p => p.name === '이레지'); return { y: state.settings.year, m: state.settings.month, avoid: P && P.avoid, wish: P && P.wish, lv: P && [P.level, P.weight, P.max].join('/'), n: state.people.length }; });
+    log('T6 확인 표시 → 명단에 반영(없는 이름 추가)', !!checked && t6.y === nm.y && t6.m === nm.m && t6.avoid === '3' && t6.wish === '4, 10' && t6.lv === '2/1.5/7', JSON.stringify(t6));
 
     // T7
     await chief.click('#btnGenerate');
@@ -124,7 +156,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const t7 = await mem.evaluate(() => ({ hl: state.shHl, name: state.shared.cfg.people[state.shHl] && state.shared.cfg.people[state.shHl].name, team: getComputedStyle(document.querySelector('#teamCard')).display }));
     const memDuty = await mem.evaluate(() => { const i = state.shHl, R = state.shared; return R.duty.map((d, k) => (k > 0 && (Array.isArray(d) ? d.includes(i) : d === i)) ? k : 0).filter(Boolean); });
     log('T7 생성 → 확정·공개 → 구성원 보기(내 이름 강조, 휴무일 배정 없음)', sched && sched.published && sched.version === 1 && t7.name === '이레지' && t7.team === 'none' && !memDuty.includes(3), JSON.stringify({ t7, memDuty }));
-    await mem.click('#shExit'); await mem.waitForSelector('#teamBody .tm-grid');
+    await mem.click('#shExit'); await mem.waitForSelector('#tmOpenReq');
 
     // T8
     const wrong = await chief.evaluate(async () => { const R = state.result; const keep = R.cfg.month; R.cfg.month = keep === 12 ? 1 : keep + 1;

@@ -98,13 +98,21 @@ Grades: S ≥ 90, A ≥ 80, B ≥ 70, C < 70. Hover (or tap) the ⓘ marks and m
 A separate address for chiefs and members working together: **https://duty.onlymarch.net** (live since 2026-12-17), also linked as **[👥 Use as a team]** at the bottom of the public site. It uses the same `index.html`; the **👥 Team** panel appears only when the team server marks the page.
 
 1. The chief signs in with Kakao or Google, agrees to the privacy terms and creates a **group**.
-2. The chief sends the **invite link** to the group chat. Members open it, sign in and **request to join** under the name they use in the group.
-3. The chief **approves** each request and links it to a name in the roster.
-4. The chief **opens a month** for requests (next month by default), with an optional deadline.
-5. Members tap days on a calendar for **day off** (🌙) and **want call** (⭐), add a note and submit. They can change it until the deadline.
-6. The chief reviews the **submission status**, marks requests as checked and presses **[Apply requests to roster]**: days off become unavailable dates, wanted calls become preferred dates.
-7. The chief runs the pre-check, generates and edits as usual, then presses **[Finalize and publish selected plan]**.
-8. Members open **[View final schedule]** — the shared view with their own name highlighted, plus printing and calendar (.ics) export.
+2. In **[Members]**, the chief adds members' names — several at once, separated by commas. Optional `[level,weight,monthly max]` after a name sets work conditions (e.g. `Alex Kim[1,1.2,8], Sam Lee[2], Jo Park`). Names can also be imported from the staff list.
+3. The chief sets per-person **limits** for day-off and call requests (max days per month; blank = no limit).
+4. Members can ask to join in two ways:
+   - **Invite link** from the chief: sign in and enter a name. It doesn't have to be on the list; it is added when the chief approves.
+   - **[🔍 Find a group to join]** without a link: type part of the group name (2+ characters) and pick it. Here the name must already be on the chief's list. Chiefs can hide a group from search in group settings.
+   - Either way, a name already taken by another account is refused.
+5. The chief **approves** each request (always required, whichever way they asked).
+6. The chief **opens a month** for requests (next month by default), with an optional deadline.
+7. Members tap the big **[📝 Request days for …]** button; a window with a short guide and calendar lets them pick **day off** (🌙) and **want call** (⭐) within their limits, add a note and submit. They can change it until the deadline.
+8. Every member can see the **submission status** (who has submitted); only chiefs see the chosen days and notes.
+9. The chief marks requests as checked and presses **[Apply requests to roster]**: days off become unavailable dates, wanted calls become preferred dates, and level, weight and monthly max from the member list are applied.
+10. The chief runs the pre-check, generates and edits as usual, then presses **[Finalize and publish selected plan]**. Publishing again creates a new version.
+11. Members open **[View final schedule]** — the shared view with their own name highlighted, plus printing and calendar (.ics) export.
+
+Accounts not used for 90 days are deleted automatically with their requests. If the last chief is removed this way, the most recently active member becomes chief; a group with no members left is deleted.
 
 The server stores only the sign-in ID and nickname, group and display names, monthly requests and notes, the published schedule (same format as a share link) and a roster the chief chooses to save. No email, phone number or photo is collected. Team mode does not load usage stats. See [`server/README.md`](server/README.md) for the server and its installation (in Korean).
 
@@ -128,7 +136,7 @@ Download `index.html` and open it in a browser. Nothing to install.
 |---|---|
 | `index.html` | The whole app (UI, scheduling engine, DFI, storage, printing, translations) |
 | `tests/ui-qa.js` | UI test suite (36 categories, 227 checks, including all languages) |
-| `tests/team-e2e.js` | Team-mode end-to-end test (starts a dev server; chief and member browsers, 12 checks) |
+| `tests/team-e2e.js` | Team-mode end-to-end test (starts a dev server; chief and member browsers, 13 checks) |
 | `server/` | Team-mode server (Node 22, Express, SQLite, Kakao and Google sign-in, deploy scripts) |
 | `sitemap.xml`, `llms.txt` | For search engines and AI assistants: the page in each language (with `hreflang`) and the guide videos; a plain-text summary of the app. `index.html` also carries structured data (app, FAQ, videos) and a collapsed *About & FAQ* section at the bottom. |
 | `README.ko.md` | Korean README |

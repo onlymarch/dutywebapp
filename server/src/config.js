@@ -19,6 +19,7 @@ const config = {
   googleClientSecret: env.GOOGLE_CLIENT_SECRET || '',
   contact: env.CONTACT_EMAIL || 'onlymarch+dutyweb@gmail.com',
   sessionDays: Number(env.SESSION_DAYS || 60),
+  inactiveDays: Math.max(30, Number(env.INACTIVE_DAYS) || 90),   // 최소 30일. 이 기간 접속하지 않은 계정과 정보는 자동 삭제
   cookieSecure: env.COOKIE_SECURE === '1' || isProd,
   // 개발용 가짜 로그인. production 에서는 항상 꺼집니다.
   devLogin: !isProd && env.DEV_LOGIN === '1',

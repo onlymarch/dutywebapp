@@ -10,8 +10,8 @@ h1{font-size:1.4em}h2{font-size:1.1em;margin-top:1.6em}table{border-collapse:col
 <p>당직배정 웹앱의 <b>로컬 모드</b>(onlymarch.net/app/duty)는 서버에 아무것도 저장하지 않습니다. 이 문서는 로그인해서 쓰는 <b>팀 모드</b>(duty.onlymarch.net)에만 해당합니다.</p>
 <h2>1. 수집하는 항목과 목적</h2>
 <table><tr><th>항목</th><th>목적</th><th>보관 기간</th></tr>
-<tr><td>로그인 계정 식별자(카카오 회원번호 또는 구글 계정 번호), 로그인 서비스 이름에서 받은 별명</td><td>본인 확인과 로그인 유지</td><td rowspan="4">탈퇴할 때까지. 탈퇴하면 즉시 지웁니다.</td></tr>
-<tr><td>소속 이름, 소속에서 쓰는 이름, 가입 신청 메모, 역할(치프·구성원)</td><td>소속 가입과 승인</td></tr>
+<tr><td>로그인 계정 식별자(카카오 회원번호 또는 구글 계정 번호), 로그인 서비스 이름에서 받은 별명</td><td>본인 확인과 로그인 유지</td><td rowspan="4">탈퇴하거나 ${config.inactiveDays}일 동안 접속하지 않을 때까지. 그때 바로 지웁니다(백업에는 최대 14일 남음). 마지막 치프가 지워지면 가장 최근에 접속한 구성원이 치프를 이어받고, 구성원이 아무도 남지 않은 소속은 함께 지웁니다.</td></tr>
+<tr><td>소속 이름, 소속에서 쓰는 이름, 치프가 등록한 구성원 명단(이름·레벨·가중치·월 최대·신청 한도), 가입 신청 메모, 역할(치프·구성원)</td><td>소속 가입과 승인. 소속 이름은 로그인한 사용자가 [소속 찾아 가입]에서 검색할 수 있습니다(치프가 끌 수 있음).</td></tr>
 <tr><td>월별 휴무 희망일·당직 희망일·메모</td><td>당직표 작성</td></tr>
 <tr><td>치프가 저장한 명단·설정, 확정한 당직표</td><td>당직표 작성과 공유</td></tr>
 <tr><td>활동 기록(가입 승인, 확정 등 작업 이름과 시각)</td><td>분쟁 확인</td><td>소속이 지워질 때까지. 탈퇴한 사람의 기록은 이름 없이 남습니다.</td></tr>
@@ -26,5 +26,5 @@ h1{font-size:1.4em}h2{font-size:1.1em;margin-top:1.6em}table{border-collapse:col
 <h2>5. 문의</h2>
 <p>개인정보 보호 책임자: 운영자 · <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a></p>
 <hr><h1 lang="en">Privacy Policy (Team mode)</h1>
-<p lang="en">The local mode at onlymarch.net/app/duty stores nothing on a server. In team mode (duty.onlymarch.net) we store: your login ID from Kakao or Google and its nickname; organizations, the name you use in them, your role; your monthly day-off and call requests with notes; rosters and published schedules saved by chiefs; and an action log. We do not collect email, phone numbers or photos, and do not share data with third parties. The server runs on AWS Lightsail. You can leave an organization or delete your account at any time in the Team panel; deletion removes your data immediately. Contact: <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a>.</p>
+<p lang="en">The local mode at onlymarch.net/app/duty stores nothing on a server. In team mode (duty.onlymarch.net) we store: your login ID from Kakao or Google and its nickname; organizations, the name you use in them, your role; your monthly day-off and call requests with notes; rosters and published schedules saved by chiefs; and an action log. We do not collect email, phone numbers or photos, and do not share data with third parties. The server runs on AWS Lightsail. You can leave an organization or delete your account at any time in the Team panel; deletion removes your data immediately. Accounts not used for ${config.inactiveDays} days are deleted automatically with their data. Contact: <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a>.</p>
 </body></html>`;
