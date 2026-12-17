@@ -36,8 +36,13 @@ async function fresh(b,opt={}){
   p.on('console',m=>{if(m.type()==='error')p.errs.push('console: '+m.text())});
   p.on('dialog',d=>{p.errs.push('native dialog: '+d.message());d.dismiss();});
   if(opt.init) await p.addInitScript(opt.init);
-  await p.goto(FILE); return p;
+  await p.goto(FILE);
+  // v1.30: 기존 검사는 '한 화면에 모두 보기 + 표(빠른 입력)'에서 돌립니다(opt.ui==='new'면 기본 탭 화면). 탭 화면 검사는 AK 묶음.
+  if(opt.ui!=='new') await classic(p);
+  return p;
 }
+// 화면 선택을 예전 방식으로 바꾸고 저장(새로 고침 뒤에도 유지). 시작 스크립트에서 localStorage를 건드리면 file:// 새로 고침 때 저장값을 놓칠 수 있어 화면이 뜬 뒤에 바꿉니다.
+const classic=p=>p.evaluate(()=>{UI.layout='all';UI.roster='table';uiSave();applyLayout();updateShell();});
 // 슬라이더 값 설정: 브라우저가 격자(min+k×step)에 맞춰 보정하므로 아무 값이나 넣어도 됩니다.
 const setRange=(p,sel,v)=>p.evaluate(([sel,v])=>{const el=document.querySelector(sel);el.value=String(v);el.dispatchEvent(new Event('input'));},[sel,v]);
 const closeDiag=async p=>{ if(await p.$('#diagDialog[open]')) await p.click('#diagClose'); };
@@ -591,7 +596,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
    if(u==='https://gc.zgo.at/count.js')return r.fulfill({status:200,contentType:'application/javascript',body:FAKE});
    return r.abort();});
  const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push('pageerror: '+e.message));
- await p.goto(BASE); await p.waitForTimeout(400);
+ await p.goto(BASE); await p.waitForTimeout(400); await classic(p);
  await p.click('#wClose'); await p.click('#btnSample'); await p.waitForTimeout(300); await gen(p);
  await p.click('#btnShare'); await p.waitForTimeout(150); const url=await p.inputValue('#shareLink'); await p.click('#shareClose');
  const gc=await p.evaluate(()=>window.__gc), names=await p.evaluate(()=>state.people.map(x=>x.name));
@@ -744,6 +749,79 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  const vis=await p.evaluate(()=>{const s=document.querySelector('#aboutApp');s.querySelector('details').open=true;return [s.innerText.includes('Duty Roster Generator'),/[가-힣]/.test(s.innerText),s.querySelector('div[lang=ko]').textContent.length>100];});
  log('AJ3 앱 소개: 일본어 화면에서는 영어만 보이고 한국어는 문서에만 있음',vis[0]&&!vis[1]&&vis[2],JSON.stringify(vis));
  errsOK(p,'AJ'); await p.context().close();}
+
+// ===== AK. v1.30 화면 틀: 탭 · 하단 바 · 명단 목록 · 근무자 창 · 맞바꾸기 모드 (기본 화면으로 검사) =====
+{const p=await fresh(b,{ui:'new',vp:{width:1280,height:800}});
+ const vis=()=>p.evaluate(()=>({lay:document.body.classList.contains('lay-tabs'),tab:document.body.dataset.tab,
+   panes:[...document.querySelectorAll('main>[data-pane]')].filter(e=>e.offsetParent).map(e=>e.id).join(','),bar:!!document.querySelector('#abGen').offsetParent}));
+ const v0=await vis();
+ log('AK1 기본은 탭 화면 · 근무자 탭 · 하단 바',v0.lay&&v0.tab==='people'&&v0.panes==='rosterCard'&&v0.bar,JSON.stringify(v0));
+ await p.click('#wClose'); await p.click('#rosterList [data-empty="sample"]'); await p.waitForTimeout(300);
+ const rows=await p.locator('#rosterList .pl-row').count(), n=await p.textContent('#tabPeopleN');
+ // 근무자 창: 달력에서 제외일 지정 · 요일 · 이름 · 고급
+ await p.click('[data-plopen="1"]'); await p.waitForSelector('#psDlg[open]');
+ await p.click('[data-psmode="avoid"]'); await p.click('[data-psd="7"]'); await p.click('[data-psmode="wish"]'); await p.click('[data-psd="9"]');
+ await p.click('[data-psdow="exDow"][data-k="3"]'); await p.click('[data-psdow="wishDow"][data-k="3"]'); await p.waitForTimeout(100);
+ await p.fill('#psName','Emma2'); await p.selectOption('#psDlg [data-psf="level"]','1');
+ await p.click('#psDlg .ps-adv>summary'); await p.fill('#psDlg [data-psf="max"]','4');
+ const ps=await p.evaluate(()=>{const P=state.people[1];return {name:P.name,lv:P.level,max:P.max,avoid:P.avoid,wish:P.wish,ex:P.exDow[3],wd:P.wishDow[3],
+   row:document.querySelectorAll('#rosterList .pl-row')[1].innerText.replace(/\s+/g,' '),tbl:document.querySelector('#roster input[data-i="1"][data-f="avoid"]').value}});
+ log('AK2 근무자 창: 달력·요일·이름·레벨·월 최대 → 목록과 표에 반영',rows===12&&n==='12'&&ps.name==='Emma2'&&ps.lv===1&&ps.max==='4'&&/7/.test(ps.avoid)&&/9/.test(ps.wish)&&ps.ex===0&&ps.wd===1&&/Emma2/.test(ps.row)&&ps.tbl===ps.avoid,JSON.stringify(ps));
+ await p.click('#psDlg [data-ps="next"]'); const nx=await p.inputValue('#psName');
+ await p.click('#psDlg [data-ps="add"]'); await p.fill('#psName','새사람'); await p.click('#psDlg .ps-foot [data-ps="close"]');
+ const added=await p.evaluate(()=>[state.people.length,state.people[12].name,document.querySelector('#psDlg').open]);
+ await p.click('[data-plopen="12"]'); await p.click('#psDlg [data-ps="del"]'); await p.waitForTimeout(150);
+ const del=await p.evaluate(()=>[state.people.length,!document.querySelector('#undoBar').classList.contains('hidden')]);
+ await p.click('#undoBtn'); const undone=await p.evaluate(()=>state.people.length);
+ await p.click('[data-plopen="12"]'); await p.click('#psDlg [data-ps="del"]'); await p.waitForTimeout(150);
+ log('AK3 근무자 창: 다음 사람 · 추가 · 삭제와 되돌리기',nx==='Liam'&&added[0]===13&&added[1]==='새사람'&&!added[2]&&del[0]===12&&del[1]&&undone===13,JSON.stringify({nx,added,del,undone}));
+ // 목록에서 끌어서 순서 바꾸기
+ await p.evaluate(()=>scrollTo(0,0));
+ const bf=await p.evaluate(()=>state.people.slice(0,3).map(x=>x.name));
+ const h0=await p.locator('#rosterList .drag-h').first().boundingBox(), r2=await p.locator('#rosterList .pl-row').nth(2).boundingBox();
+ await p.mouse.move(h0.x+h0.width/2,h0.y+h0.height/2); await p.mouse.down(); await p.mouse.move(h0.x+5,r2.y+r2.height*0.6,{steps:8}); await p.mouse.move(h0.x+5,r2.y+r2.height*0.8,{steps:2}); await p.mouse.up();
+ const af=await p.evaluate(()=>state.people.slice(0,3).map(x=>x.name));
+ log('AK4 목록에서 끌어서 순서 바꾸기',JSON.stringify(af)===JSON.stringify([bf[1],bf[2],bf[0]]),af.join(','));
+ // 탭 이동 · 요약 칩 · 하단 바 생성
+ await p.click('#tabs [data-tab="month"]'); const v1=await vis();
+ await p.click('#abGen'); await p.waitForFunction(()=>state.result&&!document.querySelector('#btnGenerate').disabled,null,{timeout:120000}); await p.waitForTimeout(900); await closeDiag(p);
+ const v2=await vis(), g=await p.evaluate(()=>({calTop:Math.round(document.querySelector('#cal').getBoundingClientRect().top),vh:innerHeight,chips:document.querySelectorAll('#genSum button').length,
+   pr:!!document.querySelector('#abPrint').offsetParent,sh:!!document.querySelector('#abShare').offsetParent,gen:document.querySelector('#abGen').textContent,det:document.querySelector('#runDet').open}));
+ log('AK5 하단 바로 생성 → 당직표 탭 · 달력이 첫 화면에 · 출력/공유 버튼',v1.panes==='ctrlCard'&&v2.tab==='sched'&&/results/.test(v2.panes)&&g.calTop<g.vh&&g.chips===4&&g.pr&&g.sh&&/다시 생성/.test(g.gen)&&!g.det,JSON.stringify({v1,v2,g}));
+ await p.click('#genSum [data-go="people"]'); const v3=await vis(); await p.click('#tabs [data-tab="sched"]');
+ // 맞바꾸기 모드: 두 날을 차례로
+ const b0=await p.evaluate(()=>[state.result.duty[5][0],state.result.duty[6][0],state.hl]);
+ await p.click('#btnSwapMode'); await p.click('#cal .cell[data-day="5"] .duty-name'); const pick=await p.locator('#cal .cell.swap-pick').count();
+ await p.click('#cal .cell[data-day="6"] .duty-name'); await p.waitForTimeout(150);
+ const b1=await p.evaluate(()=>[state.result.duty[5][0],state.result.duty[6][0],state.hl,state.result.edited.size,document.querySelector('#btnSwapMode').getAttribute('aria-pressed')]);
+ await p.click('#btnSwapMode'); await p.click('#cal .cell[data-day="5"] .duty-name'); const hl=await p.evaluate(()=>state.hl);
+ log('AK6 맞바꾸기 모드: 두 날을 차례로 눌러 교체(끄면 이름 강조로 돌아감)',v3.tab==='people'&&pick===1&&b1[0]===b0[1]&&b1[1]===b0[0]&&b1[2]===b0[2]&&b1[3]===2&&b1[4]==='true'&&hl===b1[0],JSON.stringify({b0,b1,hl}));
+ // 한 화면에 모두 보기 · 표 보기 → 새로 고침 뒤에도 유지
+ await p.click('#btnLayout'); const v4=await vis(); await p.click('[data-rosview="table"]');
+ const tv=await p.evaluate(()=>[!!document.querySelector('#rosterWrap').offsetParent,!!document.querySelector('#rosterList').offsetParent,document.querySelector('#runDet').open]);
+ await p.waitForTimeout(600); await p.reload(); await p.waitForTimeout(400); const v5=await vis(), tv2=await p.evaluate(()=>document.body.classList.contains('ros-table'));
+ log('AK7 한 화면에 모두 보기 · 표(빠른 입력) 전환과 저장',!v4.lay&&/ctrlCard,rosterCard,genCard/.test(v4.panes)&&!v4.bar&&tv[0]&&!tv[1]&&tv[2]&&!v5.lay&&tv2,JSON.stringify({v4,tv,v5,tv2}));
+ errsOK(p,'AK'); await p.context().close();}
+// 휴대폰 폭: 가로 넘침 없음 · 누르는 대상 크기 · 글자 크기 · 시트
+{const p=await fresh(b,{ui:'new',vp:{width:390,height:844}});
+ await p.click('#wClose'); await p.click('#rosterList [data-empty="sample"]'); await p.waitForTimeout(300);
+ const meas=()=>p.evaluate(()=>{const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+   const T=[...document.querySelectorAll('button,select,input[type=text],input[type=number]')].filter(vis).filter(e=>!e.matches('.nm-btn,.edit-btn,.ign-btn,.link,.badge,.help-btn,.w-close,.gen-sum button'));
+   const small=[...document.querySelectorAll('main *, .tabs *, .actbar *')].filter(vis).filter(e=>e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<12&&!e.closest('svg'));
+   return {h:document.documentElement.scrollHeight,over:document.documentElement.scrollWidth>innerWidth,under:T.filter(e=>e.getBoundingClientRect().height<40).map(e=>e.id||e.className||e.textContent).slice(0,5),nT:T.length,small:small.map(e=>e.className||e.tagName).slice(0,5)}});
+ const mP=await meas(), rowH=await p.evaluate(()=>document.querySelector('.pl-row').offsetHeight), genTop=await p.evaluate(()=>document.querySelector('#abGen').getBoundingClientRect().bottom<=innerHeight);
+ await p.click('[data-plopen="0"]'); const sheet=await p.evaluate(()=>{const r=document.querySelector('#psDlg').getBoundingClientRect();return [Math.round(r.width),Math.round(innerHeight-r.bottom)]}); await p.click('#psDlg .ps-foot [data-ps="close"]');
+ await p.click('#tabs [data-tab="month"]'); const mM=await meas();
+ await p.click('#abGen'); await p.waitForFunction(()=>state.result&&!document.querySelector('#btnGenerate').disabled,null,{timeout:120000}); await p.waitForTimeout(900); await closeDiag(p);
+ const mS=await meas();
+ log('AK8 휴대폰: 가로 넘침 없음 · 생성 버튼이 늘 화면 안 · 한 사람 한 줄',!mP.over&&!mM.over&&!mS.over&&genTop&&rowH<=80&&mP.h<2600,JSON.stringify({h:[mP.h,mM.h,mS.h],rowH}));
+ log('AK9 휴대폰: 누르는 대상 40px 이상 · 글자 12px 이상 · 창은 아래 시트',!mP.under.length&&!mM.under.length&&!mS.under.length&&!mP.small.length&&!mM.small.length&&!mS.small.length&&sheet[0]===390&&sheet[1]===0,JSON.stringify({u:[mP.under,mM.under,mS.under],s:[mP.small,mM.small,mS.small],sheet}));
+ // 일본어: 새 화면에 한글 없음
+ await p.selectOption('#langSelect','ja'); await p.waitForTimeout(300); await p.click('#tabs [data-tab="people"]'); await p.click('[data-plopen="0"]');
+ const ja=await p.evaluate(()=>[...document.querySelectorAll('#tabs,#actbar,#rosterCard .ros-bar,#rosterList,#psDlg,#genSum')].map(e=>e.innerText+' '+[...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x=>(x.title||'')+(x.getAttribute('aria-label')||'')+(x.placeholder||'')).join(' ')).join(' '));
+ const hg=(ja.match(/[가-힣]+/g)||[]);
+ log('AK10 일본어: 탭·하단 바·명단 목록·근무자 창에 한글 없음',hg.length===0,hg.slice(0,8).join(','));
+ errsOK(p,'AK'); await p.context().close();}
 
 await b.close();
 const f=results.filter(r=>!r.ok); console.log(`\n총 ${results.length}건 · 통과 ${results.length-f.length} · 실패 ${f.length}`);

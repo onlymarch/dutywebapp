@@ -106,7 +106,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.29.2",
+  "softwareVersion": "1.30.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -252,15 +252,15 @@ body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD 
 /* ---------- 2. 레이아웃·카드 ---------- */
 header.top{position:sticky;top:0;z-index:20;background:#1d2330;color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 header.top h1{font-size:16px;margin:0;font-weight:700}
-.ver{font-size:11px;font-weight:600;background:#38415a;color:#cfd8ff;border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:middle}
+.ver{font-size:12px;font-weight:600;background:#38415a;color:#cfd8ff;border-radius:999px;padding:2px 8px;margin-left:4px;vertical-align:middle}
 .badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .badge{display:inline-block;padding:3px 8px;border-radius:999px;background:#38415a;color:#fff;white-space:nowrap;border:none;font:inherit;font-size:12px}
 button.badge{cursor:pointer} button.badge:hover{background:#4a5574}
 .badge.ok{background:var(--ok)} .badge.warn{background:var(--warn)} .badge.bad{background:var(--bad)}
 main{max-width:1280px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:14px}
 section.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-section.card>h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1d2330;color:#fff;font-size:11px;font-weight:700}
+section.card>h2{font-size:16px;margin:0 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#1d2330;color:#fff;font-size:12px;font-weight:700}
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 
 /* ---------- 3. 폼 요소·버튼 ---------- */
@@ -269,9 +269,9 @@ section.card>h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;g
 input[type=text],input[type=number],select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;background:#fff;min-width:0;width:100%}
 input:focus,select:focus{outline:2px solid var(--accent-weak);border-color:var(--accent)}
 input[type=range]{width:100%;accent-color:var(--accent);margin:4px 0 0}
-.range-ticks{display:flex;justify-content:space-between;font-size:10px;color:var(--sub);padding:0 2px}
-.range-val{color:var(--accent);font-size:13px}
-.range-ex{font-size:11px;color:var(--sub);margin-top:2px}   /* 배정 제외일의 의미를 예시로 풀어 쓴 안내 */
+.range-ticks{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);padding:0 2px}
+.range-val{color:var(--accent);font-size:14px}
+.range-ex{font-size:12px;color:var(--sub);margin-top:2px}   /* 배정 제외일의 의미를 예시로 풀어 쓴 안내 */
 button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
 button:hover{background:#f0f2f6}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -280,11 +280,11 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#fff;fo
 button.primary:hover{filter:brightness(1.06)}
 button.danger{color:var(--bad)}
 button.link{border:none;background:none;color:var(--accent);padding:0 2px;font-size:12px;text-decoration:underline}
-button.big{padding:10px 22px;font-size:15px}
+button.big{padding:10px 22px;font-size:16px}
 /* iOS Safari는 글자 16px 미만 입력칸을 누르면 화면을 확대합니다. 좁은 화면에서는 16px로 맞춥니다. */
 @media (max-width:760px){ input[type=text],input[type=number],select{font-size:16px;padding:8px 10px} }
 /* 입력칸 아래 날짜 해석 결과 (예: ✓ 3, 15, 20~22 (5일)) */
-.ph{font-size:10.5px;line-height:1.3;margin-top:2px}
+.ph{font-size:12px;line-height:1.3;margin-top:2px}
 .ph:empty{display:none}
 .ph .ok{color:var(--ok)} .ph .bad{color:var(--bad);font-weight:700}
 .ph .open{color:var(--warn);font-weight:600}   /* 열린 기간 해석 안내 (의도 확인용) */
@@ -315,7 +315,7 @@ button.big{padding:10px 22px;font-size:15px}
 .acg-grid input[type=number]{width:90px}
 #acgFold:not(.on) .acg-grid,#acgFold:not(.on) #acgNY{opacity:.5}
 #acgFold.home .acg-in,#acgFold:not(.home) .acg-home{display:none}
-.acg-card table{border-collapse:collapse;width:100%;font-size:13px}
+.acg-card table{border-collapse:collapse;width:100%;font-size:14px}
 .acg-card th,.acg-card td{border-bottom:1px solid var(--line);padding:4px 8px;text-align:center;white-space:nowrap}
 .acg-card th{font-size:12px;color:var(--sub);font-weight:600}
 .acg-card td:first-child,.acg-card th:first-child{text-align:left}
@@ -326,7 +326,7 @@ button.big{padding:10px 22px;font-size:15px}
 .cand-acg{font-size:12px;font-weight:700;margin-top:2px} .cand-acg.ok{color:#1b7f3b} .cand-acg.ng{color:var(--bad)}
 /* 하루 당직 인원·레벨 (요일 7개 + 공휴일) */
 .slot-tbl{border-collapse:collapse;width:auto;min-width:100%}
-.slot-tbl th,.slot-tbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-size:13px}
+.slot-tbl th,.slot-tbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;font-size:14px}
 .slot-tbl th{font-size:12px;color:var(--sub);font-weight:600}
 .slot-tbl td.rowh{font-weight:700} .slot-tbl tr.sun td.rowh,.slot-tbl tr.pub td.rowh{color:var(--bad)} .slot-tbl tr.sat td.rowh{color:var(--accent)}
 .slot-tbl select{width:auto;padding:3px 6px}
@@ -338,13 +338,13 @@ button.big{padding:10px 22px;font-size:15px}
 .slot-actions{display:flex;flex-wrap:wrap;gap:6px}
 .slot-fold>summary{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;cursor:pointer;list-style:none}
 .slot-fold>summary::-webkit-details-marker{display:none}
-.slot-fold .slot-sum{font-size:13px;font-weight:600}
+.slot-fold .slot-sum{font-size:14px;font-weight:600}
 .slot-fold .fold-open,.slot-fold .fold-close{font-size:12px;color:var(--accent)}
 .slot-fold .fold-close,.slot-fold[open] .fold-open{display:none} .slot-fold[open] .fold-close{display:inline}
 .slot-fold[open]>summary{margin-bottom:10px}
 .slot-fold>*:not(summary){margin-top:10px}
 .mini-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:6px;max-width:320px}
-.mini-cal div,.mini-cal button{font-size:11px;text-align:center;padding:4px 0;border-radius:4px;user-select:none}
+.mini-cal div,.mini-cal button{font-size:12px;text-align:center;padding:4px 0;border-radius:4px;user-select:none}
 .mini-cal .h{color:var(--sub);font-weight:600}
 .mini-cal button.d{cursor:pointer;background:#f3f4f7;border:none;min-width:0}
 .mini-cal button.d.sat{background:var(--sat)} .mini-cal button.d.sun{background:var(--sun)}
@@ -356,7 +356,7 @@ button.big{padding:10px 22px;font-size:15px}
   .profile-actions{display:grid;grid-template-columns:1fr 1fr}
   .profile-actions button{padding:9px 6px}
   .mini-cal{max-width:none;gap:3px}
-  .mini-cal button.d{padding:9px 0;font-size:13px}
+  .mini-cal button.d{padding:9px 0;font-size:14px}
   .mini-cal div{font-size:12px}
   input[type=range]{height:28px}
 }
@@ -367,9 +367,9 @@ th,td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertic
 th{font-size:12px;color:var(--sub);font-weight:600;background:#fafbfc;white-space:nowrap;vertical-align:middle}
 th[data-tip]{cursor:help}
 th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
-.tip-i{font-style:normal;font-size:11px;color:var(--accent);opacity:.8}
-.tip-i.tt{cursor:help;font-size:13px}
-.tip .note{margin-top:6px;color:#b9c3d6;font-size:11px}
+.tip-i{font-style:normal;font-size:12px;color:var(--accent);opacity:.8}
+.tip-i.tt{cursor:help;font-size:14px}
+.tip .note{margin-top:6px;color:#b9c3d6;font-size:12px}
 #roster th,#roster td{padding:5px 3px}
 /* 명단 머리글은 줄바꿈 허용: 영어·프랑스어·스페인어처럼 긴 머리글이 표 폭을 늘리지 않도록 (아래 정렬) */
 #roster thead th{white-space:normal;vertical-align:bottom;line-height:1.25}
@@ -379,7 +379,7 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
 #roster td select{width:auto;min-width:128px}   /* 가장 긴 레벨 이름(예: "Lv3 전공의급")에 맞춰 넓어짐 */
 #roster tr.empty-row td{text-align:center;padding:26px 8px;color:var(--sub);vertical-align:middle}
 .dow{display:inline-flex;gap:2px}
-.dow button{padding:2px 5px;font-size:11px;border-radius:5px;min-width:22px}
+.dow button{padding:2px 5px;font-size:12px;border-radius:5px;min-width:22px}
 .dow button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .dow.ex button.on{background:var(--bad);border-color:var(--bad)}
 /* 일·토 버튼 테두리: 연한 분홍·하늘색 (선택되지 않았을 때만. 선택되면 채움색이 우선) */
@@ -398,7 +398,7 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
   #roster tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
   #roster tr.empty-row{display:block}
   #roster td{display:block;border:none;padding:0}
-  #roster td[data-label]::before{content:attr(data-label);display:block;font-size:11px;color:var(--sub);margin-bottom:2px}
+  #roster td[data-label]::before{content:attr(data-label);display:block;font-size:12px;color:var(--sub);margin-bottom:2px}
   #roster td.c-no{grid-column:1/-1;font-weight:700;display:flex;justify-content:space-between;align-items:center}
   #roster td.c-wide{grid-column:1/-1}
   #roster td.ops-desk{display:none}
@@ -408,14 +408,14 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
 
 /* ---------- 6. 날짜 선택 팝오버 ---------- */
 .dp{position:fixed;z-index:65;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:12px;width:310px;max-width:94vw}
-.dp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;gap:8px}
+.dp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px;gap:8px}
 .dp-head button{padding:2px 8px}
 .seg{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}
 .seg button{padding:3px 10px;font-size:12px}
 .seg button.on{font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
 .seg .s-wish{color:var(--accent)} .seg .s-avail{color:var(--ok)} .seg .s-avoid{color:var(--bad)}
 .dp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-.dp-grid .h{font-size:11px;text-align:center;color:var(--sub);font-weight:700}
+.dp-grid .h{font-size:12px;text-align:center;color:var(--sub);font-weight:700}
 .dp-grid button{padding:7px 0;font-size:12px;border-radius:6px;min-width:0}
 .dp-grid button.sun,.dp-grid button.pub{color:var(--bad)}
 .dp-grid button.sat{color:var(--accent)}
@@ -424,7 +424,7 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
 .dp-grid button.wish{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .dp-grid button.avail{background:#e6f4ea;border-color:var(--ok);color:var(--ok);font-weight:700}
 .dp-grid button.avoid{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:700}
-.dp-foot{font-size:11px;color:var(--sub);margin-top:8px;line-height:1.5}
+.dp-foot{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.5}
 
 /* ---------- 7. 생성·사전 점검 ---------- */
 .progress{height:10px;background:#e9ecf2;border-radius:999px;overflow:hidden;flex:1;min-width:160px}
@@ -432,18 +432,18 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
 .run-sum{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
 .run-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .run-tiles>div{background:#f7f8fa;border-radius:8px;padding:6px 10px}
-.run-tiles .k{font-size:11px;color:var(--sub)}
+.run-tiles .k{font-size:12px;color:var(--sub)}
 .run-tiles .v{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
-.run-tiles .s{font-size:11px;color:var(--sub)}
+.run-tiles .s{font-size:12px;color:var(--sub)}
 .run-advice{font-size:12px;margin:0;padding:8px 10px;border-radius:8px;background:var(--accent-weak);color:#24408f;line-height:1.6}
 .run-chart{position:relative;margin:0}
 .run-chart figcaption{font-size:12px;font-weight:700;margin-bottom:4px}
 .run-chart figcaption span{font-weight:400;color:var(--sub)}
 .run-chart svg{display:block;width:100%;height:150px;overflow:visible}
 .run-chart svg:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-.run-chart .ax{font-size:10px;fill:var(--sub)}
-.run-tip{position:absolute;pointer-events:none;background:#1d2330;color:#fff;border-radius:8px;padding:6px 9px;font-size:11px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-100%);z-index:5}
-.run-tip b{font-size:13px}
+.run-chart .ax{font-size:12px;fill:var(--sub)}
+.run-tip{position:absolute;pointer-events:none;background:#1d2330;color:#fff;border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.45;white-space:nowrap;transform:translate(-50%,-100%);z-index:5}
+.run-tip b{font-size:14px}
 .run-tip i{display:inline-block;width:12px;height:2px;background:var(--accent);vertical-align:middle;margin-right:4px}
 .run-table{font-size:12px}
 .run-table summary{cursor:pointer;color:var(--accent);font-weight:600}
@@ -466,8 +466,8 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
   .cal-row{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
   #dfiCard{position:sticky;top:58px}   /* 달력을 내려도 DFI가 보이도록 고정 (묶음 안에서만) */
 }
-.stale{background:#fff4e5;border:1px solid #ffcc80;color:#7a4a00;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}
-.placeholder{color:var(--sub);font-size:13px;margin:0}
+.stale{background:#fff4e5;border:1px solid #ffcc80;color:#7a4a00;border-radius:12px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
+.placeholder{color:var(--sub);font-size:14px;margin:0}
 .sel-tag{background:var(--accent);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px}
 /* 8-1. 상위 3개 안 카드 */
 .cand-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:12px}
@@ -475,13 +475,13 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
 .cand:hover{border-color:#b9c6f5}
 .cand.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
 .cand-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cand-rank{font-weight:800;font-size:15px}
-.cand-score{font-size:22px;font-weight:800;margin-left:auto}
+.cand-rank{font-weight:800;font-size:16px}
+.cand-score{font-size:20px;font-weight:800;margin-left:auto}
 .cand .grade{width:30px;height:30px;font-size:14px;border-radius:8px}
-.sel-pill{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff}
-.pick-pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
+.sel-pill{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--accent);color:#fff}
+.pick-pill{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--sub)}
 .cand-m{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
-.cand-m div{font-size:10px;text-align:center;background:#f5f6f9;border-radius:6px;padding:3px 0}
+.cand-m div{font-size:12px;text-align:center;background:#f5f6f9;border-radius:6px;padding:3px 0}
 .cand-m b{display:block;font-size:12px}
 .cand-m .best{background:#e6f4ea}                    /* 세 안 중 그 지표 최고점 */
 .cand-sum{font-size:12px;color:var(--sub)}
@@ -493,9 +493,9 @@ th[data-tip]:hover,th[data-tip]:focus{color:var(--accent);outline:none}
 .ics-dlg .ics-who{display:flex;flex-direction:column;gap:6px;margin:8px 0}
 .ics-dlg .ics-who label{display:flex;gap:6px;align-items:center;white-space:nowrap}
 .ics-dlg .ics-who select{width:auto;min-width:120px;max-width:220px}
-.ics-dlg ol{margin:6px 0 0;padding-left:20px;font-size:12.5px;line-height:1.6}
+.ics-dlg ol{margin:6px 0 0;padding-left:20px;font-size:14px;line-height:1.6}
 .ics-dlg details{margin-top:10px;background:var(--bg2,#f6f7f9);border-radius:8px;padding:8px 10px}
-.ics-dlg summary{cursor:pointer;font-weight:600;font-size:13px}
+.ics-dlg summary{cursor:pointer;font-weight:600;font-size:14px}
 .share-qr{background:#fff;padding:6px;border:1px solid var(--line);border-radius:10px;width:max-content;margin:6px auto}
 .share-qr svg{width:min(260px,68vw);height:auto;display:block}
 .share-link{display:flex;gap:6px;margin-top:8px} .share-link input{flex:1;font-size:12px}
@@ -505,20 +505,20 @@ body.shared-mode #sharedView{display:flex;flex-direction:column;gap:14px}
 body.shared-mode main > :not(#sharedView), body.shared-mode .app-foot{display:none!important}
 .sh-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
 .sh-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-weak);border-radius:999px;padding:2px 10px}
-.sh-person{font-size:13px;background:var(--hl-weak);border-radius:8px;padding:6px 10px}
+.sh-person{font-size:14px;background:var(--hl-weak);border-radius:8px;padding:6px 10px}
 table.sh-stats td,table.sh-stats th{text-align:center} table.sh-stats td:first-child,table.sh-stats th:first-child{text-align:left}
-.run-note{font-size:11.5px;color:var(--bad);margin-top:2px}
+.run-note{font-size:12px;color:var(--bad);margin-top:2px}
 .cand-edit{font-size:12px;color:var(--accent);background:var(--accent-weak);border-radius:6px;padding:4px 8px}
 .mini-cal2{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.mini-cal2 .h{font-size:10px;text-align:center;color:var(--sub);font-weight:700}
-.mini-cal2 .c{font-size:11px;border:1px solid #eceff4;border-radius:4px;padding:1px 3px;min-height:34px;line-height:1.25;overflow:hidden}
+.mini-cal2 .h{font-size:12px;text-align:center;color:var(--sub);font-weight:700}
+.mini-cal2 .c{font-size:12px;border:1px solid #eceff4;border-radius:4px;padding:1px 3px;min-height:34px;line-height:1.25;overflow:hidden}
 .mini-cal2 .c.sun,.mini-cal2 .c.pub{background:var(--sun)} .mini-cal2 .c.sat{background:var(--sat)} .mini-cal2 .c.e{border:none}
 .mini-cal2 .c.diff{box-shadow:inset 0 0 0 2px #ffb74d}  /* 1안과 다른 날 */
-.mini-cal2 .dn{font-size:9px;color:var(--sub)}
+.mini-cal2 .dn{font-size:12px;color:var(--sub)}
 .mini-cal2 .nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .mini-cal2 .nm.highlight-bold{padding:0 1px}
 .mini-cal2.has-hl .nm{opacity:.35} .mini-cal2.has-hl .nm.highlight-bold{opacity:1}
-.mini-cal2 .as{display:block;font-size:9px;color:var(--sub);white-space:nowrap;overflow:hidden}
+.mini-cal2 .as{display:block;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden}
 /* 8-2. 월간 달력 */
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .cal .hd{text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:4px 0}
@@ -527,28 +527,28 @@ table.sh-stats td,table.sh-stats th{text-align:center} table.sh-stats td:first-c
 .cell.sun,.cell.pub{background:var(--sun)} .cell.sat{background:var(--sat)}
 .cell.empty{border:none;background:transparent}
 .cell.unfilled{outline:2px dashed var(--bad)}
-.cell.edited::after{content:attr(data-edited);position:absolute;right:4px;bottom:3px;font-size:9px;color:var(--warn)}
+.cell.edited::after{content:attr(data-edited);position:absolute;right:4px;bottom:3px;font-size:12px;color:var(--warn)}
 /* 드래그앤드롭 교체: 끌 수 있는 이름, 놓을 칸, 끌고 있는 이름표 */
 #cal .duty-name{cursor:grab;touch-action:manipulation}
 .slot-line{display:flex;align-items:baseline;gap:4px;min-width:0}
-.slot-tag{font-size:10px;color:var(--sub);background:#eef0f4;border-radius:4px;padding:0 4px;white-space:nowrap;flex:none}
-.cell.multi .duty-name{font-size:12.5px}
+.slot-tag{font-size:12px;color:var(--sub);background:#eef0f4;border-radius:4px;padding:0 4px;white-space:nowrap;flex:none}
+.cell.multi .duty-name{font-size:14px}
 .slot-line.drop-slot{outline:2px solid var(--accent);outline-offset:1px;border-radius:4px}
 body.dnd-on, body.dnd-on *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .cell.drag-src{opacity:.45}
 .cell.drop-target{outline:2px solid var(--accent);outline-offset:-1px;background:var(--accent-weak)}
-.dnd-ghost{position:fixed;z-index:60;pointer-events:none;padding:4px 10px;border-radius:8px;background:#1d2330;color:#fff;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translate(-50%,-120%);white-space:nowrap}
+.dnd-ghost{position:fixed;z-index:60;pointer-events:none;padding:4px 10px;border-radius:8px;background:#1d2330;color:#fff;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);transform:translate(-50%,-120%);white-space:nowrap}
 /* 교체 후 규칙 위반: 빨간 테두리 + [무시] (화면에서만, 인쇄 제외) */
 @media screen{ .cell.violate{box-shadow:inset 0 0 0 2px var(--bad);border-color:var(--bad)} }
-.ign-btn{align-self:flex-start;margin-top:auto;border:1px solid var(--bad);background:#fff;color:var(--bad);border-radius:6px;padding:0 6px;font-size:10.5px;line-height:16px;cursor:pointer}
+.ign-btn{align-self:flex-start;margin-top:auto;border:1px solid var(--bad);background:#fff;color:var(--bad);border-radius:6px;padding:0 6px;font-size:12px;line-height:16px;cursor:pointer}
 .ign-btn:hover{background:#fdecec}
 .cell-top{display:flex;justify-content:space-between;align-items:center;gap:2px;min-width:0}
 .dnum{font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hname{color:var(--bad);font-size:10px;font-weight:600;margin-left:2px}
-.edit-btn{border:none;background:transparent;padding:0 3px;font-size:13px;color:var(--sub);cursor:pointer}
+.hname{color:var(--bad);font-size:12px;font-weight:600;margin-left:2px}
+.edit-btn{border:none;background:transparent;padding:0 3px;font-size:14px;color:var(--sub);cursor:pointer}
 .nm-btn{border:none;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-radius:4px;max-width:100%}
-.duty-name{font-size:13px;color:#2a3140;word-break:keep-all}
-.assist-name{font-size:11px;color:var(--sub)}
+.duty-name{font-size:14px;color:#2a3140;word-break:keep-all}
+.assist-name{font-size:12px;color:var(--sub)}
 .cal.has-hl .duty-name{opacity:.35}
 .cal.has-hl .duty-name.highlight-bold{opacity:1}
 .highlight-bold{font-weight:800!important;color:#000!important;background:var(--hl)!important;border-radius:4px;padding:0 3px}
@@ -558,7 +558,7 @@ body.dnd-on, body.dnd-on *{cursor:grabbing!important;user-select:none;-webkit-us
 .hl-sw.duty{background:var(--hl)} .hl-sw.assist{background:var(--hl-soft);box-shadow:inset 0 0 0 1px var(--hl)}
 .hl-info{font-size:12px;background:var(--hl-weak);border:1px solid var(--hl);border-radius:8px;padding:6px 10px;margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .hl-info button{padding:2px 8px;font-size:12px}
-@media (max-width:520px){.cell{min-height:58px;padding:3px}.duty-name{font-size:12px}.dnum{font-size:11px}.hname{display:none}}
+@media (max-width:520px){.cell{min-height:58px;padding:3px}.duty-name{font-size:12px}.dnum{font-size:12px}.hname{display:none}}
 /* 8-3. 통계 */
 th.c-sat{color:var(--accent)} th.c-sun{color:var(--bad)}
 /* 숫자 열: 머리글과 값을 모두 가운데 정렬해 열을 맞추고, 숫자 폭을 고정(tabular-nums)해 자릿수가 달라도 세로로 정렬되게 함.
@@ -578,7 +578,7 @@ tr.hl-row td{background:var(--hl-weak)}
 .dfi-score{font-size:30px;font-weight:800;line-height:1}
 .dfi-meta{font-size:12px;color:var(--sub);line-height:1.5}
 #dfiGrade{cursor:help}
-.grade{font-size:18px;font-weight:800;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.grade{font-size:20px;font-weight:800;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff}
 .grade.S{background:#6a1b9a}.grade.A{background:var(--ok)}.grade.B{background:var(--warn)}.grade.C{background:var(--bad)}
 .gauge{display:grid;grid-template-columns:150px 1fr 62px;gap:8px;align-items:center;padding:3px 4px;margin:0 -4px;border-radius:6px;cursor:help}
 .gauge:hover,.gauge:focus{background:#f5f7fb;outline:none}
@@ -597,28 +597,28 @@ tr.hl-row td{background:var(--hl-weak)}
 .diag-line ol{margin:8px 0 2px;padding-left:20px;color:var(--ink)}
 .diag-line li{margin:6px 0;line-height:1.5}
 .diag-line li .fix{display:block;color:#1b6b46}
-.diag-line .ub{margin-top:6px;font-size:11px;color:var(--sub)}
+.diag-line .ub{margin-top:6px;font-size:12px;color:var(--sub)}
 /* 통계표: 차이가 큰 칸은 툴팁으로 원인 표시 */
 td.why{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
 .warn-list{color:var(--warn);font-size:12px}
 /* 8-5. 출력·저장 */
 .out-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
 @media (max-width:760px){.out-grid{grid-template-columns:1fr}}
-.out-title{font-weight:700;font-size:13px}
+.out-title{font-weight:700;font-size:14px}
 
 /* ---------- 9. 모달·토스트·툴팁 ---------- */
 dialog{border:none;border-radius:14px;padding:18px;max-width:min(520px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.25)}
 dialog::backdrop{background:rgba(20,24,33,.45)}
 /* 하단 바닥글 · 사용법 영상 레이어 */
 .app-foot{max-width:1280px;margin:0 auto;padding:6px 14px 28px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;color:var(--sub);font-size:12px}
-.app-foot .guide-link{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;color:var(--accent);font-weight:600}
+.app-foot .guide-link{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;color:var(--accent);font-weight:600}
 .app-foot .guide-link:hover{background:#eef4ff}
-.app-foot .stats-note{flex-basis:100%;text-align:center;font-size:11px;color:var(--sub)}
+.app-foot .stats-note{flex-basis:100%;text-align:center;font-size:12px;color:var(--sub)}
 /* 앱 소개·자주 묻는 질문 (기본 접힘) */
 .seo-about{max-width:1280px;margin:0 auto 8px}
 .seo-about>details>summary{cursor:pointer;font-weight:700;font-size:14px}
-.seo-about .about-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:10px;font-size:13px;line-height:1.6;color:var(--ink)}
-.seo-about h2{font-size:15px;margin:0 0 6px}
+.seo-about .about-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:10px;font-size:14px;line-height:1.6;color:var(--ink)}
+.seo-about h2{font-size:16px;margin:0 0 6px}
 .seo-about dt{font-weight:700;margin-top:10px} .seo-about dd{margin:2px 0 0;color:var(--sub)}
 body.shared-mode .seo-about{display:none!important}
 /* 한국어 이외 화면에서는 한국어 소개를 숨김(문서에는 남아 검색엔진이 읽음) */
@@ -630,22 +630,22 @@ body:not(.team-mode) .foot-team, body.team-mode .foot-local, body.team-mode .sta
 dialog.video-dlg{max-width:min(1100px,96vw);width:96vw;padding:0;background:#0f1218;color:#fff;overflow:hidden}
 dialog.video-dlg::backdrop{background:rgba(8,10,14,.82)}
 .video-dlg .vd-head{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px}
-.video-dlg .vd-head h3{margin:0;font-size:15px;flex:1;color:#fff}
+.video-dlg .vd-head h3{margin:0;font-size:16px;flex:1;color:#fff}
 .video-dlg .vd-lang button{background:transparent;color:#cfd6e4;border:1px solid #3a4253;padding:3px 10px;font-size:12px}
 .video-dlg .vd-lang button[aria-pressed="true"]{background:#2b5cd6;border-color:#2b5cd6;color:#fff}
-.video-dlg .vd-close{background:transparent;border:none;color:#fff;font-size:22px;line-height:1;padding:2px 8px}
+.video-dlg .vd-close{background:transparent;border:none;color:#fff;font-size:20px;line-height:1;padding:2px 8px}
 .video-dlg video{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 90px);background:#000}
-.video-dlg .vd-err{padding:10px 16px;font-size:13px;color:#ffb4b4}
+.video-dlg .vd-err{padding:10px 16px;font-size:14px;color:#ffb4b4}
 dialog h3{margin:0 0 10px;font-size:16px}
 dialog ul{padding-left:18px;margin:6px 0}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:9px 14px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:50;max-width:92vw}
 .toast.show{opacity:1}
 .undo-bar:not(.hidden) ~ .toast{bottom:70px}   /* 실행 취소 막대가 떠 있으면 안내는 그 위로 */
-.undo-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 10px 8px 14px;border-radius:10px;font-size:13px;z-index:60;display:flex;gap:10px;align-items:center;max-width:92vw}
+.undo-bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#1d2330;color:#fff;padding:8px 10px 8px 14px;border-radius:10px;font-size:14px;z-index:60;display:flex;gap:10px;align-items:center;max-width:92vw}
 .undo-bar button{background:#fff;color:#1d2330;border:none;padding:4px 10px;font-weight:700}
 .tip{position:fixed;z-index:70;max-width:min(360px,92vw);background:#1d2330;color:#fff;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.55;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .12s}
 .tip.show{opacity:1}
-.tip b.t{display:block;font-size:13px;margin-bottom:4px;color:#9db4ff}
+.tip b.t{display:block;font-size:14px;margin-bottom:4px;color:#9db4ff}
 .tip ul{margin:4px 0 0;padding-left:16px}
 .tip li{margin:2px 0}
 .tip .eff{margin-top:6px;padding-top:6px;border-top:1px solid #3a4359;color:#ffd27a}
@@ -659,7 +659,7 @@ body.printing-sheet > *:not(#printSheet){display:none!important}
 body.printing-sheet #printSheet{display:block}
 @media print{
   @page{size:A4 landscape;margin:10mm}
-  body{background:#fff;font-size:11px}
+  body{background:#fff;font-size:12px}
   header.top,.no-print,#ctrlCard,#rosterCard,#genCard,#outCard,.stale,#emptyResults,.cand-section,.tip,.hl-info{display:none!important}
   main{padding:0;max-width:none}
   section.card{border:none;padding:0;break-inside:avoid}
@@ -693,7 +693,7 @@ body.printing-sheet #printSheet{display:block}
   .lang-pick select{font-size:16px;padding:1px 6px}
 }
 /* 근무자 명단: 끌어서 순서 바꾸기 */
-.drag-h{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--sub);padding:2px 5px;margin-right:2px;font-size:15px;line-height:1}
+.drag-h{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--sub);padding:2px 5px;margin-right:2px;font-size:16px;line-height:1}
 .drag-h:hover{color:var(--accent)}
 body.rd-on,body.rd-on *{cursor:grabbing!important;user-select:none}
 tr.drag-src{opacity:.45}
@@ -726,23 +726,23 @@ tr.drop-after{box-shadow:0 3px 0 var(--accent)}
 .tm-warn{color:var(--warn);cursor:help}
 #teamBody .tm-lim{width:4.6em;padding:3px 4px}
 #teamBody select.tm-lv{width:auto;min-width:0;max-width:9em;padding:3px 4px}
-.tm-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:420px;padding:14px 18px;font-size:19px;font-weight:700;border-radius:12px;margin:8px 0}
-.tm-big small{font-size:13px;font-weight:500;opacity:.9}
+.tm-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:420px;padding:14px 18px;font-size:20px;font-weight:700;border-radius:12px;margin:8px 0}
+.tm-big small{font-size:14px;font-weight:500;opacity:.9}
 .tm-orglist{list-style:none;padding:0;margin:8px 0;max-height:50vh;overflow:auto}
 .tm-orglist li{margin:4px 0}
 .tm-orglist button{width:100%;text-align:left;padding:9px 12px}
 .tm-board{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}
-.tm-board span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
+.tm-board span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:14px}
 .tm-board .done{background:var(--ok);border-color:var(--ok);color:#fff}
 .tm-board .me{outline:2px solid var(--accent)}
 dialog.tm-dlg{max-width:min(560px,96vw);width:560px}
 .tm-dlg .tm-grid{grid-template-columns:repeat(7,1fr)}
-.tm-dlg .tm-day{padding:11px 0;font-size:15px}
-.tm-dlg .tm-mode{flex:1;padding:9px 6px;font-size:15px}
-.tm-guide{margin:4px 0 10px;padding-left:20px;font-size:13.5px}
+.tm-dlg .tm-day{padding:11px 0;font-size:16px}
+.tm-dlg .tm-mode{flex:1;padding:9px 6px;font-size:16px}
+.tm-guide{margin:4px 0 10px;padding-left:20px;font-size:14px}
 .tm-guide li{margin:2px 0}
 .tm-dlg textarea{width:100%;min-height:56px;box-sizing:border-box}
-.tm-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-bottom:6px}
+.tm-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-bottom:6px}
 .tm-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px}
 .tm-names{gap:6px;margin:6px 0}
 .tm-modes{gap:6px;margin-bottom:6px}
@@ -754,7 +754,7 @@ dialog.tm-dlg{max-width:min(560px,96vw);width:560px}
 .tm-day.sun{background:var(--sun)} .tm-day.sat{background:var(--sat)}
 .tm-day.off{background:#5b6474;color:#fff;border-color:#5b6474}
 .tm-day.want{background:var(--ok);color:#fff;border-color:var(--ok)}
-.tm-table{border-collapse:collapse;width:100%;font-size:13px}
+.tm-table{border-collapse:collapse;width:100%;font-size:14px}
 .tm-table th,.tm-table td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
 .tm-none td{color:var(--sub)}
 .tm-steps{padding-left:20px;margin:10px 0}
@@ -763,7 +763,133 @@ dialog.tm-dlg{max-width:min(560px,96vw);width:560px}
 .tm-acct>summary{cursor:pointer;color:var(--sub)}
 .tm-foot{margin-top:8px}
 body.shared-mode #teamCard{display:none}
+.tm-my{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--accent-weak)}
+.tm-my-h{font-weight:800;font-size:16px;margin-bottom:8px}
+.tm-my-d{display:flex;flex-wrap:wrap;gap:6px}
+.tm-my-day{display:inline-flex;flex-direction:column;align-items:center;min-width:46px;padding:6px 8px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+.tm-my-day b{font-size:20px;line-height:1.1}
+.tm-my-day small{font-size:12px;color:var(--sub)}
+.tm-my-day.sun,.tm-my-day.pub{background:var(--sun)} .tm-my-day.sat{background:var(--sat)}
+.tm-tools{margin-top:12px}
 @media print{#teamCard,#btnTeam{display:none!important}}
+
+/* ---------- 12. 화면 틀(v1.30): 탭 · 하단 고정 바 · 명단 목록 · 근무자 창 ----------
+   body.lay-tabs  한 번에 한 탭만 보임(기본)     body.lay-all  예전처럼 한 화면에 모두
+   body[data-tab] 지금 탭(team·month·people·sched)  main > [data-pane] 그 카드가 속한 탭
+   body.ros-list  명단을 목록으로(기본)          body.ros-table 표(빠른 입력)
+   body.member-home 팀 모드의 구성원 화면: 팀 카드만 보임 */
+.tabs{display:flex;gap:2px;align-items:center;max-width:1280px;margin:8px auto 0;padding:0 14px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs [data-tab]{border:none;background:none;border-bottom:3px solid transparent;border-radius:0;padding:10px 14px;font-size:16px;font-weight:600;color:var(--sub);white-space:nowrap;min-height:44px}
+.tabs [data-tab]:hover{background:none;color:var(--ink)}
+.tabs [data-tab].on{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-n{display:inline-block;min-width:1.5em;font-size:12px;font-weight:700;background:#e9ecf2;color:var(--sub);border-radius:999px;padding:0 6px;margin-left:4px;text-align:center}
+.tab-n:empty{display:none}
+.tabs .lay-btn{margin-left:auto;font-size:12px;border:none;background:none;color:var(--sub);text-decoration:underline;white-space:nowrap}
+body.lay-all .tabs [data-tab]{font-size:14px;padding:6px 10px;border-bottom:none;color:var(--accent);min-height:0}
+body.shared-mode .tabs,body.shared-mode .actbar,body.member-home .actbar{display:none!important}
+body.member-home .tabs [data-tab]:not([data-tab=team]),body.member-home .tabs .lay-btn{display:none}
+@media screen{
+  body.lay-tabs[data-tab=team] main>[data-pane]:not([data-pane=team]),
+  body.lay-tabs[data-tab=month] main>[data-pane]:not([data-pane=month]),
+  body.lay-tabs[data-tab=people] main>[data-pane]:not([data-pane=people]),
+  body.lay-tabs[data-tab=sched] main>[data-pane]:not([data-pane=sched]),
+  body.member-home main>[data-pane]:not([data-pane=team]),
+  body.member-home main>.welcome,body.member-home .seo-about{display:none!important}
+  body.lay-tabs:not(.shared-mode){padding-bottom:76px}
+  body.lay-tabs .step{display:none}
+  body.lay-tabs #genCard>h2,body.lay-tabs #btnGenerate{display:none}
+  body.lay-tabs #genCard{padding-top:12px}
+  body.lay-tabs .cand-m,body.lay-tabs .cand .cand-sum,body.lay-tabs .pick-pill{display:none}
+  body.lay-tabs .cand{padding:8px 10px;gap:4px}
+  body.lay-tabs .cand-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  body.lay-tabs .toast,body.lay-tabs .undo-bar{bottom:84px}
+  body.lay-tabs .undo-bar:not(.hidden) ~ .toast{bottom:136px}
+}
+@media print{.tabs,.actbar{display:none!important}}
+.actbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(20,24,33,.07);padding:8px 14px calc(8px + env(safe-area-inset-bottom));display:none}
+body.lay-tabs .actbar{display:block}
+body.lay-tabs[data-tab=team] .actbar{display:none}
+.ab-in{display:flex;gap:8px;align-items:center;max-width:1252px;margin:0 auto}
+.ab-sum{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--sub);font-size:12px}
+.actbar button{min-height:44px;white-space:nowrap}
+.actbar #abGen{padding:10px 22px;font-size:16px}
+.gen-sum{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.gen-sum button{border-radius:999px;padding:4px 12px;font-size:12px;background:#f5f6f9;color:var(--ink)}
+.run-det>summary{cursor:pointer;color:var(--sub);font-size:12px;margin-top:8px}
+.run-det:has(>#runSum.hidden){display:none}
+.swap-btn{margin-left:auto;font-size:12px;font-weight:600;padding:4px 10px;white-space:nowrap}
+.swap-btn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#cal.swap-on .cell[data-day]{cursor:pointer}
+#cal .cell.swap-pick{outline:3px solid var(--accent);outline-offset:-2px}
+/* 명단 목록 */
+.ros-bar{margin-bottom:8px}
+.vseg{display:inline-flex;margin-left:auto;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.vseg button{border:none;border-radius:0;font-size:12px;padding:5px 12px;background:#fff;color:var(--sub)}
+.vseg button.on{background:var(--accent-weak);color:var(--accent);font-weight:700}
+body.ros-list #rosterWrap,body.ros-list .ros-hint{display:none}
+body.ros-table #rosterList,body.ros-table .ros-tip{display:none}
+.pl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.pl-row{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.pl-row:last-child{border-bottom:none}
+.pl-row>.drag-h{display:flex;align-items:center;padding:0 4px 0 10px}
+.pl-main{flex:1;display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;border:none;border-radius:0;background:none;text-align:left;padding:8px 10px 8px 4px;min-height:48px;min-width:0}
+.pl-main:hover{background:#f6f8fc}
+.pl-no{color:var(--sub);font-size:12px;min-width:1.6em;text-align:right}
+.pl-name{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
+.pl-lv{font-size:12px;border-radius:999px;padding:1px 8px;background:#eef0f4;color:var(--sub);white-space:nowrap}
+.pl-chips{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end}
+.pl-chip{font-size:12px;border-radius:6px;padding:1px 6px;background:#f1f3f7;color:var(--sub);white-space:nowrap}
+.pl-chip.wish{background:var(--accent-weak);color:var(--accent)}
+.pl-chip.avail{background:#e6f4ea;color:var(--ok)}
+.pl-chip.avoid{background:#fdecec;color:var(--bad)}
+.pl-go{color:var(--sub);font-size:16px}
+.pl-row.drag-src{opacity:.45}
+.pl-row.drop-before{box-shadow:inset 0 3px 0 var(--accent)}
+.pl-row.drop-after{box-shadow:inset 0 -3px 0 var(--accent)}
+.pl-empty{padding:22px 12px;text-align:center}
+/* 근무자 창 */
+dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
+.ps-head{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.ps-head b{min-width:4.5em;text-align:center}
+.ps-basic{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ps-basic label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--sub)}
+.ps-sec{font-weight:700;margin:14px 0 6px}
+.ps-seg button{flex:1;padding:8px 4px;font-size:14px}
+.ps-grid button{padding:10px 0;font-size:16px}
+.ps-dowrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.ps-dowrow>span:first-child{min-width:4.5em;font-size:12px;color:var(--sub)}
+.ps-dowrow .dow{flex:1;gap:4px}
+.ps-dowrow .dow button{flex:1;padding:8px 0;font-size:14px;min-width:0}
+.ps-adv{margin-top:12px}
+.ps-adv>summary{cursor:pointer;color:var(--sub);font-size:12px}
+.ps-adv .ps-basic{margin-top:8px}
+.ps-foot{margin-top:14px}
+/* 좁은 화면: 누르는 대상은 44px 이상, 창은 아래에서 올라오는 시트 */
+@media (max-width:760px){
+  button:not(.nm-btn):not(.edit-btn):not(.ign-btn):not(.link):not(.badge):not(.help-btn):not(.w-close),select,input[type=text],input[type=number]{min-height:44px}
+  .dow button{min-width:36px}
+  label:has(>input[type=checkbox]){min-height:36px;display:inline-flex;align-items:center;gap:4px}
+  dialog:not(.video-dlg){margin:auto 0 0;width:100vw;max-width:100vw;border-radius:16px 16px 0 0;max-height:92vh;overflow:auto;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .tabs{padding:0 6px}
+  .tabs [data-tab]{padding:10px 10px;font-size:14px}
+  .tabs .lay-btn{display:none}
+  .ab-sum{display:none}
+  .actbar #abGen{flex:1}
+  .pl-chips{margin-left:2.2em;justify-content:flex-start;flex-basis:100%}
+  body.lay-tabs .cand-top{gap:4px}
+  body.lay-tabs .cand-score{font-size:16px;margin-left:0}
+  body.lay-tabs .cand .grade{width:22px;height:22px;font-size:12px}
+  body.lay-tabs .sel-pill{display:none}
+  body.lay-tabs .cand-diff{font-size:12px;padding:2px 4px}
+  header.top{position:static}
+  summary{padding:9px 0}
+  .pl-go{display:none}
+  .gen-sum button{min-height:32px!important}
+  body.lay-tabs .cal-row h2 .muted{display:none}
+}
+@media (max-width:520px){.edit-btn{font-size:12px;padding:0 1px}.dnum{overflow:visible}}
+#results,#genCard{scroll-margin-top:64px}
 </style>
 <script>
 /* 주소 이전 받기: onlymarch.github.io 판에서 '자료와 함께 옮기기'로 열리면 주소 끝 #move=… 의 저장 자료(dfiDuty:*)를 이 주소의 저장소에 넣습니다.
@@ -817,6 +943,14 @@ body.shared-mode #teamCard{display:none}
     </div>
   </div>
 </header>
+<!-- 탭(§21): 한 번에 한 단계만 보여 줍니다. [한 화면에 모두 보기]를 누르면 예전처럼 이어서 보입니다. -->
+<nav class="tabs no-print" id="tabs" aria-label="단계">
+  <button type="button" data-tab="team" id="tabTeam" class="hidden">👥 팀</button>
+  <button type="button" data-tab="month">① 기간·규칙</button>
+  <button type="button" data-tab="people">② 근무자<span class="tab-n" id="tabPeopleN" data-i18n-skip></span></button>
+  <button type="button" data-tab="sched">③ 당직표</button>
+  <button type="button" class="lay-btn" id="btnLayout" data-i18n-skip></button>
+</nav>
 
 <main>
 <!-- 공유받은 당직표(보기 전용): 주소가 #s=… 로 열렸을 때만 보임 (body.shared-mode) -->
@@ -841,12 +975,12 @@ body.shared-mode #teamCard{display:none}
   </div>
 </div>
 <!-- ===================== 팀 모드(§20) — duty.onlymarch.net 에서만 보임. 내용은 JS가 그림 ===================== -->
-<section class="card hidden" id="teamCard" data-i18n-skip>
+<section class="card hidden" id="teamCard" data-pane="team" data-i18n-skip>
   <h2 id="teamTitle">👥 팀</h2>
   <div id="teamBody"></div>
 </section>
 <!-- ===================== 1. 설정 ===================== -->
-<section class="card" id="ctrlCard">
+<section class="card" id="ctrlCard" data-pane="month">
   <h2><span class="step">1</span>⚙️ 설정</h2>
   <!-- data-s 속성: state.settings의 키와 연결된 입력칸 (§6에서 일괄 처리) -->
   <div class="set-layout">
@@ -924,8 +1058,11 @@ body.shared-mode #teamCard{display:none}
 </section>
 
 <!-- ===================== 2. 근무자 명단 ===================== -->
-<section class="card" id="rosterCard">
-  <h2><span class="step">2</span>👥 근무자 명단 <span class="muted">날짜 입력 예: 3, 15, 20~22 또는 20-22 · -5는 1~5일, 25-는 25일~말일 · 📅 버튼으로 달력에서 고를 수 있습니다</span></h2>
+<section class="card" id="rosterCard" data-pane="people">
+  <h2><span class="step">2</span>👥 근무자 명단 <span class="muted ros-hint">날짜 입력 예: 3, 15, 20~22 또는 20-22 · -5는 1~5일, 25-는 25일~말일 · 📅 버튼으로 달력에서 고를 수 있습니다</span></h2>
+  <div class="row ros-bar no-print"><span class="muted ros-tip">사람을 누르면 이름·레벨과 희망일·제외일을 달력에서 고칠 수 있습니다.</span>
+    <span class="vseg" role="group" aria-label="명단 보기 방식"><button type="button" data-rosview="list">목록</button><button type="button" data-rosview="table">표(빠른 입력)</button></span></div>
+  <div class="pl" id="rosterList" data-i18n-skip></div>
   <div class="table-wrap" id="rosterWrap">
     <table id="roster">
       <!-- data-tip: TIPS 객체의 키. 머리글에 마우스를 올리거나 포커스하면 설명 툴팁 표시 -->
@@ -941,8 +1078,9 @@ body.shared-mode #teamCard{display:none}
 </section>
 
 <!-- ===================== 3. 생성 ===================== -->
-<section class="card" id="genCard">
+<section class="card" id="genCard" data-pane="sched">
   <h2><span class="step">3</span>▶ 당직표 생성</h2>
+  <div class="gen-sum no-print" id="genSum" data-i18n-skip></div>
   <div class="row">
     <button class="primary big" id="btnGenerate" type="button">▶ 당직표 생성</button>
     <button id="btnCancel" type="button" class="hidden danger">중단</button>
@@ -953,18 +1091,18 @@ body.shared-mode #teamCard{display:none}
     <span class="muted" id="progText" data-i18n-skip>대기 중</span>
   </div>
   <!-- 생성 완료 후: 소요 시간, 마지막 개선 시점, 최고 DFI 변화 그래프 (renderRunSummary) -->
-  <div class="run-sum hidden" id="runSum"></div>
+  <details class="run-det" id="runDet"><summary>생성 과정 자세히 보기</summary><div class="run-sum hidden" id="runSum"></div></details>
   <div class="precheck" id="precheck" aria-live="polite"></div>
 </section>
 
 <!-- ===================== 4. 결과 ===================== -->
 <!-- 생성 전 자리 표시 (단계 번호가 1·2·3·5로 건너뛰지 않도록) -->
-<section class="card" id="emptyResults">
+<section class="card" id="emptyResults" data-pane="sched">
   <h2><span class="step">4</span>🏆 결과</h2>
   <p class="placeholder">당직표를 생성하면 DFI 상위 3개 안, 월간 달력, 공정성 지수, 근무자별 통계가 여기에 표시됩니다.</p>
 </section>
 
-<div class="results-grid hidden" id="results">
+<div class="results-grid hidden" id="results" data-pane="sched">
   <div class="stale hidden" id="staleBar" role="alert">
     <span data-i18n-html>⚠️ 생성 후 명단 또는 설정이 바뀌었습니다. 아래 결과는 <b>이전 입력 기준</b>입니다.</span>
     <button class="primary" id="btnRegen" type="button">다시 생성</button>
@@ -976,7 +1114,8 @@ body.shared-mode #teamCard{display:none}
   </section>
   <div class="cal-row">
   <section class="card">
-    <h2>📅 <span class="sel-tag" id="selTag" data-i18n-skip>1안</span> <span id="calTitle" data-i18n-skip>월간 당직</span> <span class="muted">이름 클릭 → 강조 · 빈 곳 클릭 → 해제 · 이름을 다른 날로 끌어 놓기 → 맞바꾸기 · ✎ → 수동 교체</span></h2>
+    <h2>📅 <span class="sel-tag" id="selTag" data-i18n-skip>1안</span> <span id="calTitle" data-i18n-skip>월간 당직</span> <span class="muted">이름 클릭 → 강조 · 빈 곳 클릭 → 해제 · 이름을 다른 날로 끌어 놓기 → 맞바꾸기 · ✎ → 수동 교체</span>
+      <button type="button" class="swap-btn no-print" id="btnSwapMode" aria-pressed="false" title="켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.">↔ 맞바꾸기</button></h2>
     <div class="hl-info hidden" id="hlInfo"></div>
     <div class="cal" id="cal"></div>
   </section>
@@ -1004,7 +1143,7 @@ body.shared-mode #teamCard{display:none}
 </div>
 
 <!-- ===================== 5. 출력·저장 ===================== -->
-<section class="card no-print" id="outCard">
+<section class="card no-print" id="outCard" data-pane="sched">
   <h2><span class="step">5</span>🖨 출력 · 저장</h2>
   <div class="out-grid">
     <div>
@@ -1038,6 +1177,15 @@ body.shared-mode #teamCard{display:none}
   </div>
 </section>
 </main>
+<!-- 하단 고정 바(§21): 탭 화면에서 어디서나 생성·출력·공유 -->
+<div class="actbar no-print" id="actbar"><div class="ab-in">
+  <span class="ab-sum" id="abSum" data-i18n-skip></span>
+  <button type="button" id="abShare" class="hidden">📱 QR로 공유</button>
+  <button type="button" id="abPrint" class="hidden">🖨 출력</button>
+  <button type="button" class="primary" id="abGen" data-i18n-skip>▶ 당직표 생성</button>
+</div></div>
+<!-- 근무자 창(§21): 내용은 JS가 그림 -->
+<dialog id="psDlg" class="ps-dlg" aria-label="근무자"></dialog>
 
 <!-- 바닥글: 사용법 영상(필요할 때 다시 보기) -->
 
@@ -1739,7 +1887,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 904개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 938개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -2693,6 +2841,41 @@ en: {
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 Copy link",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "Anyone with the link can view this schedule.",
+  // ── v1.30: 탭 화면 · 명단 목록 · 근무자 창 ──
+  "{ym} 내 당직 {n}회": "My call in {ym}: {n}",
+  "이번 달에는 배정된 당직이 없습니다.": "You have no call assigned this month.",
+  "팀 화면만 보기": "Show team view only",
+  "🛠 당직표 직접 만들기(치프용 화면 열기)": "🛠 Build a schedule myself (open chief tools)",
+  "한 화면에 모두 보기": "Show everything on one page",
+  "탭으로 나눠 보기": "Split into tabs",
+  "당직 뒤 평일 {a}일 · 휴일 {b}일 쉼": "Rest after call: weekday {a} d · holiday {b} d",
+  "목표 DFI {v}": "Target DFI {v}",
+  "근무자 {n}명": "{n} staff",
+  "눌러서 바꾸기": "Tap to change",
+  "↻ 다시 생성": "↻ Regenerate",
+  "희망 {n}": "Pref. {n}",
+  "가능 {n}": "Avail. {n}",
+  "제외 {n}": "Unavail. {n}",
+  "{name} 조건 고치기": "Edit conditions for {name}",
+  "이전 사람": "Previous person",
+  "다음 사람": "Next person",
+  "{ym} 날짜 조건": "Dates for {ym}",
+  "희망요일": "Preferred weekday",
+  "고급: 가중치 · 월 최대": "Advanced: weight · monthly max",
+  "＋ 다음 사람 추가": "＋ Add next person",
+  "완료": "Done",
+  "맞바꿀 두 날을 차례로 누르십시오. 끝나면 [↔ 맞바꾸기]를 다시 누릅니다.": "Tap the two days to swap, one after the other. Tap [↔ Swap] again when finished.",
+  "① 기간·규칙": "① Month & rules",
+  "② 근무자": "② Staff",
+  "③ 당직표": "③ Schedule",
+  "사람을 누르면 이름·레벨과 희망일·제외일을 달력에서 고칠 수 있습니다.": "Tap a person to edit their name, level and preferred or unavailable dates on a calendar.",
+  "목록": "List",
+  "표(빠른 입력)": "Table (quick entry)",
+  "생성 과정 자세히 보기": "Show generation details",
+  "↔ 맞바꾸기": "↔ Swap",
+  "단계": "Steps",
+  "명단 보기 방식": "Staff list view",
+  "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "Turn on, then tap two days to swap their assignments.",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -3645,6 +3828,41 @@ ja: {
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 リンクをコピー",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "リンクを持つ人は誰でもこの当直表を見られます。",
+  // ── v1.30: 탭 화면 · 명단 목록 · 근무자 창 ──
+  "{ym} 내 당직 {n}회": "{ym} 自分の当直 {n}回",
+  "이번 달에는 배정된 당직이 없습니다.": "今月は当直の割り当てがありません。",
+  "팀 화면만 보기": "チーム画面だけ表示",
+  "🛠 당직표 직접 만들기(치프용 화면 열기)": "🛠 自分で当直表を作る(チーフ用画面を開く)",
+  "한 화면에 모두 보기": "1画面にすべて表示",
+  "탭으로 나눠 보기": "タブに分けて表示",
+  "당직 뒤 평일 {a}일 · 휴일 {b}일 쉼": "当直後の休み: 平日{a}日 · 休日{b}日",
+  "목표 DFI {v}": "目標DFI {v}",
+  "근무자 {n}명": "担当者{n}名",
+  "눌러서 바꾸기": "押して変更",
+  "↻ 다시 생성": "↻ 再作成",
+  "희망 {n}": "希望 {n}",
+  "가능 {n}": "可能 {n}",
+  "제외 {n}": "不可 {n}",
+  "{name} 조건 고치기": "{name}の条件を編集",
+  "이전 사람": "前の人",
+  "다음 사람": "次の人",
+  "{ym} 날짜 조건": "{ym} 日付の条件",
+  "희망요일": "希望曜日",
+  "고급: 가중치 · 월 최대": "詳細: 重み · 月の上限",
+  "＋ 다음 사람 추가": "＋ 次の人を追加",
+  "완료": "完了",
+  "맞바꿀 두 날을 차례로 누르십시오. 끝나면 [↔ 맞바꾸기]를 다시 누릅니다.": "入れ替える2日を順に押してください。終わったら[↔ 入れ替え]をもう一度押します。",
+  "① 기간·규칙": "① 期間·ルール",
+  "② 근무자": "② 担当者",
+  "③ 당직표": "③ 当直表",
+  "사람을 누르면 이름·레벨과 희망일·제외일을 달력에서 고칠 수 있습니다.": "人を押すと、名前·レベルと希望日·不可日をカレンダーで編集できます。",
+  "목록": "リスト",
+  "표(빠른 입력)": "表(すばやく入力)",
+  "생성 과정 자세히 보기": "作成過程の詳細を見る",
+  "↔ 맞바꾸기": "↔ 入れ替え",
+  "단계": "ステップ",
+  "명단 보기 방식": "名簿の表示方法",
+  "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "オンにして2日を順に押すと割り当てを入れ替えます。",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -4597,6 +4815,41 @@ zh: {
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 复制链接",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "持有链接的任何人都可以查看此值班表。",
+  // ── v1.30: 탭 화면 · 명단 목록 · 근무자 창 ──
+  "{ym} 내 당직 {n}회": "{ym} 我的值班 {n}次",
+  "이번 달에는 배정된 당직이 없습니다.": "本月没有安排值班。",
+  "팀 화면만 보기": "只显示团队页面",
+  "🛠 당직표 직접 만들기(치프용 화면 열기)": "🛠 自己制作值班表(打开总住院医工具)",
+  "한 화면에 모두 보기": "在一页显示全部",
+  "탭으로 나눠 보기": "分成标签页显示",
+  "당직 뒤 평일 {a}일 · 휴일 {b}일 쉼": "值班后休息: 平日{a}天 · 假日{b}天",
+  "목표 DFI {v}": "目标DFI {v}",
+  "근무자 {n}명": "人员{n}名",
+  "눌러서 바꾸기": "点击修改",
+  "↻ 다시 생성": "↻ 重新生成",
+  "희망 {n}": "希望 {n}",
+  "가능 {n}": "可排 {n}",
+  "제외 {n}": "不可排 {n}",
+  "{name} 조건 고치기": "修改{name}的条件",
+  "이전 사람": "上一位",
+  "다음 사람": "下一位",
+  "{ym} 날짜 조건": "{ym} 日期条件",
+  "희망요일": "希望星期",
+  "고급: 가중치 · 월 최대": "高级: 权重 · 每月上限",
+  "＋ 다음 사람 추가": "＋ 添加下一位",
+  "완료": "完成",
+  "맞바꿀 두 날을 차례로 누르십시오. 끝나면 [↔ 맞바꾸기]를 다시 누릅니다.": "请依次点击要互换的两天。完成后再点一次[↔ 互换]。",
+  "① 기간·규칙": "① 月份·规则",
+  "② 근무자": "② 人员",
+  "③ 당직표": "③ 值班表",
+  "사람을 누르면 이름·레벨과 희망일·제외일을 달력에서 고칠 수 있습니다.": "点击人员即可在日历上修改姓名、级别和希望日、不可排日。",
+  "목록": "列表",
+  "표(빠른 입력)": "表格(快速输入)",
+  "생성 과정 자세히 보기": "查看生成过程详情",
+  "↔ 맞바꾸기": "↔ 互换",
+  "단계": "步骤",
+  "명단 보기 방식": "名单显示方式",
+  "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "开启后依次点击两天即可互换安排。",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -5549,6 +5802,41 @@ fr: {
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 Copier le lien",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "Toute personne ayant le lien peut voir ce planning.",
+  // ── v1.30: 탭 화면 · 명단 목록 · 근무자 창 ──
+  "{ym} 내 당직 {n}회": "Mes gardes en {ym} : {n}",
+  "이번 달에는 배정된 당직이 없습니다.": "Aucune garde ce mois-ci.",
+  "팀 화면만 보기": "Afficher seulement l'équipe",
+  "🛠 당직표 직접 만들기(치프용 화면 열기)": "🛠 Créer un planning moi-même (outils du chef)",
+  "한 화면에 모두 보기": "Tout afficher sur une page",
+  "탭으로 나눠 보기": "Afficher par onglets",
+  "당직 뒤 평일 {a}일 · 휴일 {b}일 쉼": "Repos après garde : semaine {a} j · férié {b} j",
+  "목표 DFI {v}": "DFI cible {v}",
+  "근무자 {n}명": "{n} personnes",
+  "눌러서 바꾸기": "Appuyer pour modifier",
+  "↻ 다시 생성": "↻ Régénérer",
+  "희망 {n}": "Souh. {n}",
+  "가능 {n}": "Poss. {n}",
+  "제외 {n}": "Indisp. {n}",
+  "{name} 조건 고치기": "Modifier les conditions de {name}",
+  "이전 사람": "Personne précédente",
+  "다음 사람": "Personne suivante",
+  "{ym} 날짜 조건": "Dates pour {ym}",
+  "희망요일": "Jour souhaité",
+  "고급: 가중치 · 월 최대": "Avancé : poids · max mensuel",
+  "＋ 다음 사람 추가": "＋ Ajouter la suivante",
+  "완료": "Terminé",
+  "맞바꿀 두 날을 차례로 누르십시오. 끝나면 [↔ 맞바꾸기]를 다시 누릅니다.": "Appuyez successivement sur les deux jours à échanger. Appuyez de nouveau sur [↔ Échanger] pour terminer.",
+  "① 기간·규칙": "① Mois et règles",
+  "② 근무자": "② Personnes",
+  "③ 당직표": "③ Planning",
+  "사람을 누르면 이름·레벨과 희망일·제외일을 달력에서 고칠 수 있습니다.": "Appuyez sur une personne pour modifier son nom, son niveau et ses dates sur un calendrier.",
+  "목록": "Liste",
+  "표(빠른 입력)": "Tableau (saisie rapide)",
+  "생성 과정 자세히 보기": "Voir le détail de la génération",
+  "↔ 맞바꾸기": "↔ Échanger",
+  "단계": "Étapes",
+  "명단 보기 방식": "Affichage de la liste",
+  "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "Activez puis appuyez sur deux jours pour échanger leurs gardes.",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -6501,6 +6789,41 @@ es: {
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 Copiar enlace",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "Cualquiera con el enlace puede ver este horario.",
+  // ── v1.30: 탭 화면 · 명단 목록 · 근무자 창 ──
+  "{ym} 내 당직 {n}회": "Mis guardias en {ym}: {n}",
+  "이번 달에는 배정된 당직이 없습니다.": "No tiene guardias este mes.",
+  "팀 화면만 보기": "Mostrar solo el equipo",
+  "🛠 당직표 직접 만들기(치프용 화면 열기)": "🛠 Crear un cuadrante yo mismo (herramientas de jefe)",
+  "한 화면에 모두 보기": "Mostrar todo en una página",
+  "탭으로 나눠 보기": "Dividir en pestañas",
+  "당직 뒤 평일 {a}일 · 휴일 {b}일 쉼": "Descanso tras guardia: laborable {a} d · festivo {b} d",
+  "목표 DFI {v}": "DFI objetivo {v}",
+  "근무자 {n}명": "{n} personas",
+  "눌러서 바꾸기": "Pulse para cambiar",
+  "↻ 다시 생성": "↻ Regenerar",
+  "희망 {n}": "Pref. {n}",
+  "가능 {n}": "Disp. {n}",
+  "제외 {n}": "No disp. {n}",
+  "{name} 조건 고치기": "Editar condiciones de {name}",
+  "이전 사람": "Persona anterior",
+  "다음 사람": "Persona siguiente",
+  "{ym} 날짜 조건": "Fechas de {ym}",
+  "희망요일": "Día preferido",
+  "고급: 가중치 · 월 최대": "Avanzado: peso · máx. mensual",
+  "＋ 다음 사람 추가": "＋ Añadir siguiente",
+  "완료": "Listo",
+  "맞바꿀 두 날을 차례로 누르십시오. 끝나면 [↔ 맞바꾸기]를 다시 누릅니다.": "Pulse uno tras otro los dos días a intercambiar. Pulse de nuevo [↔ Intercambiar] al terminar.",
+  "① 기간·규칙": "① Mes y reglas",
+  "② 근무자": "② Personas",
+  "③ 당직표": "③ Cuadrante",
+  "사람을 누르면 이름·레벨과 희망일·제외일을 달력에서 고칠 수 있습니다.": "Pulse una persona para editar su nombre, nivel y fechas en un calendario.",
+  "목록": "Lista",
+  "표(빠른 입력)": "Tabla (entrada rápida)",
+  "생성 과정 자세히 보기": "Ver detalles de la generación",
+  "↔ 맞바꾸기": "↔ Intercambiar",
+  "단계": "Pasos",
+  "명단 보기 방식": "Vista de la lista",
+  "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "Active y pulse dos días para intercambiar sus guardias.",
 }
 };
 </script>
@@ -6545,8 +6868,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.29.2', APP_BUILD = '2026-12-17';
+const APP_VERSION = '1.30.0', APP_BUILD = '2026-12-17';
 const CHANGELOG = [
+  '1.30.0 화면을 새로 짬: ① 기간·규칙 ② 근무자 ③ 당직표 탭(한 화면에 모두 보기로 되돌릴 수 있음), 화면 아래에 고정된 [당직표 생성]·출력·공유 버튼, 근무자 명단을 목록으로(사람을 누르면 달력에서 희망일·제외일을 고르는 근무자 창, 표는 [표(빠른 입력)]로), 달력의 [↔ 맞바꾸기](두 날을 차례로 눌러 교체), 생성 과정 통계는 접어 둠, 팀 모드 구성원은 팀 카드만 보이고 확정되면 [내 당직]이 바로 보임, 글자 크기 4단계·휴대폰에서 누르는 대상 44px·창은 아래 시트',
   '1.29.2 공유받은(확정) 당직표 화면에 [🔗 링크 복사] 버튼: 지금 보고 있는 당직표 주소(#s=…)를 복사, 휴대폰은 공유 창을 띄움',
   '1.29.1 팀 모드: 치프의 구성원 명단도 ⠿ 손잡이를 끌어서 순서 바꾸기(서버에 저장, 제출 현황·신청 표도 이 순서), 한글 이름의 띄어쓰기는 지우고 비교(홍 길동 = 홍길동), 가입 안내 문구를 "이름을 정확히 입력하십시오"로',
   '1.29.0 팀 모드: 치프가 구성원 명단(이름[레벨,가중치,월최대])을 등록, 초대 링크 없이 [소속 찾아 가입](명단에 있는 이름만, 치프 승인), 사람별 휴무·당직 희망 한도, 큰 [희망일 신청] 버튼과 신청 창(안내·달력·메모), 모든 구성원이 보는 제출 현황(날짜는 치프만), 90일 미접속 계정 자동 삭제 · 근무자 명단을 끌어서 순서 바꾸기',
@@ -7315,7 +7639,7 @@ function renderStoreBadge(){ if (storeBadgeFn) storeBadgeFn(); }
 /** '저장 위치: 쿠키 + localStorage' */
 const storePlaces = (c, l) => t('저장 위치: {places}', { places: [c && t('쿠키'), l && 'localStorage'].filter(Boolean).join(' + ') });
 /** 사전 점검 목록과 결과 낡음 배너를 다시 계산합니다. */
-function refreshDerived(){ renderPrecheck(); markStale(); }
+function refreshDerived(){ renderPrecheck(); markStale(); updateShell(); }
 
 /* 결과 낡음 감지
    생성 당시 cfg의 서명(JSON 문자열)을 저장해 두고, 현재 입력으로 만든 서명과 비교합니다.
@@ -7541,7 +7865,7 @@ function renderHolidayUI(){
     ? esc(t('{y}년 내장 공휴일 정보가 없습니다. 직접 입력하십시오.', { y }))
     : esc(t('내장 공휴일({ym}): {list}', { ym: fmtYM(y, m), list: bi.length ? bi.map(x => fmtMD(m, x[0]) + ' ' + holName(y, m, x[0])).join(' · ') : t('없음') })) +
       (same ? '' : ` <button type="button" class="link" id="btnHolReset">${esc(t('내장값으로 되돌리기'))}</button>`) +
-      `<br><span style="font-size:11px">${esc(us ? t('미국 연방 공휴일 11일(토요일이면 금요일, 일요일이면 월요일이 대체 휴일). 병원이 쉬지 않는 날은 달력을 눌러 해제하십시오.')
+      `<br><span style="font-size:12px">${esc(us ? t('미국 연방 공휴일 11일(토요일이면 금요일, 일요일이면 월요일이 대체 휴일). 병원이 쉬지 않는 날은 달력을 눌러 해제하십시오.')
                                                  : t('기준일 2026-11-22. 임시공휴일·선거일 등 추가 지정은 직접 입력하십시오.'))}</span>`;
 }
 /** 공휴일 입력값을 바꾸고 화면·저장까지 처리 */
@@ -7571,7 +7895,7 @@ function clearResults(){
   updateOutBar();
 }
 /** state 전체를 화면에 다시 그립니다. */
-function renderAll(){ closeDP(); renderSettings(); renderRoster(); refreshProfileUI(); refreshDerived(); }
+function renderAll(){ closeDP(); renderSettings(); renderRoster(); refreshProfileUI(); refreshDerived(); applyLayout(); if (UI.ps >= 0) renderPS(); }
 
 function refreshProfileUI(){
   const list = Store.list();
@@ -7604,7 +7928,7 @@ $('#profileSelect').addEventListener('change', e => {
   if (n && n !== state.profile){ flushSave(); applyProfile(n); }
 });
 $('#profileBadge').addEventListener('click', () => {
-  $('#ctrlCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  paneOf('#ctrlCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   setTimeout(() => $('#profileSelect').focus(), 300);
 });
 // 새 프로필: 빈 명단과 기본 설정으로 시작
@@ -7671,6 +7995,7 @@ const emptyRow = () => `<tr class="empty-row"><td colspan="12">
 
 function renderRoster(){
   const tb = $('#roster tbody'), N = curN();
+  renderRosterList(); $('#tabPeopleN').textContent = state.people.length ? String(state.people.length) : '';
   $('#rosterInfo').textContent = rosterSummary();
   if (!state.people.length){ tb.innerHTML = emptyRow(); return; }
 
@@ -7709,6 +8034,7 @@ function updateDateCells(i){
     const inp = $(`#roster input[data-i="${i}"][data-f="${f}"]`); if (inp) inp.value = p[f];
     const ph = $(`#ph-${i}-${f}`); if (ph) ph.innerHTML = hintHTML(p[f], N);
   }
+  renderRosterList();
 }
 
 // 입력: state 반영 + 해석 결과 칸 갱신
@@ -7785,7 +8111,7 @@ function rowDrag(root, rows, handle, onDrop){
     e.preventDefault(); closeDP();
     D.from = +h.dataset.drag; D.to = -1; D.id = e.pointerId;
     try { h.setPointerCapture(e.pointerId); } catch(_){}
-    h.closest('tr').classList.add('drag-src'); document.body.classList.add('rd-on');
+    h.closest('tr,.pl-row').classList.add('drag-src'); document.body.classList.add('rd-on');
   });
   root.addEventListener('pointermove', e => {
     if (D.from < 0 || e.pointerId !== D.id) return;
@@ -7809,6 +8135,7 @@ rowDrag($('#roster'), () => $$('#roster tbody tr'), '.drag-h', (from, to) => {
 });
 $('#btnAddRow').addEventListener('click', () => {
   state.people.push(blankPerson()); renderRoster(); scheduleSave();
+  if (UI.roster === 'list'){ openPS(state.people.length - 1, true); return; }
   const ins = $$('#roster input[data-f=name]'); if (ins.length) ins[ins.length - 1].focus();
 });
 
@@ -8097,7 +8424,7 @@ function onDone(res){
   renderRunSummary();
   renderGenBadge(); $('#genBadge').classList.remove('hidden');
   renderResults(); markStale();
-  try { $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+  try { paneOf('#results').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
   // 미배정일이 있을 때만 모달로 알림 (목표 미달은 DFI 카드 안에 표시)
   if (res.best.unfilled.length) showUnfilled();
 }
@@ -8146,7 +8473,7 @@ function generate(){
   } catch(e){ cleanupWorker(); runFallback(cfg, id); }
 }
 $('#btnGenerate').addEventListener('click', generate);
-$('#btnRegen').addEventListener('click', () => { $('#genCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); generate(); });
+$('#btnRegen').addEventListener('click', () => { paneOf('#genCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); generate(); });
 $('#btnCancel').addEventListener('click', () => stopRun(() => t('사용자가 중단했습니다.')));
 
 /* ─────────────────────────── §12-1 실행 요약 ───────────────────────────
@@ -8459,6 +8786,7 @@ function renderCalendar(R){
     h += '</div>';
   }
   const cal = $('#cal'); cal.innerHTML = h; cal.classList.toggle('has-hl', state.hl >= 0);
+  swapUI();
 }
 
 /* ---- 13-3. 근무자별 통계 ---- */
@@ -8736,7 +9064,7 @@ $('#hlInfo').addEventListener('click', e => {
 
 /* ---- 13-6. 전체 그리기 ---- */
 function updateOutBar(){
-  const R = state.result;
+  const R = state.result; updateShell();
   $$('[data-needs-result]').forEach(b => b.disabled = !R);
   $('#outTarget').innerHTML = R
     ? t('— 출력 대상: <b>{plan}</b> (DFI {v}, {g}) · 4단계에서 다른 안을 누르면 바뀝니다', { plan: esc(planLabel(R.rank || 1)), v: R.dfi.total.toFixed(1), g: R.dfi.grade }) +
@@ -9713,10 +10041,28 @@ function renderTeam(){
   if (team.loading && !team.me){ el.innerHTML = `<p class="muted">${esc(t('불러오는 중…'))}</p>`; return; }
   if (team.error && !team.me){ el.innerHTML = `<p class="tm-err">${esc(team.error)}</p><button type="button" data-tm="reload">${esc(t('다시 시도'))}</button>`; return; }
   const me = team.me || {};
+  document.body.classList.remove('member-home');
   if (!me.user){ el.innerHTML = teamLoginHTML(me); return; }
   if (!me.user.consented){ el.innerHTML = teamConsentHTML(me); return; }
   el.innerHTML = teamMainHTML(me);
   teamReqDlgRender();
+  // 구성원 화면: 어느 소속의 치프도 아니면 팀 카드만 보여 줍니다([당직표 직접 만들기]로 나머지를 열 수 있음).
+  const mh = !teamIsChief(me) && !UI.tools;
+  document.body.classList.toggle('member-home', mh);
+  if (mh && UI.tab !== 'team') setTab('team', true);
+}
+function teamIsChief(me){ return (me.orgs || []).some(o => o.role === 'chief' && o.status !== 'pending'); }
+/** 확정 당직표에서 내 근무일만 뽑아 보여 줍니다(이름이 명단 이름과 같을 때). */
+function teamMyDutyHTML(S){
+  const R = S && S.share ? decodeShare(S.share) : null; if (!R) return '';
+  const nm = (team.org.me.personName || team.org.me.displayName || '').trim(), k = R.cfg.people.findIndex(x => x.name === nm);
+  if (k < 0) return '';
+  const D = dowNames(), ds = [], as = [];
+  for (let d = 1; d <= R.cal.N; d++){ if (R.duty[d].includes(k)) ds.push(d); if (R.assist[d].includes(k)) as.push(d); }
+  const day = d => `<span class="tm-my-day ${dayClass(R.cal.days[d])}"><b>${d}</b><small>${esc(D[R.cal.days[d].dow])}</small></span>`;
+  return `<div class="tm-my"><div class="tm-my-h">${esc(t('{ym} 내 당직 {n}회', { ym: fmtYM(R.cfg.year, R.cfg.month), n: ds.length }))}</div>
+    <div class="tm-my-d">${ds.length ? ds.map(day).join('') : `<span class="muted">${esc(t('이번 달에는 배정된 당직이 없습니다.'))}</span>`}</div>
+    ${as.length ? `<div class="muted">${esc(t('백업 {days} ({n}회)', { days: dayList(fmtDays(as)), n: as.length }))}</div>` : ''}</div>`;
 }
 function teamLoginHTML(me){
   const pv = me.providers || {}, err = new URLSearchParams(location.search).get('login_error');
@@ -9753,6 +10099,7 @@ function teamMainHTML(me){
   if (!orgs.length) h += `<p class="muted">${esc(t('아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.'))}</p>`;
   else if (o && o.status === 'pending') h += `<p>${esc(t("'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.", { org: o.name }))}</p><button type="button" data-tm="leave">${esc(t('신청 취소'))}</button>`;
   else if (team.org) h += teamOrgHTML();
+  if (!teamIsChief(me)) h += `<div class="row tm-tools"><button type="button" class="tm-mini" data-tm="tools">${esc(UI.tools ? t('팀 화면만 보기') : t('🛠 당직표 직접 만들기(치프용 화면 열기)'))}</button></div>`;
   h += `<details class="tm-acct"><summary>${esc(t('계정'))}</summary><p class="muted">${esc(t('로그인: {p}', { p: me.user.provider }))} · <a href="/privacy" target="_blank" rel="noopener">${esc(t('개인정보 처리방침'))}</a> · ${esc(t('문의'))} <a href="mailto:${esc(me.contact)}">${esc(me.contact)}</a></p>
     <p class="muted">${esc(t('90일 동안 접속하지 않으면 계정과 신청이 자동으로 지워집니다.'))}</p>
     <button type="button" class="danger" data-tm="delete-me">${esc(t('탈퇴(계정과 신청 삭제)'))}</button></details>`;
@@ -9776,7 +10123,7 @@ function teamPeriodHTML(p, chief){
   const S = team.sched || {}, N = new Date(p.year, p.month, 0).getDate(), pk = team.pick, R = team.reqs;
   let h = `<div class="tm-period"><div class="tm-sub">${esc(t('{ym} · {st}', { ym: tPeriod(p), st: tStatus(p) }))}${p.deadline ? ' · ' + esc(t('마감일 {d}', { d: p.deadline })) : ''}</div>`;
   if (p.note) h += `<div class="muted">${esc(p.note)}</div>`;
-  if (S.version && (S.published || !chief)) h += `<div class="row tm-pub"><button type="button" class="primary" data-tm="view-sched">📅 ${esc(t('확정 당직표 보기'))}</button><span class="muted">${esc(t('버전 {v} · {time}', { v: S.version, time: fmtDateTime(new Date(S.at)) }))}</span></div>`;
+  if (S.version && (S.published || !chief)) h += teamMyDutyHTML(S) + `<div class="row tm-pub"><button type="button" class="primary" data-tm="view-sched">📅 ${esc(t('확정 당직표 보기'))}</button><span class="muted">${esc(t('버전 {v} · {time}', { v: S.version, time: fmtDateTime(new Date(S.at)) }))}</span></div>`;
   // 내 신청: 큰 버튼 → 신청 창(달력·안내·메모·제출)
   const mine = R.mine, days = a => a.length ? fmtDays(a) : '-';
   h += `<div class="tm-mine"><button type="button" class="tm-big ${p.editable ? 'primary' : ''}" data-tm="open-req" id="tmOpenReq">
@@ -9993,7 +10340,7 @@ async function teamApply(){
   }
   renderAll(); scheduleSave(); renderTeam();
   toast(t('{n}명의 신청을 명단에 반영했습니다. 사전 점검을 확인하고 당직표를 생성하십시오.', { n }));
-  $('#ctrlCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  paneOf('#rosterCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 async function teamPublish(){
   const p = curPeriod(), R = state.result;
@@ -10091,6 +10438,7 @@ const TEAM_ACTIONS = {
     if (ok){ $('#tmDlg').close(); toast(t('제출했습니다. 마감 전까지 고칠 수 있습니다.')); await teamDo(teamLoadPeriod); renderTeam(); }
   },
   'view-sched': () => teamViewSched(),
+  tools: () => { UI.tools = !UI.tools; renderTeam(); if (UI.tools) setTab('people'); },
   check: async el => { if (await teamDo(() => api('POST', tmPPath(`/requests/${el.dataset.id}/check`)))){ await teamDo(teamLoadPeriod); renderTeam(); } },
   close: async () => { if (await teamDo(() => api('PATCH', tmPPath(), { status: 'closed' }), t('신청을 마감했습니다.'))) await teamRefresh(); },
   reopen: async () => { if (await teamDo(() => api('PATCH', tmPPath(), { status: 'open' }), t('신청을 다시 열었습니다.'))) await teamRefresh(); },
@@ -10197,7 +10545,7 @@ function teamAfterLogin(){
 function teamInit(){
   if (!TEAM) return;
   document.body.classList.add('team-mode');
-  $('#teamCard').classList.remove('hidden'); $('#btnTeam').classList.remove('hidden');
+  $('#teamCard').classList.remove('hidden'); $('#btnTeam').classList.remove('hidden'); $('#tabTeam').classList.remove('hidden');
   $('#teamBody').addEventListener('click', e => {
     const b = e.target.closest('[data-tm]'); if (!b || b.disabled) return;
     const f = TEAM_ACTIONS[b.dataset.tm]; if (f) f(b);
@@ -10232,9 +10580,9 @@ function teamInit(){
     if (await teamDo(() => api('PATCH', tmPath(`/people/${P.id}`), { [el.dataset.k]: v }), /Max$/.test(el.dataset.k) && el.dataset.k !== 'maxDuty' ? t('한도를 저장했습니다.') : t('저장했습니다.'))) P[el.dataset.k] = v;
     else el.value = P[el.dataset.k] == null ? '' : P[el.dataset.k];
   });
-  $('#btnTeam').addEventListener('click', () => $('#teamCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('#btnTeam').addEventListener('click', () => paneOf('#teamCard').scrollIntoView({ behavior: 'smooth', block: 'start' }));
   const q = new URLSearchParams(location.search);
-  if (q.has('team') || q.has('join')) setTimeout(() => $('#teamCard').scrollIntoView({ block: 'start' }), 50);
+  if (q.has('team') || q.has('join')) setTimeout(() => paneOf('#teamCard').scrollIntoView({ block: 'start' }), 50);
   teamLoad().then(() => {
     teamAfterLogin();
     // 로그인 돌아오기 표시(team=1, login_error)는 주소에서 지웁니다(lang 은 유지)
@@ -10243,6 +10591,213 @@ function teamInit(){
     if (ch) history.replaceState(history.state, '', u.toString());
   });
 }
+
+/* ─────────────────────────── §21 화면 틀(v1.30): 탭 · 하단 바 · 명단 목록 · 근무자 창 · 맞바꾸기 모드 ───────────────────────────
+   화면 구성만 다룹니다. 계산·저장 형식·공유 링크는 건드리지 않습니다.
+   - 탭: 카드마다 data-pane(team·month·people·sched)이 있고 body[data-tab]과 같은 카드만 보입니다(CSS §12).
+     [한 화면에 모두 보기]를 누르면 예전처럼 모든 카드가 이어서 보입니다(body.lay-all).
+   - 명단: 목록(사람을 누르면 근무자 창) 또는 표(빠른 입력). 두 화면은 같은 state.people을 보여 줍니다.
+   - 화면 선택(layout·roster)만 이 브라우저에 저장합니다(UI_KEY). 명단·설정과는 따로입니다. */
+const UI_KEY = 'dfiDuty:ui';
+const UI = { layout: 'tabs', roster: 'list', tab: 'people', tools: false, swap: null, ps: -1, psMode: 'wish' };
+function uiLoad(){
+  try {
+    const o = JSON.parse(localStorage.getItem(UI_KEY) || '{}');
+    if (o.layout === 'all' || o.layout === 'tabs') UI.layout = o.layout;
+    if (o.roster === 'table' || o.roster === 'list') UI.roster = o.roster;
+  } catch(e){}
+}
+function uiSave(){ try { localStorage.setItem(UI_KEY, JSON.stringify({ layout: UI.layout, roster: UI.roster })); } catch(e){} }
+function applyLayout(){
+  const B = document.body.classList, tabs = UI.layout === 'tabs';
+  B.toggle('lay-tabs', tabs); B.toggle('lay-all', !tabs);
+  B.toggle('ros-list', UI.roster === 'list'); B.toggle('ros-table', UI.roster !== 'list');
+  $('#btnLayout').textContent = tabs ? t('한 화면에 모두 보기') : t('탭으로 나눠 보기');
+  $('#runDet').open = !tabs;
+  $$('[data-rosview]').forEach(b => { const on = b.dataset.rosview === UI.roster; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+}
+function setTab(tab, keepScroll){
+  if (tab === 'team' && !TEAM) tab = 'people';
+  UI.tab = tab; document.body.dataset.tab = tab;
+  $$('#tabs [data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  closeDP();
+  if (!keepScroll && UI.layout === 'tabs') window.scrollTo(0, 0);
+}
+/** sel 요소가 들어 있는 탭을 열고 그 요소를 돌려줍니다(다른 탭의 카드로 이동할 때). */
+function paneOf(sel){
+  const el = $(sel), sec = el && el.closest('[data-pane]');
+  if (sec && UI.layout === 'tabs' && UI.tab !== sec.dataset.pane) setTab(sec.dataset.pane, true);
+  return el;
+}
+$('#tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  if (UI.layout === 'tabs'){ setTab(b.dataset.tab); return; }
+  const sec = [...document.querySelectorAll(`main > [data-pane="${b.dataset.tab}"]`)].find(x => x.offsetParent);
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#btnLayout').addEventListener('click', () => { UI.layout = UI.layout === 'tabs' ? 'all' : 'tabs'; uiSave(); applyLayout(); updateShell(); });
+$('#rosterCard').addEventListener('click', e => {
+  const b = e.target.closest('[data-rosview]'); if (!b) return;
+  UI.roster = b.dataset.rosview; uiSave(); closeDP(); applyLayout();
+});
+/** 탭의 인원 수, 당직표 탭의 요약 칩, 하단 바를 지금 상태에 맞춥니다. */
+function updateShell(){
+  const s = state.settings, n = state.people.length, ym = fmtYM(+s.year, +s.month);
+  $('#tabPeopleN').textContent = n ? String(n) : '';
+  const chips = [['month', '📅 ' + ym], ['month', t('당직 뒤 평일 {a}일 · 휴일 {b}일 쉼', { a: s.restW, b: s.restH })],
+                 ['month', t('목표 DFI {v}', { v: s.minDFI })], ['people', '👥 ' + t('근무자 {n}명', { n })]];
+  $('#genSum').innerHTML = chips.map(([tab, txt]) => `<button type="button" data-go="${tab}" title="${esc(t('눌러서 바꾸기'))}">${esc(txt)}</button>`).join('');
+  $('#abSum').textContent = ym + ' · ' + t('근무자 {n}명', { n });
+  const R = !!state.result, g = $('#btnGenerate');
+  $('#abGen').disabled = g.disabled;
+  $('#abGen').textContent = R ? t('↻ 다시 생성') : t('▶ 당직표 생성');
+  $('#abPrint').classList.toggle('hidden', !R); $('#abShare').classList.toggle('hidden', !R);
+}
+$('#genSum').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  if (UI.layout === 'tabs') setTab(b.dataset.go); else paneOf(b.dataset.go === 'people' ? '#rosterCard' : '#ctrlCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('#abGen').addEventListener('click', () => { setTab('sched', true); $('#btnGenerate').click(); });
+$('#abPrint').addEventListener('click', () => $('#btnPrint').click());
+$('#abShare').addEventListener('click', () => $('#btnShare').click());
+$('#btnGenerate').addEventListener('click', () => { if (UI.layout === 'tabs' && UI.tab !== 'sched') setTab('sched', true); });
+new MutationObserver(() => { $('#abGen').disabled = $('#btnGenerate').disabled; }).observe($('#btnGenerate'), { attributes: true, attributeFilter: ['disabled'] });
+
+/* ---- 명단 목록 ---- */
+/** 한 사람의 조건 요약 칩: [종류, 글자] */
+function plChips(p, N){
+  const S = personDateSets(p, N), D = dowNames(), out = [];
+  const dows = a => a.map((v, k) => v ? D[k] : '').filter(Boolean).join('·');
+  if (S.wish.size) out.push(['wish', t('희망 {n}', { n: fmtDayCount(S.wish.size) })]);
+  if (p.wishDow.some(Boolean)) out.push(['wish', t('희망 {n}', { n: dows(p.wishDow) })]);
+  if (S.avail.size) out.push(['avail', t('가능 {n}', { n: fmtDayCount(S.avail.size) })]);
+  if (S.avoid.size) out.push(['avoid', t('제외 {n}', { n: fmtDayCount(S.avoid.size) })]);
+  if (p.exDow.some(Boolean)) out.push(['avoid', t('제외 {n}', { n: dows(p.exDow) })]);
+  if (+p.weight !== 1 && p.weight !== '') out.push(['', '×' + p.weight]);
+  if (p.max !== '' && p.max != null) out.push(['', t('월 최대') + ' ' + p.max]);
+  return out;
+}
+function renderRosterList(){
+  const el = $('#rosterList'), N = curN();
+  if (!state.people.length){
+    el.innerHTML = `<div class="pl-empty"><div style="font-weight:600;margin-bottom:8px">${esc(t('명단이 비어 있습니다'))}</div>
+      <div class="row" style="justify-content:center"><button type="button" class="primary" data-empty="sample">${esc(t('샘플로 시작'))}</button>
+      <button type="button" data-empty="add">${esc(t('＋ 직접 추가'))}</button><button type="button" data-empty="json">${esc(t('JSON 복원'))}</button></div></div>`;
+    return;
+  }
+  el.innerHTML = state.people.map((p, i) => `<div class="pl-row">
+    <span class="drag-h" data-drag="${i}" title="${esc(t('끌어서 순서 바꾸기'))}" aria-hidden="true">⠿</span>
+    <button type="button" class="pl-main" data-plopen="${i}" aria-label="${esc(t('{name} 조건 고치기', { name: personLabel(p, i) }))}">
+      <span class="pl-no">${i + 1}</span><span class="pl-name">${esc(personLabel(p, i))}</span><span class="pl-lv">${esc(levelLabel(+p.level))}</span>
+      <span class="pl-chips">${plChips(p, N).map(([c, x]) => `<span class="pl-chip ${c}">${esc(x)}</span>`).join('')}</span><span class="pl-go" aria-hidden="true">›</span>
+    </button></div>`).join('');
+}
+$('#rosterList').addEventListener('click', e => {
+  const em = e.target.closest('[data-empty]');
+  if (em){ ({ sample: () => $('#btnSample').click(), add: () => $('#btnAddRow').click(), json: () => $('#fileJSON').click() })[em.dataset.empty](); return; }
+  const b = e.target.closest('[data-plopen]'); if (b) openPS(+b.dataset.plopen);
+});
+rowDrag($('#rosterList'), () => $$('#rosterList .pl-row'), '.drag-h', (from, to) => {
+  const P = state.people, moved = P.splice(from, 1)[0];
+  P.splice(to, 0, moved); renderRoster(); scheduleSave();
+});
+
+/* ---- 근무자 창: 한 사람의 이름·레벨·날짜 조건(달력)·요일·가중치·월 최대 ---- */
+function openPS(i, focusName){
+  UI.ps = i; renderPS();
+  const d = $('#psDlg'); if (!d.open) d.showModal();
+  if (focusName){ const n = $('#psName'); n && n.focus(); }
+}
+function closePS(){ UI.ps = -1; const d = $('#psDlg'); if (d.open) d.close(); }
+function renderPS(){
+  const i = UI.ps, p = state.people[i], dl = $('#psDlg'); if (!p){ closePS(); return; }
+  const y = +state.settings.year, m = +state.settings.month, N = curN(), first = new Date(y, m - 1, 1).getDay();
+  const S = personDateSets(p, N), hol = new Set(parseDayList(state.settings.holidays, N)), D = dowNames();
+  const modes = [['wish', '희망일'], ['avail', '가능일'], ['avoid', '제외일'], ['clear', '지우기']];
+  for (const id of ['#toast', '#undoBar']){ const x = $(id); if (x && dl.contains(x)) document.body.appendChild(x); }   // 다시 그릴 때 지워지지 않게
+  const dowRow = (f, ex) => `<span class="dow ${ex ? 'ex' : ''}" role="group">` + D.map((d, k) =>
+    `<button type="button" class="${k === 0 ? 'sun' : k === 6 ? 'sat' : ''} ${p[f][k] ? 'on' : ''}" aria-pressed="${!!p[f][k]}" aria-label="${esc(ex ? t('{d}요일 제외', { d }) : t('{d}요일 희망', { d }))}" data-psdow="${f}" data-k="${k}">${d}</button>`).join('') + '</span>';
+  let g = D.map(d => `<div class="h">${d}</div>`).join('') + '<div></div>'.repeat(first);
+  for (let d = 1; d <= N; d++){
+    const w = (first + d - 1) % 7, st = S.wish.has(d) ? 'wish' : S.avail.has(d) ? 'avail' : S.avoid.has(d) ? 'avoid' : '', ex = p.exDow[w] ? 'ex' : '';
+    const tip = [st && fieldLabel(st), ex && t('제외요일'), hol.has(d) && holName(y, m, d)].filter(Boolean).join(' · ');
+    g += `<button type="button" data-psd="${d}" class="${hol.has(d) ? 'pub' : w === 0 ? 'sun' : w === 6 ? 'sat' : ''} ${ex} ${st}" title="${esc(tip)}" aria-label="${esc(fmtMD(m, d))}${tip ? ' ' + esc(tip) : ''}">${d}</button>`;
+  }
+  const adv = (+p.weight !== 1 && p.weight !== '') || (p.max !== '' && p.max != null);
+  dl.innerHTML = `<div class="ps-head">
+      <button type="button" data-ps="prev" aria-label="${esc(t('이전 사람'))}" ${i ? '' : 'disabled'}>‹</button><b>${i + 1} / ${state.people.length}</b>
+      <button type="button" data-ps="next" aria-label="${esc(t('다음 사람'))}" ${i < state.people.length - 1 ? '' : 'disabled'}>›</button>
+      <span style="flex:1"></span><button type="button" data-ps="close" aria-label="${esc(t('닫기'))}">✕</button></div>
+    <div class="ps-basic"><label>${esc(t('성명'))}<input type="text" id="psName" data-psf="name" value="${esc(p.name)}" autocomplete="off"></label>
+      <label>${esc(t('레벨'))}<select data-psf="level">${[1, 2, 3, 4].map(l => `<option value="${l}" ${+p.level === l ? 'selected' : ''}>${esc(levelLabel(l))}</option>`).join('')}</select></label></div>
+    <div class="ps-sec">${esc(t('{ym} 날짜 조건', { ym: fmtYM(y, m) }))}</div>
+    <div class="seg ps-seg" role="radiogroup" aria-label="${esc(t('지정할 항목'))}">${modes.map(([k, l]) =>
+      `<button type="button" role="radio" aria-checked="${UI.psMode === k}" class="s-${k} ${UI.psMode === k ? 'on' : ''}" data-psmode="${k}">${esc(t(l))}</button>`).join('')}</div>
+    <div class="dp-grid ps-grid">${g}</div>
+    <div class="muted" style="margin-top:6px">${esc(t('위에서 항목을 고른 뒤 날짜를 누르면 지정되고, 다시 누르면 해제됩니다. 빗금은 제외요일입니다.'))}<br>` +
+      `<span id="psCnt">${esc(t('희망 {w} · 가능 {a} · 제외 {x}', { w: fmtDayCount(S.wish.size), a: fmtDayCount(S.avail.size), x: fmtDayCount(S.avoid.size) }))}</span></div>
+    <div class="ps-dowrow"><span>${esc(t('희망요일'))}</span>${dowRow('wishDow', false)}</div>
+    <div class="ps-dowrow"><span>${esc(t('제외요일'))}</span>${dowRow('exDow', true)}</div>
+    <details class="ps-adv" ${adv ? 'open' : ''}><summary>${esc(t('고급: 가중치 · 월 최대'))}</summary><div class="ps-basic">
+      <label>${esc(t('가중치'))}<input type="number" step="0.1" min="0.1" data-psf="weight" value="${esc(p.weight)}"></label>
+      <label>${esc(t('월 최대'))}<input type="number" min="0" data-psf="max" value="${esc(p.max)}" placeholder="${esc(t('무제한'))}"></label></div></details>
+    <div class="row ps-foot"><button type="button" class="danger" data-ps="del">${esc(t('삭제'))}</button><span style="flex:1"></span>
+      <button type="button" data-ps="add">${esc(t('＋ 다음 사람 추가'))}</button><button type="button" class="primary" data-ps="close">${esc(t('완료'))}</button></div>`;
+}
+$('#psDlg').addEventListener('input', e => {
+  const f = e.target.dataset.psf, p = state.people[UI.ps]; if (!f || !p) return;
+  p[f] = f === 'level' ? +e.target.value : e.target.value;
+  renderRoster(); scheduleSave();
+});
+$('#psDlg').addEventListener('change', e => {
+  const p = state.people[UI.ps]; if (e.target.dataset.psf === 'level' && p){ p.level = +e.target.value; renderRoster(); scheduleSave(); }
+});
+$('#psDlg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const ds = b.dataset, i = UI.ps, p = state.people[i]; if (!p) return;
+  if (ds.psmode){ UI.psMode = ds.psmode; renderPS(); return; }
+  if (ds.psd){
+    const d = +ds.psd, S = personDateSets(p, curN()), same = UI.psMode !== 'clear' && S[UI.psMode].has(d);
+    Object.values(S).forEach(s => s.delete(d));
+    if (UI.psMode !== 'clear' && !same) S[UI.psMode].add(d);
+    for (const f of DATE_FIELDS) p[f] = fmtDays([...S[f]]);
+    renderRoster(); renderPS(); scheduleSave(); return;
+  }
+  if (ds.psdow){
+    const k = +ds.k, other = ds.psdow === 'wishDow' ? 'exDow' : 'wishDow';
+    p[ds.psdow][k] = p[ds.psdow][k] ? 0 : 1;
+    if (p[ds.psdow][k] && p[other][k]){ p[other][k] = 0; toast(t('{d}요일은 희망요일과 제외요일에 동시에 넣을 수 없어 반대쪽을 해제했습니다.', { d: dowNames()[k] })); }
+    renderRoster(); renderPS(); scheduleSave(); return;
+  }
+  if (ds.ps === 'close') closePS();
+  else if (ds.ps === 'prev' && i > 0) openPS(i - 1);
+  else if (ds.ps === 'next' && i < state.people.length - 1) openPS(i + 1);
+  else if (ds.ps === 'add'){ state.people.push(blankPerson()); renderRoster(); scheduleSave(); openPS(state.people.length - 1, true); }
+  else if (ds.ps === 'del'){ closePS(); const x = $(`#roster button[data-op="del"][data-i="${i}"]`); x && x.click(); }
+});
+$('#psDlg').addEventListener('close', () => { UI.ps = -1; });
+
+/* ---- 맞바꾸기 모드: 켜 두고 두 날을 차례로 누르면 배정을 맞바꿉니다(끌어 놓기가 어려운 터치 화면용) ---- */
+function swapUI(){
+  const b = $('#btnSwapMode'), on = !!UI.swap;
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('#cal').classList.toggle('swap-on', on);
+  $$('#cal .swap-pick').forEach(c => c.classList.remove('swap-pick'));
+  if (on && UI.swap.d){ const c = $(`#cal .cell[data-day="${UI.swap.d}"]`); c && c.classList.add('swap-pick'); }
+}
+$('#btnSwapMode').addEventListener('click', () => {
+  UI.swap = UI.swap ? null : { d: 0, s: 0 }; swapUI();
+  if (UI.swap) toast(t('맞바꿀 두 날을 차례로 누르십시오. 끝나면 [↔ 맞바꾸기]를 다시 누릅니다.'));
+});
+$('#cal').addEventListener('click', e => {
+  if (!UI.swap || !state.result || e.target.closest('[data-edit],[data-ignore]')) return;
+  const c = e.target.closest('.cell[data-day]'); if (!c) return;
+  e.stopPropagation(); e.preventDefault();
+  const d = +c.dataset.day, ln = e.target.closest('.slot-line'), s = ln ? +ln.dataset.slot : 0, a = UI.swap;
+  if (!a.d){ a.d = d; a.s = s; swapUI(); return; }
+  UI.swap = { d: 0, s: 0 };
+  if (a.d !== d || a.s !== s) swapDays(a.d, d, a.s, s);
+  swapUI();
+}, true);
 
 /* ─────────────────────────── §19 초기화 ───────────────────────────
    저장소 확인 → 마지막 프로필 자동 불러오기 → 없으면 빈 상태로 시작 */
@@ -10255,6 +10810,7 @@ function teamInit(){
   if (LANG !== 'ko') translateStatic();
 
   $('#appVer').textContent = 'v' + APP_VERSION;
+  uiLoad(); applyLayout(); setTab(TEAM ? 'team' : 'people');
   Store.init(); updateOutBar();
   storeBadgeFn = () => {
     const b = $('#storeBadge');

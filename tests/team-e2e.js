@@ -139,15 +139,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     log('T5 신청 창(안내·달력·메모)에서 한도 안 제출 → 제출 현황(날짜는 비공개)', /휴무 희망 1일까지/.test(guide) && dlgClosed && /✔ 이레지/.test(board) && /김치프/.test(board) && !/ALL|"off"/.test(memSees) && /최대 1일/.test(limMsg) && /1\/1/.test(cnt1) && mine && JSON.stringify(mine.off) === '[3]' && JSON.stringify(mine.want) === '[4,10]' && mine.note === '학회', JSON.stringify({ mine, limMsg, cnt1, board, guide }));
 
     // T6
+    // 구성원 화면: 팀 카드만 보임(탭·하단 바·명단 없음). 치프는 탭으로 이동
+    const mh = await mem.evaluate(() => ({ cls: document.body.classList.contains('member-home'), roster: !!document.querySelector('#rosterCard').offsetParent, bar: !!document.querySelector('#actbar').offsetParent,
+      tabs: [...document.querySelectorAll('#tabs [data-tab]')].filter(b => b.offsetParent).map(b => b.dataset.tab).join(','), btns: [...document.querySelectorAll('button')].filter(b => b.offsetParent).length }));
+    const ch = await chief.evaluate(() => ({ cls: document.body.classList.contains('member-home'), tab: document.body.dataset.tab, lay: document.body.classList.contains('lay-tabs') }));
+    log('T5a 구성원 화면은 팀 카드만 · 치프는 탭 화면', mh.cls && !mh.roster && !mh.bar && mh.tabs === 'team' && mh.btns <= 20 && !ch.cls && ch.tab === 'team' && ch.lay, JSON.stringify({ mh, ch }));
+    await chief.click('#tabs [data-tab="people"]');
     await chief.click('#btnSample'); if (await chief.locator('#askDialog[open]').count()) await answer(chief);
     await settle(chief);
     // 근무자 명단: 1번 손잡이를 끌어 3번 아래에 놓기
     const before = await chief.evaluate(() => state.people.slice(0, 4).map(p => p.name));
-    const h0 = await chief.locator('#roster .drag-h').first().boundingBox(), r2 = await chief.locator('#roster tbody tr').nth(2).boundingBox();
+    const h0 = await chief.locator('#rosterList .drag-h').first().boundingBox(), r2 = await chief.locator('#rosterList .pl-row').nth(2).boundingBox();
     await chief.mouse.move(h0.x + h0.width / 2, h0.y + h0.height / 2); await chief.mouse.down();
     await chief.mouse.move(h0.x + 5, r2.y + r2.height * 0.6, { steps: 8 }); await chief.mouse.move(h0.x + 5, r2.y + r2.height * 0.8, { steps: 2 }); await chief.mouse.up();
     const after = await chief.evaluate(() => state.people.slice(0, 4).map(p => p.name));
     log('T5b 근무자 명단 끌어서 순서 바꾸기', JSON.stringify(after) === JSON.stringify([before[1], before[2], before[0], before[3]]), JSON.stringify({ before, after }));
+    await chief.click('#tabs [data-tab="team"]');
     await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="check"]');
     await tm(chief, 'check'); await settle(chief);
     const checked = await chief.evaluate(() => team.reqs.all.find(x => x.displayName === '이레지').request.checkedAt);
@@ -157,13 +164,18 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     log('T6 확인 표시 → 명단에 반영(없는 이름 추가)', !!checked && t6.y === nm.y && t6.m === nm.m && t6.avoid === '3' && t6.wish === '4, 10' && t6.lv === '2/1.5/7', JSON.stringify(t6));
 
     // T7
-    await chief.click('#btnGenerate');
+    const afterApply = await chief.evaluate(() => document.body.dataset.tab);   // 반영 뒤에는 근무자 탭
+    await chief.click('#abGen');
     await chief.waitForFunction(() => state.result && !document.querySelector('#btnGenerate').disabled, null, { timeout: 120000 });
+    const genTab = await chief.evaluate(() => document.body.dataset.tab);
+    await chief.click('#tabs [data-tab="team"]');
     await tm(chief, 'publish'); if (await chief.locator('#askDialog[open]').count()) await answer(chief);
     if (await chief.locator('#askDialog[open]').count()) await answer(chief);
     await settle(chief);
     const sched = await chief.evaluate(() => team.sched);
     await tm(mem, 'reload'); await mem.waitForSelector('#teamBody [data-tm="view-sched"]');
+    // 구성원 화면의 [내 당직]: 확정본에서 내 근무일만
+    const my = await mem.evaluate(() => ({ h: (document.querySelector('.tm-my-h') || {}).textContent || '', days: [...document.querySelectorAll('.tm-my-day b')].map(b => +b.textContent) }));
     await tm(mem, 'view-sched'); await mem.waitForSelector('body.shared-mode', { timeout: 10000 });
     const t7 = await mem.evaluate(() => ({ hl: state.shHl, name: state.shared.cfg.people[state.shHl] && state.shared.cfg.people[state.shHl].name, team: getComputedStyle(document.querySelector('#teamCard')).display }));
     const memDuty = await mem.evaluate(() => { const i = state.shHl, R = state.shared; return R.duty.map((d, k) => (k > 0 && (Array.isArray(d) ? d.includes(i) : d === i)) ? k : 0).filter(Boolean); });
@@ -173,6 +185,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await mem.click('#shCopy'); await mem.waitForFunction(() => window.__cp, null, { timeout: 5000 });
     const cp = await mem.evaluate(() => ({ url: window.__cp, hash: location.hash, base: location.origin + location.pathname }));
     log('T7b 공유받은 당직표 링크 복사', cp.url === cp.base + cp.hash && cp.hash === '#s=' + sched.share, cp.url.slice(0, 80));
+    log('T7c 반영 뒤 근무자 탭 · 생성하면 당직표 탭 · 구성원 [내 당직]', afterApply === 'people' && genTab === 'sched' && JSON.stringify(my.days) === JSON.stringify(memDuty) && my.h.includes(String(memDuty.length)), JSON.stringify({ afterApply, genTab, my }));
     await mem.click('#shExit'); await mem.waitForSelector('#tmOpenReq');
 
     // T8
