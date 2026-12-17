@@ -70,7 +70,8 @@ function createApp({ db, config, fetchImpl = fetch }) {
     const st = fs.statSync(indexFile);
     if (st.mtimeMs !== cache.mtime) {
       const raw = fs.readFileSync(indexFile, 'utf8');
-      cache = { mtime: st.mtimeMs, html: raw.replace(/<head>/i, '<head>\n<meta name="duty-team" content="1">\n<meta name="robots" content="noindex">') };
+      cache = { mtime: st.mtimeMs, html: raw.replace(/<meta\s+name="robots"[^>]*>\s*/gi, '')   // 공개 사이트용 index 지시는 빼고 noindex 만 둠
+        .replace(/<head>/i, '<head>\n<meta name="duty-team" content="1">\n<meta name="robots" content="noindex">') };
     }
     return cache.html;
   }
