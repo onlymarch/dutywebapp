@@ -1,0 +1,53 @@
+# onlymarch.net/app/duty/ 로 배포 — main 에 올리면 저장소 파일을 묶어 서버의 배포 전용 계정(duty-site)에 보냅니다.
+# 본보기: onlymarch/onlymarch.net 의 deploy/app-template/static-deploy.yml
+# 서버 쪽 준비: sudo onlymarch-app static duty  → 끝에 나오는 네 값을 이 저장소의 Secrets 에 넣습니다.
+#   APP_SSH_HOST · APP_SSH_USER · APP_SSH_KNOWN · APP_SSH_KEY
+# Secrets 가 없으면 경고만 남기고 넘어갑니다(GitHub Pages 판은 그대로 운영).
+name: onlymarch.net 배포
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: onlymarch-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: 검사
+        run: |
+          test -f index.html
+          if grep -rnoE '(src|href)="/[^/]' --include='*.html' . | grep -v '^\./\.git/'; then
+            echo "::warning::'/'로 시작하는 링크가 있습니다. onlymarch.net/app/duty/ 아래에서는 상대 경로를 쓰세요."
+          fi
+      - name: 서버에 올리기
+        env:
+          HOST: ${{ secrets.APP_SSH_HOST }}
+          USER_: ${{ secrets.APP_SSH_USER }}
+          KEY: ${{ secrets.APP_SSH_KEY }}
+          KNOWN: ${{ secrets.APP_SSH_KNOWN }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$USER_" ] || [ -z "$KEY" ] || [ -z "$KNOWN" ]; then
+            echo "::warning::APP_SSH_* Secrets 가 없어 onlymarch.net 에 올리지 않았습니다. 서버에서 sudo onlymarch-app static duty 을 실행하고 나온 값을 넣으세요."
+            exit 0
+          fi
+          umask 077; mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/app_key; printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          tar -czf - --exclude=./.git --exclude=./.github --exclude=./tests -C . . | ssh -i ~/.ssh/app_key -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 "$USER_@$HOST"
+          rm -f ~/.ssh/app_key
+      - name: 응답 확인
+        if: ${{ success() }}
+        env:
+          HOST: ${{ secrets.APP_SSH_HOST }}
+        run: |
+          [ -n "$HOST" ] || exit 0
+          for i in 1 2 3 4 5; do
+            if curl -fsS -m 15 -o /dev/null https://onlymarch.net/app/duty/; then echo "https://onlymarch.net/app/duty/ ✔"; exit 0; fi
+            sleep 5
+          done
+          echo "::warning::올렸지만 https://onlymarch.net/app/duty/ 이 응답하지 않습니다. 서버에서 sudo onlymarch-app list 로 등록을 확인하세요."

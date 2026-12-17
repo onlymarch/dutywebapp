@@ -691,6 +691,39 @@ body.printing-sheet #printSheet{display:block}
   .lang-pick select{font-size:16px;padding:1px 6px}
 }
 </style>
+<script>
+/* 주소 이전 받기: onlymarch.github.io 판에서 '자료와 함께 옮기기'로 열리면 주소 끝 #move=… 의 저장 자료(dfiDuty:*)를 이 주소의 저장소에 넣습니다.
+   앱이 저장소를 읽기 전에 실행되어야 하므로 <head>에 둡니다. # 뒤는 서버로 전달되지 않으므로 자료가 서버에 남지 않습니다. */
+(function(){
+  var h = location.hash;
+  if (h.indexOf('#move=') !== 0) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  var ko = /^ko/i.test(navigator.language || '');
+  try {
+    var b = h.slice(6).replace(/-/g, '+').replace(/_/g, '/');
+    while (b.length % 4) b += '=';
+    var bin = atob(b), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    var data = JSON.parse(new TextDecoder().decode(bytes));
+    if (!data || data.v !== 1 || !data.items || typeof data.items !== 'object') return;
+    if (typeof data.items['dfiDuty:lang'] === 'string') ko = data.items['dfiDuty:lang'] === 'ko';
+    var mine = [];
+    for (var j = 0; j < localStorage.length; j++) { var k = localStorage.key(j); if (k && k.indexOf('dfiDuty:') === 0) mine.push(k); }
+    var hasWork = mine.some(function(k){ return /^dfiDuty:(list|p:|last)/.test(k); });
+    if (hasWork && !confirm(ko
+      ? '이 주소에도 저장된 명단이 있습니다.\n옮겨 온 자료로 바꿀까요? (취소하면 지금 자료를 그대로 둡니다)'
+      : 'This address already has saved rosters.\nReplace them with the data you are moving? (Cancel keeps the current data)')) return;
+    mine.forEach(function(k){ localStorage.removeItem(k); });
+    Object.keys(data.items).forEach(function(k){
+      if (k.indexOf('dfiDuty:') === 0 && typeof data.items[k] === 'string') localStorage.setItem(k, data.items[k]);
+    });
+    sessionStorage.setItem('dfiDuty:moved', '1');
+  } catch (e) {
+    alert(ko ? '자료를 옮기지 못했습니다. 옛 주소에서 JSON 백업으로 내보낸 뒤 여기서 불러오세요.'
+             : 'Could not move your data. Export a JSON backup at the old address and load it here.');
+  }
+})();
+</script>
 </head>
 <body>
 <header class="top">
@@ -8097,6 +8130,57 @@ let hideTip = () => {};                             // setupTips가 채움 (언�
   const last = Store.getLast();
   if (last && applyProfile(last, true)) toast(t("'{name}' 프로필을 불러왔습니다.", { name: last }));
   else { state.profile = ''; renderAll(); }
+})();
+</script>
+<script>
+/* 주소 이전 안내: onlymarch.github.io 에서만, MOVE_LIVE 가 true 일 때 맨 위에 띠를 보입니다.
+   [내 자료와 함께 새 주소로]는 이 브라우저의 저장 자료(dfiDuty:*)를 새 주소의 # 뒤에 실어 엽니다.
+   공유받은 화면(#s=…)에는 보이지 않습니다. 옛 주소로 인쇄된 QR코드도 계속 열립니다. */
+(function(){
+  var MOVE_LIVE = false;
+  var NEW = 'https://onlymarch.net/app/duty/';
+  var ko = (localStorage.getItem('dfiDuty:lang') || navigator.language || '').indexOf('ko') === 0;
+  if (sessionStorage.getItem('dfiDuty:moved')) {
+    sessionStorage.removeItem('dfiDuty:moved');
+    var t = document.createElement('div');
+    t.setAttribute('role', 'status');
+    t.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#0b6e4f;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.2)';
+    t.textContent = ko ? '저장된 명단과 설정을 옮겨 왔습니다.' : 'Your saved rosters and settings have been moved.';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 6000);
+  }
+  if (!MOVE_LIVE || location.hostname !== 'onlymarch.github.io' || location.hash.indexOf('#s=') === 0 || document.body.classList.contains('shared-mode')) return;
+  var bar = document.createElement('div');
+  bar.id = 'moveBar';
+  bar.style.cssText = 'background:#fff4dc;color:#5a3a00;border-bottom:1px solid #e9c97a;padding:10px 16px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
+  var msg = document.createElement('span');
+  msg.textContent = ko ? '당직배정 웹앱의 주소가 onlymarch.net/app/duty 로 바뀌었습니다.' : 'This app has moved to onlymarch.net/app/duty.';
+  var go = document.createElement('button');
+  go.type = 'button';
+  go.textContent = ko ? '내 자료와 함께 새 주소로' : 'Move with my data';
+  go.style.cssText = 'background:#0b6e4f;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:600;cursor:pointer';
+  var only = document.createElement('a');
+  only.href = NEW + location.search;
+  only.textContent = ko ? '새 주소만 열기' : 'Open new address only';
+  only.style.color = 'inherit';
+  go.addEventListener('click', function(){
+    var items = {};
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('dfiDuty:') === 0) items[k] = localStorage.getItem(k); }
+    var bytes = new TextEncoder().encode(JSON.stringify({ v: 1, items: items })), bin = '';
+    for (var j = 0; j < bytes.length; j += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(j, j + 8192));
+    var url = NEW + location.search + '#move=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    if (url.length > 1500000) {
+      msg.textContent = ko ? '자료가 너무 커서 주소로 옮길 수 없습니다. JSON 백업으로 내보낸 뒤 새 주소에서 불러오세요.'
+                           : 'Too much data to move this way. Export a JSON backup and load it at the new address.';
+      return;
+    }
+    location.href = url;
+  });
+  bar.append(msg, go, only);
+  document.body.prepend(bar);
+  var st = document.createElement('style');
+  st.textContent = '@media print{#moveBar{display:none!important}}';
+  document.head.appendChild(st);
 })();
 </script>
 </body>
