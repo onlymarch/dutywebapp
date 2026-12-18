@@ -106,7 +106,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.30.1",
+  "softwareVersion": "1.30.2",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -728,6 +728,8 @@ tr.drop-after{box-shadow:0 3px 0 var(--accent)}
 #teamBody select.tm-lv{width:auto;min-width:0;max-width:9em;padding:3px 4px}
 .tm-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:420px;padding:14px 18px;font-size:20px;font-weight:700;border-radius:12px;margin:8px 0}
 .tm-big small{font-size:14px;font-weight:500;opacity:.9}
+.tm-open{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.tm-open .tm-big{margin:0;flex:1 1 280px}
+.tm-big.primary.sent{background:#fff;color:var(--accent);border:2px solid var(--accent)}
 .tm-orglist{list-style:none;padding:0;margin:8px 0;max-height:50vh;overflow:auto}
 .tm-orglist li{margin:4px 0}
 .tm-orglist button{width:100%;text-align:left;padding:9px 12px}
@@ -1887,7 +1889,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 938개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 939개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -2876,6 +2878,8 @@ en: {
   "단계": "Steps",
   "명단 보기 방식": "Staff list view",
   "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "Turn on, then tap two days to swap their assignments.",
+  // ── v1.30.1: 신청 받는 달 버튼 ──
+  "마감일 없음": "No deadline",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -3863,6 +3867,8 @@ ja: {
   "단계": "ステップ",
   "명단 보기 방식": "名簿の表示方法",
   "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "オンにして2日を順に押すと割り当てを入れ替えます。",
+  // ── v1.30.1: 신청 받는 달 버튼 ──
+  "마감일 없음": "締切日なし",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -4850,6 +4856,8 @@ zh: {
   "단계": "步骤",
   "명단 보기 방식": "名单显示方式",
   "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "开启后依次点击两天即可互换安排。",
+  // ── v1.30.1: 신청 받는 달 버튼 ──
+  "마감일 없음": "无截止日",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -5837,6 +5845,8 @@ fr: {
   "단계": "Étapes",
   "명단 보기 방식": "Affichage de la liste",
   "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "Activez puis appuyez sur deux jours pour échanger leurs gardes.",
+  // ── v1.30.1: 신청 받는 달 버튼 ──
+  "마감일 없음": "Pas de date limite",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -6824,6 +6834,8 @@ es: {
   "단계": "Pasos",
   "명단 보기 방식": "Vista de la lista",
   "켠 뒤 두 날을 차례로 누르면 배정을 맞바꿉니다.": "Active y pulse dos días para intercambiar sus guardias.",
+  // ── v1.30.1: 신청 받는 달 버튼 ──
+  "마감일 없음": "Sin plazo",
 }
 };
 </script>
@@ -6868,8 +6880,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.30.1', APP_BUILD = '2026-12-18';
+const APP_VERSION = '1.30.2', APP_BUILD = '2026-12-18';
 const CHANGELOG = [
+  '1.30.2 팀 모드: 신청 받는 달이 여러 개면 달마다 큰 [희망일 신청하기] 버튼(마감일·제출 여부·고른 날 요약 포함, 누르면 바로 그 달 신청 창). 겹치던 정보 정리: 기간 제목 줄 삭제, 치프에게는 제출 현황을 표 하나로, 소속 이름·역할 중복 삭제, 마감된 달의 [내 신청 보기]는 작은 버튼으로',
   '1.30.1 팀 모드: 신청 받을 연월과 마감일을 2027-01-25뿐 아니라 2027-1-25(2027.1.25, 2027/1/25)처럼 입력해도 됨. 없는 날짜(2027-2-30)는 저장하지 않고 다시 입력하라고 알림',
   '1.30.0 화면을 새로 짬: ① 기간·규칙 ② 근무자 ③ 당직표 탭(한 화면에 모두 보기로 되돌릴 수 있음), 화면 아래에 고정된 [당직표 생성]·출력·공유 버튼, 근무자 명단을 목록으로(사람을 누르면 달력에서 희망일·제외일을 고르는 근무자 창, 표는 [표(빠른 입력)]로), 달력의 [↔ 맞바꾸기](두 날을 차례로 눌러 교체), 생성 과정 통계는 접어 둠, 팀 모드 구성원은 팀 카드만 보이고 확정되면 [내 당직]이 바로 보임, 글자 크기 4단계·휴대폰에서 누르는 대상 44px·창은 아래 시트',
   '1.29.2 공유받은(확정) 당직표 화면에 [🔗 링크 복사] 버튼: 지금 보고 있는 당직표 주소(#s=…)를 복사, 휴대폰은 공유 창을 띄움',
@@ -10116,10 +10129,14 @@ function teamMainHTML(me){
 }
 function teamOrgHTML(){
   const O = team.org, chief = O.role === 'chief', p = curPeriod();
-  let h = `<div class="tm-org"><div class="tm-head"><b>${esc(O.name)}</b> <span class="badge">${esc(tRole(O.role))}</span>
-    <span class="muted">${esc(t('명단 이름: {name}', { name: O.me.personName || O.me.displayName }))}</span></div>`;
-  // 기간 고르기
-  h += `<div class="row tm-periods">` + O.periods.map(x =>
+  const pn = O.me.personName || O.me.displayName;
+  let h = `<div class="tm-org">` + (pn !== team.me.user.name ? `<div class="tm-head muted">${esc(t('명단 이름: {name}', { name: pn }))}</div>` : '');
+  // 신청 받는 달: 달마다 큰 버튼(누르면 바로 신청 창)
+  const open = O.periods.filter(x => x.editable).sort((a, b) => a.year - b.year || a.month - b.month);
+  if (open.length) h += `<div class="tm-open">` + open.map(x => teamReqBtnHTML(x)).join('') + `</div>`;
+  // 기간 고르기: 구성원은 신청 중인 달을 위의 큰 버튼으로 고르므로, 칩은 마감·확정된 달만
+  const chips = chief ? O.periods : O.periods.filter(x => !x.editable);
+  if (chips.length || chief) h += `<div class="row tm-periods">` + chips.map(x =>
     `<button type="button" class="tm-chip ${x.id === team.periodId ? 'on' : ''}" data-tm="period" data-id="${x.id}">${esc(tPeriod(x))} · ${esc(tStatus(x))}</button>`).join('') +
     (chief ? `<button type="button" class="tm-mini" data-tm="new-period">＋ ${esc(t('신청 받을 달 열기'))}</button>` : '') + `</div>`;
   if (!O.periods.length) h += `<p class="muted">${esc(chief ? t('[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.') : t('치프가 아직 신청을 열지 않았습니다.'))}</p>`;
@@ -10128,20 +10145,26 @@ function teamOrgHTML(){
   h += `<div class="row tm-foot"><button type="button" class="tm-mini" data-tm="leave">${esc(t('소속 나가기'))}</button></div></div>`;
   return h;
 }
+/** 큰 신청 버튼(누르면 그 달의 신청 창). 제출 여부와 고른 날 요약을 함께 보여 줌 */
+function teamReqBtnHTML(p){
+  const mine = p.mine, days = a => a.length ? fmtDays(a) : '-';
+  const sub = mine ? `✔ ${t('제출 {time}', { time: fmtDateTime(new Date(mine.at)) })} · 🌙 ${days(mine.off)} · ⭐ ${days(mine.want)}`
+    : t('아직 제출하지 않음') + (p.deadline ? ' · ' + t('마감일 {d}', { d: p.deadline }) : '');
+  const lab = mine ? t('{ym} 희망일 신청 고치기', { ym: tPeriod(p) }) : t('{ym} 희망일 신청하기', { ym: tPeriod(p) });
+  return `<button type="button" class="tm-big primary ${mine ? 'sent' : ''}" data-tm="open-req" data-id="${p.id}"${p.id === team.periodId ? ' id="tmOpenReq"' : ''}>
+    <span>📝 ${esc(lab)}</span><small>${esc(sub)}</small></button>`;
+}
 function teamPeriodHTML(p, chief){
-  const S = team.sched || {}, N = new Date(p.year, p.month, 0).getDate(), pk = team.pick, R = team.reqs;
-  let h = `<div class="tm-period"><div class="tm-sub">${esc(t('{ym} · {st}', { ym: tPeriod(p), st: tStatus(p) }))}${p.deadline ? ' · ' + esc(t('마감일 {d}', { d: p.deadline })) : ''}</div>`;
+  const S = team.sched || {}, R = team.reqs;
+  let h = `<div class="tm-period">`;
   if (p.note) h += `<div class="muted">${esc(p.note)}</div>`;
   if (S.version && (S.published || !chief)) h += teamMyDutyHTML(S) + `<div class="row tm-pub"><button type="button" class="primary" data-tm="view-sched">📅 ${esc(t('확정 당직표 보기'))}</button><span class="muted">${esc(t('버전 {v} · {time}', { v: S.version, time: fmtDateTime(new Date(S.at)) }))}</span></div>`;
-  // 내 신청: 큰 버튼 → 신청 창(달력·안내·메모·제출)
-  const mine = R.mine, days = a => a.length ? fmtDays(a) : '-';
-  h += `<div class="tm-mine"><button type="button" class="tm-big ${p.editable ? 'primary' : ''}" data-tm="open-req" id="tmOpenReq">
-      <span>📝 ${esc(p.editable ? (mine ? t('{ym} 희망일 신청 고치기', { ym: tPeriod(p) }) : t('{ym} 희망일 신청하기', { ym: tPeriod(p) })) : t('{ym} 내 신청 보기', { ym: tPeriod(p) }))}</span>
-      <small>${esc(mine ? t('제출 {time}', { time: fmtDateTime(new Date(mine.updatedAt)) }) + (mine.checkedAt ? ' · ✔ ' + t('치프 확인') : '') : p.editable ? t('아직 제출하지 않음') + (p.deadline ? ' · ' + t('마감일 {d}', { d: p.deadline }) : '') : t('아직 제출하지 않음'))}</small></button>
-    ${mine ? `<div class="muted">🌙 ${esc(t('휴무 희망'))} ${esc(days(mine.off))} · ⭐ ${esc(t('당직 희망'))} ${esc(days(mine.want))}${mine.note ? ' · ' + esc(mine.note) : ''}</div>` : ''}`;
-  // 제출 현황: 누가 냈는지만 (날짜는 치프만 봄)
+  // 마감된 달은 여기서 내 신청 보기(신청 중인 달은 위의 큰 버튼)
+  if (!p.editable && p.mine){ const days = a => a.length ? fmtDays(a) : '-';
+    h += `<div class="row tm-mine"><button type="button" class="tm-mini" data-tm="open-req" data-id="${p.id}" id="tmOpenReq">📝 ${esc(t('{ym} 내 신청 보기', { ym: tPeriod(p) }))}</button><span class="muted">🌙 ${esc(days(p.mine.off))} · ⭐ ${esc(days(p.mine.want))}</span></div>`; }
+  // 제출 현황: 누가 냈는지만 (날짜는 치프만 봄). 치프는 아래 표에 같은 내용이 있으므로 생략
   const B = R.board || [];
-  if (B.length) h += `<div class="tm-sub">${esc(t('제출 현황 {a}/{b}명', { a: B.filter(x => x.done).length, b: B.length }))} <span class="muted" style="font-weight:400">${esc(t('희망일은 치프만 볼 수 있습니다.'))}</span></div>
+  if (B.length && !chief) h += `<div class="tm-sub">${esc(tPeriod(p))} · ${esc(t('제출 현황 {a}/{b}명', { a: B.filter(x => x.done).length, b: B.length }))} <span class="muted" style="font-weight:400">${esc(t('희망일은 치프만 볼 수 있습니다.'))}</span></div>
     <div class="tm-board">${B.map(x => `<span class="${x.done ? 'done' : ''} ${x.me ? 'me' : ''}">${x.done ? '✔ ' : ''}${esc(x.name)}</span>`).join('')}</div>`;
   h += `</div>`;
   if (chief) h += teamChiefPeriodHTML(p);
@@ -10203,7 +10226,7 @@ function teamChiefPeriodHTML(p){
     `</tbody></table></div>
     <div class="row">
       ${p.status === 'open' ? `<button type="button" data-tm="close">${esc(t('신청 마감'))}</button>` : `<button type="button" data-tm="reopen">${esc(t('신청 다시 열기'))}</button>`}
-      <button type="button" class="tm-mini" data-tm="deadline">${esc(t('마감일 바꾸기'))}</button>
+      <span class="muted">${esc(p.deadline ? t('마감일 {d}', { d: p.deadline }) : t('마감일 없음'))}</span><button type="button" class="tm-mini" data-tm="deadline">${esc(t('마감일 바꾸기'))}</button>
       <button type="button" class="tm-mini danger" data-tm="del-period">${esc(t('이 달 삭제'))}</button></div>
     <ol class="tm-steps"><li><button type="button" class="primary" data-tm="apply">${esc(t('신청을 명단에 반영'))}</button> <span class="muted">${esc(t('대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.'))}</span></li>
       <li><span class="muted">${esc(t('아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.'))}</span></li>
@@ -10425,7 +10448,9 @@ const TEAM_ACTIONS = {
     if (r){ team.periodId = r.id; await teamRefresh(); }
   },
   mode: el => { team.mode = el.dataset.m; teamReqDlgRender(); },
-  'open-req': () => {
+  'open-req': async el => {
+    const id = el && +el.dataset.id;
+    if (id && id !== team.periodId){ team.periodId = id; if (!(await teamDo(teamLoadPeriod))) return; renderTeam(); }
     const dl = $('#tmDlg'); if (!team.pick) return;
     dl.dataset.kind = 'req'; teamKeepToast(dl); dl.innerHTML = teamReqDlgHTML(); if (!dl.open) dl.showModal();
   },
@@ -10445,7 +10470,7 @@ const TEAM_ACTIONS = {
   submit: async () => {
     const pk = team.pick, note = ($('#tmNote') || {}).value || '';
     const ok = await teamDo(() => api('PUT', tmPPath('/requests/me'), { off: [...pk.off].sort((a, b) => a - b), want: [...pk.want].sort((a, b) => a - b), note }));
-    if (ok){ $('#tmDlg').close(); toast(t('제출했습니다. 마감 전까지 고칠 수 있습니다.')); await teamDo(teamLoadPeriod); renderTeam(); }
+    if (ok){ $('#tmDlg').close(); toast(t('제출했습니다. 마감 전까지 고칠 수 있습니다.')); await teamRefresh(); }
   },
   'view-sched': () => teamViewSched(),
   tools: () => { UI.tools = !UI.tools; renderTeam(); if (UI.tools) setTab('people'); },

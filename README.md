@@ -110,7 +110,7 @@ A separate address for chiefs and members working together: **https://duty.onlym
    - Either way, a name already taken by another account is refused.
 5. The chief **approves** each request (always required, whichever way they asked).
 6. The chief **opens a month** for requests (next month by default), with an optional deadline (write it as `2027-01-25` or `2027-1-25`).
-7. Members tap the big **[📝 Request days for …]** button; a window with a short guide and calendar lets them pick **day off** (🌙) and **want call** (⭐) within their limits, add a note and submit. They can change it until the deadline.
+7. Members tap the big **[📝 Request days for …]** button; a window with a short guide and calendar lets them pick **day off** (🌙) and **want call** (⭐) within their limits, add a note and submit. They can change it until the deadline. When several months are open, each gets its own button showing the deadline and whether they have submitted.
 8. Every member can see the **submission status** (who has submitted); only chiefs see the chosen days and notes.
 9. The chief marks requests as checked and presses **[Apply requests to roster]**: days off become unavailable dates, wanted calls become preferred dates, and level, weight and monthly max from the member list are applied.
 10. The chief runs the pre-check, generates and edits as usual, then presses **[Finalize and publish selected plan]**. Publishing again creates a new version.

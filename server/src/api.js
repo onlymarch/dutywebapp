@@ -160,6 +160,12 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const { org, m } = orgFor(req);
     const out = { id: org.id, name: org.name, role: m.role, me: { displayName: m.display_name, personName: m.person_name } };
     out.periods = q('SELECT * FROM periods WHERE org_id = ? ORDER BY year DESC, month DESC LIMIT 24').all(org.id).map(periodOut);
+    // 내 신청 요약(본인 것만): 신청 중인 달마다 큰 버튼에 제출 여부와 고른 날을 보여 주는 데 씀
+    const mineQ = q('SELECT updated_at, off, want FROM requests WHERE period_id = ? AND user_id = ?');
+    for (const p of out.periods) {
+      const x = mineQ.get(p.id, req.user.id);
+      p.mine = x ? { at: x.updated_at, off: JSON.parse(x.off), want: JSON.parse(x.want) } : null;
+    }
     if (m.role === 'chief') {
       out.inviteCode = org.invite_code; out.searchable = !!org.searchable;
       out.members = q(`SELECT m.id, m.role, m.status, m.display_name, m.person_name, m.note, m.created_at, u.provider, u.id uid

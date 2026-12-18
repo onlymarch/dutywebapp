@@ -9,6 +9,7 @@
  *   T5 구성원: 휴무·당직 희망 고르고 제출
  *   T6 치프: 제출 현황·확인 표시 → 명단에 반영(없는 이름 추가) → 제외일·희망일 확인
  *   T7 치프: 생성 → 확정·공개 → 구성원: 확정 당직표 보기(공유 화면, 내 이름 강조), T7b 링크 복사
+ *   T7d 신청 받는 달이 여러 개면 달마다 큰 버튼(중복 정보 없음)
  *   T8 다른 달 결과는 공개 거절 · 마감 뒤 구성원 제출 불가
  *   T9 일본어 화면: 팀 영역에 한글 없음 · 서버 오류 문구 번역
  *   T10 탈퇴(유일한 치프 보호) · 로그아웃
@@ -188,13 +189,31 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     log('T7c 반영 뒤 근무자 탭 · 생성하면 당직표 탭 · 구성원 [내 당직]', afterApply === 'people' && genTab === 'sched' && JSON.stringify(my.days) === JSON.stringify(memDuty) && my.h.includes(String(memDuty.length)), JSON.stringify({ afterApply, genTab, my }));
     await mem.click('#shExit'); await mem.waitForSelector('#tmOpenReq');
 
+    // T7d 신청 받는 달이 여러 개면 달마다 큰 버튼 · 누르면 그 달 신청 창 · 중복 정보 없음
+    const pid0 = await mem.evaluate(() => team.periodId);
+    const opened = await chief.evaluate(async () => { const out = []; for (const [y, m] of [[2031, 3], [2031, 4]]){
+      const r = await fetch(`/api/orgs/${team.orgId}/periods`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ year: y, month: m, deadline: `${y}-${m - 1}-5` }) }); out.push((await r.json()).id); } return out; });
+    await tm(mem, 'reload'); await mem.waitForSelector('#teamBody .tm-open .tm-big:nth-child(2)');
+    const t7d = await mem.evaluate(() => ({ n: document.querySelectorAll('#teamBody .tm-open .tm-big').length,
+      lab: [...document.querySelectorAll('#teamBody .tm-open .tm-big small')].map(e => e.textContent),
+      chips: [...document.querySelectorAll('#teamBody .tm-periods .tm-chip')].map(e => e.textContent), boards: document.querySelectorAll('#teamBody .tm-board').length }));
+    await mem.screenshot({ path: process.env.E2E_SHOT || path.join(os.tmpdir(), 'tm-open.png'), clip: { x: 0, y: 60, width: 1280, height: 520 } });
+    await mem.click(`#teamBody .tm-open [data-id="${opened[1]}"]`); await mem.waitForSelector('#tmDlg[open] .tm-guide');
+    const dlgH = await mem.locator('#tmDlg h3').innerText();
+    await tm(mem, 'close-req'); await settle(mem);
+    await chief.evaluate(async () => { await teamRefresh(); });
+    const chiefBoards = await chief.evaluate(() => ({ boards: document.querySelectorAll('#teamBody .tm-board').length, dl: !!document.querySelector('#teamBody .tm-chief [data-tm="deadline"]') }));
+    log('T7d 신청 받는 달마다 큰 버튼 · 그 달 신청 창 · 중복 제거', t7d.n === 2 && t7d.lab.every(x => /2031-0[23]-05/.test(x)) && t7d.chips.length === 1 && t7d.boards === 1 && /2031/.test(dlgH) && /4/.test(dlgH) && chiefBoards.boards === 0 && chiefBoards.dl,
+      JSON.stringify({ t7d, dlgH, chiefBoards }));
+    await mem.evaluate(async id => { team.periodId = id; await teamLoadPeriod(); renderTeam(); }, pid0);
+
     // T8
     const wrong = await chief.evaluate(async () => { const R = state.result; const keep = R.cfg.month; R.cfg.month = keep === 12 ? 1 : keep + 1;
       const r = await fetch(`/api/orgs/${team.orgId}/periods/${team.periodId}/schedule`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ share: encodeShare(R), publish: false }) });
       R.cfg.month = keep; return { s: r.status, j: await r.json() }; });
     // 공개 후 기간은 published 상태 → 구성원 제출 불가
     const late = await mem.evaluate(async () => { const r = await fetch(`/api/orgs/${team.orgId}/periods/${team.periodId}/requests/me`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ off: [1], want: [] }) }); return { s: r.status, j: await r.json() }; });
-    log('T8 다른 달 결과 거절 · 공개 뒤 제출 불가', wrong.s === 400 && wrong.j.code === 'month' && wrong.j.params && late.s === 400 && late.j.code === 'closed' && !(await mem.locator('#tmNote').count()), JSON.stringify({ wrong: wrong.j.msg, late: late.j.code }));
+    log('T8 다른 달 결과 거절 · 공개 뒤 제출 불가', wrong.s === 400 && wrong.j.code === 'month' && wrong.j.params && late.s === 400 && late.j.code === 'closed' && !(await mem.locator('#tmDlg[open] #tmNote').count()), JSON.stringify({ wrong: wrong.j.msg, late: late.j.code }));
 
     // T9 일본어
     await mem.selectOption('#langSelect', 'ja'); await settle(mem);
