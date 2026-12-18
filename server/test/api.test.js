@@ -109,6 +109,12 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const r = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [5] }); assert.equal(r.status, 400); assert.equal(r.body.code, 'closed');
     await chief.patch(`/api/orgs/${orgId}/periods/${periodId}`, { deadline: '2000-01-01', status: 'open' });
     const d = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [5] }); assert.equal(d.body.code, 'deadline');
+    // 마감일은 2099-1-5, 2099.1.5 형식도 받아 YYYY-MM-DD로 저장. 없는 날짜·다른 형식은 400
+    const f1 = await chief.patch(`/api/orgs/${orgId}/periods/${periodId}`, { deadline: '2099-1-5' }); assert.equal(f1.body.deadline, '2099-01-05');
+    const f2 = await chief.patch(`/api/orgs/${orgId}/periods/${periodId}`, { deadline: ' 2099.12.3 ' }); assert.equal(f2.body.deadline, '2099-12-03');
+    const f3 = await chief.patch(`/api/orgs/${orgId}/periods/${periodId}`, { deadline: '2099-2-30' }); assert.equal(f3.status, 400);
+    const f4 = await chief.patch(`/api/orgs/${orgId}/periods/${periodId}`, { deadline: '1/5/2099' }); assert.equal(f4.status, 400);
+    const f5 = await chief.patch(`/api/orgs/${orgId}/periods/${periodId}`, { deadline: null }); assert.equal(f5.body.deadline, null);
   });
   await t.test('명단 저장은 치프만', async () => {
     const data = { v: 1, s: { year: 2027, month: 1 }, p: [['이전공A', 3, 1, '', '', '1,2,3', 0, 0, '']] };

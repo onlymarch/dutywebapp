@@ -2,7 +2,7 @@
 //   구성원(member)  : 자기 신청만 읽고 고침(기간이 '입력 중'이고 마감일 전일 때), 확정·공개된 당직표 열람
 //   치프(chief)     : 가입 승인·거절·내보내기, 역할 변경, 기간 열기·마감, 전원 신청 열람·확인, 명단 저장, 확정·공개
 const express = require('express');
-const { HttpError, cleanText, inviteCode, todayKST, daysInMonth } = require('./util');
+const { HttpError, cleanText, inviteCode, todayKST, daysInMonth, normDate } = require('./util');
 
 module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const r = express.Router();
@@ -425,8 +425,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const { org } = orgFor(req, { chief: true });
     const b = req.body || {}, y = Number(b.year), mo = Number(b.month);
     if (!(Number.isInteger(y) && y >= 2000 && y <= 2100 && Number.isInteger(mo) && mo >= 1 && mo <= 12)) throw new HttpError(400, '연월이 올바르지 않습니다.');
-    const deadline = b.deadline ? String(b.deadline) : null;
-    if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) throw new HttpError(400, '마감일 형식은 YYYY-MM-DD 입니다.');
+    const deadline = b.deadline ? normDate(b.deadline) : null;
+    if (b.deadline && !deadline) throw new HttpError(400, '마감일은 2027-01-25 또는 2027-1-25처럼 입력하십시오.');
     if (q('SELECT 1 FROM periods WHERE org_id = ? AND year = ? AND month = ?').get(org.id, y, mo)) throw new HttpError(400, '이미 열린 달입니다.');
     const id = q('INSERT INTO periods (org_id, year, month, deadline, note, created_at) VALUES (?, ?, ?, ?, ?, ?)')
       .run(org.id, y, mo, deadline, cleanText(b.note, L.noteChars), now()).lastInsertRowid;
@@ -441,11 +441,12 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       q('UPDATE periods SET status = ? WHERE id = ?').run(b.status, p.id);
     }
     if (b.deadline !== undefined) {
-      if (b.deadline && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.deadline))) throw new HttpError(400, '마감일 형식은 YYYY-MM-DD 입니다.');
-      q('UPDATE periods SET deadline = ? WHERE id = ?').run(b.deadline || null, p.id);
+      const dl = b.deadline ? normDate(b.deadline) : null;
+      if (b.deadline && !dl) throw new HttpError(400, '마감일은 2027-01-25 또는 2027-1-25처럼 입력하십시오.');
+      q('UPDATE periods SET deadline = ? WHERE id = ?').run(dl, p.id);
     }
     if (b.note !== undefined) q('UPDATE periods SET note = ? WHERE id = ?').run(cleanText(b.note, L.noteChars), p.id);
-    audit(req, 'period.update', { orgId: org.id, data: { id: p.id, status: b.status, deadline: b.deadline } });
+    audit(req, 'period.update', { orgId: org.id, data: { id: p.id, status: b.status, deadline: b.deadline === undefined ? undefined : normDate(b.deadline) } });
     return periodOut(q('SELECT * FROM periods WHERE id = ?').get(p.id));
   }));
   r.delete('/orgs/:orgId/periods/:periodId', auth.requireConsent, h(req => {

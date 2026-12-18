@@ -32,4 +32,12 @@ function cleanText(v, max) {
 // 한국 시각 오늘 날짜 'YYYY-MM-DD'
 function todayKST(now = Date.now()) { return new Date(now + 9 * 3600e3).toISOString().slice(0, 10); }
 const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
-module.exports = { sha256, randomToken, inviteCode, parseCookies, HttpError, cleanText, todayKST, daysInMonth };
+/** 날짜 문자열을 YYYY-MM-DD로 맞춥니다. 2027-1-5, 2027.01.05, 2027/1/5도 받습니다. 없는 날짜(2027-2-30)나 다른 형식은 null */
+function normDate(v) {
+  const m = /^(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})$/.exec(String(v == null ? '' : v).trim());
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo)) return null;
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+module.exports = { sha256, randomToken, inviteCode, parseCookies, HttpError, cleanText, todayKST, daysInMonth, normDate };
