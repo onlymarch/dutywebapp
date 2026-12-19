@@ -1,15 +1,15 @@
 const crypto = require('crypto');
 const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString('base64url');
-// 초대 코드: 헷갈리는 글자(0 O 1 I L)를 뺀 6자(사람이 기억·입력하기 쉽게). 경우의 수 31^6 ≈ 8.9×10^8
-// 코드만으로는 가입되지 않고(치프 승인 필요), 조회는 로그인 + 사람당 10분 30회로 제한하므로 대입으로 찾기 어렵습니다.
-const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+// 초대 코드: 영문 2자 + 숫자 2자(예: AB12). 사람이 기억하기 쉽게 짧게 하고, 대신
+//   ① 48시간만 유효 ② 틀린 코드는 계정·IP마다 1시간 10번까지 ③ 로그인해야 조회 — 로 대입을 막습니다.
+// 영문은 I·O를 뺀 24자, 숫자는 0~9(자리가 정해져 있어 O/0이 헷갈리지 않음). 경우의 수 24²×10² = 57,600
+const CODE_L = 'ABCDEFGHJKLMNPQRSTUVWXYZ', CODE_D = '0123456789';
 /** 입력한 코드 정리: 'abc-234', 'ABC 234' → 'ABC234' */
 const normCode = v => String(v || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 20);
-function inviteCode(n = 6) {
-  const b = crypto.randomBytes(n); let s = '';
-  for (let i = 0; i < n; i++) s += CODE_ABC[b[i] % CODE_ABC.length];
-  return s;
+function inviteCode() {
+  const pick = abc => abc[crypto.randomInt(abc.length)];
+  return pick(CODE_L) + pick(CODE_L) + pick(CODE_D) + pick(CODE_D);
 }
 function parseCookies(h) {
   const out = {};

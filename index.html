@@ -106,7 +106,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.32.1",
+  "softwareVersion": "1.33.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -1910,7 +1910,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 980개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 987개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -2658,7 +2658,7 @@ en: {
   "구성원 관리": "Members",
   "승인 대기 {n}": "{n} pending",
   "초대 링크": "Invite link",
-  "새 링크로 바꾸기": "Make a new link",
+  "새 코드 만들기": "Make a new code",
   "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "Send the link to your group chat. When someone signs in and asks to join, approve them here. Making a new link disables the old one.",
   "승인하기": "Approve",
   "거절": "Decline",
@@ -2683,7 +2683,7 @@ en: {
   "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "The selected plan is for {a}. Generate a schedule for {b}.",
   "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "Finalize the {ym} schedule ({plan}) and publish it to group members? Publishing again replaces it with a new version.",
   "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "Finalized and published. Members can see it with [View final schedule].",
-  "치프에게 받은 초대 코드(6자) 또는 링크를 입력하십시오.": "Enter the invite code (6 characters) or link from your chief.",
+  "치프에게 받은 초대 코드(영문 2자+숫자 2자, 예: AB12) 또는 링크를 입력하십시오.": "Enter the invite code from your chief (2 letters + 2 digits, e.g. AB12) or the link.",
   "이미 '{org}'의 구성원입니다.": "You are already a member of '{org}'.",
   "다음": "Next",
   "치프에게 남길 메모(선택). 예: R2, 3월 입국": "Note for the chief (optional), e.g. PGY-2, starting in March",
@@ -2709,7 +2709,7 @@ en: {
   "신청을 마감했습니다.": "Requests closed.",
   "신청을 다시 열었습니다.": "Requests reopened.",
   "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "Delete all requests and schedules for {ym}? This cannot be undone.",
-  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "Make a new invite link? The old link will stop working.",
+  "새 초대 코드를 만듭니다. 지금 코드와 링크는 더 이상 쓸 수 없습니다.": "Make a new invite code? The current code and link will stop working.",
   "승인했습니다.": "Approved.",
   "'{name}'의 가입 신청을 거절합니다.": "Decline the request from '{name}'?",
   "'{name}'의 명단 이름": "Roster name for '{name}'",
@@ -2757,7 +2757,7 @@ en: {
   "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "Group not found, or you are not approved yet.",
   "소속을 찾을 수 없습니다.": "Group not found.",
   "찾을 수 없습니다.": "Not found.",
-  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "The invite code is not valid. Ask your chief for a new link.",
+  "초대 코드가 맞지 않습니다. 치프에게 코드를 다시 확인하십시오.": "That invite code is not valid. Check the code with your chief.",
   "보낸 내용이 너무 큽니다.": "The data sent is too large.",
   "잠시 뒤 다시 시도하십시오.": "Please try again shortly.",
   "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "You are the only chief of '{org}'. Make another member chief before deleting your account.",
@@ -2840,7 +2840,7 @@ en: {
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Find a group to join",
   "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "You have no group yet. Request to join in one of the two ways below.",
-  "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "Anyone with the invite link can ask to join. To ask without the link, via [Find a group to join], the person's name must be on the list below. Either way, a chief must approve.",
+  "초대 코드(링크)는 만든 뒤 48시간 동안 쓸 수 있습니다. 아래 명단에 있는 이름으로 가입하면 바로 구성원이 되고, 명단에 없는 이름은 치프가 승인해야 합니다. [소속 찾아 가입]은 명단에 있는 이름만 신청할 수 있고 치프 승인이 필요합니다.": "An invite code (link) works for 48 hours after it is made. Joining with a name on the list below makes someone a member right away; other names need the chief’s approval. [Find a group] only accepts names on the list and always needs approval.",
   "명단에 없음 · 승인하면 추가": "Not on list · added when approved",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "Show this group in [Find a group to join]",
   "소속 이름의 일부를 2자 이상 입력하십시오. 초대 링크 없이 가입하려면 치프가 구성원 명단에 내 이름을 미리 등록해 두어야 합니다.": "Type at least 2 characters of the group name. To join without an invite link, the chief must have added your name to the member list.",
@@ -2856,7 +2856,7 @@ en: {
   "⠿ 손잡이를 끌어 순서를 바꿀 수 있습니다. 제출 현황과 치프의 신청 표도 이 순서로 보입니다.": "Drag the ⠿ handle to reorder. The submission status and the chief's request table follow this order.",
   "명단이 바뀌었습니다. 새로 고친 뒤 다시 하십시오.": "The list has changed. Reload and try again.",
   // ── v1.29.1: 가입 이름 안내 ──
-  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "Ask to join '{org}'. Enter your name exactly.",
+  "'{org}'에 가입합니다. 치프가 명단에 등록한 이름과 똑같이 입력하면 바로 가입됩니다.": "Joining '{org}'. Enter your name exactly as the chief listed it to join right away.",
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 Copy link",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "Anyone with the link can view this schedule.",
@@ -2942,8 +2942,15 @@ en: {
   "당직표 만들러 가기": "Go build the schedule",
   "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "That deadline has already passed, so members could not submit. Continue anyway?",
   "초대 코드": "Invite code",
-  "[새 링크로 바꾸기]를 누르면 기억하기 쉬운 6자 코드로 바뀝니다.": "Press [Make a new link] to get an easy-to-remember 6-character code.",
-  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code})": "Please join '{org}' to send your call/day-off requests: {link} (invite code {code})",
+  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code}, {time}까지)": "Please join '{org}' to send your call/day-off requests: {link} (invite code {code}, until {time})",
+  "{time}까지 (48시간)": "until {time} (48 hours)",
+  "기한이 지났습니다": "Expired",
+  "'{org}'에 가입했습니다. 신청이 열리면 큰 버튼으로 희망일을 입력하십시오.": "You joined '{org}'. When requests open, use the big button to enter your days.",
+  "새 초대 코드를 만들었습니다. 48시간 동안 쓸 수 있습니다.": "New invite code made. It works for 48 hours.",
+  "초대 코드를 여러 번 틀렸습니다. 1시간 뒤 다시 시도하십시오.": "Too many wrong invite codes. Try again in an hour.",
+  "초대 코드의 유효기간(48시간)이 지났습니다. 치프에게 새 코드를 받으십시오.": "This invite code has expired (48 hours). Ask your chief for a new one.",
+  "초대 코드를 만들지 못했습니다. 잠시 뒤 다시 시도하십시오.": "Could not make an invite code. Try again shortly.",
+  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "Requesting to join '{org}'. Enter your name exactly.",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -3690,7 +3697,7 @@ ja: {
   "구성원 관리": "メンバー管理",
   "승인 대기 {n}": "承認待ち {n}",
   "초대 링크": "招待リンク",
-  "새 링크로 바꾸기": "新しいリンクに変更",
+  "새 코드 만들기": "新しいコードを作る",
   "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "リンクをグループチャットなどに送ってください。受け取った人がログインして参加を申請したら、ここで承認します。新しいリンクにすると以前のリンクは使えなくなります。",
   "승인하기": "承認する",
   "거절": "拒否",
@@ -3715,7 +3722,7 @@ ja: {
   "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "選んだ案は{a}の当直表です。{b}の当直表を作成してください。",
   "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "{ym}の当直表({plan})を確定し、所属メンバーに公開します。再度公開すると新しいバージョンに置き換わります。",
   "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "確定・公開しました。メンバーは[確定当直表を見る]で確認できます。",
-  "치프에게 받은 초대 코드(6자) 또는 링크를 입력하십시오.": "チーフから受け取った招待コード(6文字)またはリンクを入力してください。",
+  "치프에게 받은 초대 코드(영문 2자+숫자 2자, 예: AB12) 또는 링크를 입력하십시오.": "チーフから受け取った招待コード(英字2文字+数字2桁、例: AB12)またはリンクを入力してください。",
   "이미 '{org}'의 구성원입니다.": "すでに'{org}'のメンバーです。",
   "다음": "次へ",
   "치프에게 남길 메모(선택). 예: R2, 3월 입국": "チーフへのメモ(任意) 例: R2、3月入局",
@@ -3741,7 +3748,7 @@ ja: {
   "신청을 마감했습니다.": "申請を締め切りました。",
   "신청을 다시 열었습니다.": "申請を再開しました。",
   "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "{ym}のすべての申請と確定版を削除します。元に戻せません。",
-  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "新しい招待リンクを作成します。以前のリンクは使えなくなります。",
+  "새 초대 코드를 만듭니다. 지금 코드와 링크는 더 이상 쓸 수 없습니다.": "新しい招待コードを作ります。今のコードとリンクは使えなくなります。",
   "승인했습니다.": "承認しました。",
   "'{name}'의 가입 신청을 거절합니다.": "'{name}'の参加申請を拒否します。",
   "'{name}'의 명단 이름": "'{name}'の名簿の名前",
@@ -3789,7 +3796,7 @@ ja: {
   "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "所属が見つからないか、まだ承認されていません。",
   "소속을 찾을 수 없습니다.": "所属が見つかりません。",
   "찾을 수 없습니다.": "見つかりません。",
-  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "招待コードが正しくありません。チーフから新しいリンクを受け取ってください。",
+  "초대 코드가 맞지 않습니다. 치프에게 코드를 다시 확인하십시오.": "招待コードが違います。チーフにコードをもう一度確認してください。",
   "보낸 내용이 너무 큽니다.": "送信内容が大きすぎます。",
   "잠시 뒤 다시 시도하십시오.": "しばらくしてからもう一度お試しください。",
   "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "'{org}'の唯一のチーフです。別のメンバーをチーフに指定してから退会してください。",
@@ -3872,7 +3879,7 @@ ja: {
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "所属を探して加入",
   "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "まだ所属がありません。下の2つのどちらかで参加を申請してください。",
-  "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "招待リンクがあれば誰でも加入を申請できます。リンクなしで[所属を探して加入]から申請するには、下の名簿に名前が必要です。どちらの場合もチーフの承認でメンバーになります。",
+  "초대 코드(링크)는 만든 뒤 48시간 동안 쓸 수 있습니다. 아래 명단에 있는 이름으로 가입하면 바로 구성원이 되고, 명단에 없는 이름은 치프가 승인해야 합니다. [소속 찾아 가입]은 명단에 있는 이름만 신청할 수 있고 치프 승인이 필요합니다.": "招待コード(リンク)は作ってから48時間使えます。下の名簿にある名前で参加するとすぐメンバーになり、名簿にない名前はチーフの承認が必要です。[所属を探して参加]は名簿にある名前だけ申請でき、チーフの承認が必要です。",
   "명단에 없음 · 승인하면 추가": "名簿にない · 承認すると追加",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "[所属を探して加入]でこの所属を検索できるようにする",
   "소속 이름의 일부를 2자 이상 입력하십시오. 초대 링크 없이 가입하려면 치프가 구성원 명단에 내 이름을 미리 등록해 두어야 합니다.": "所属名の一部を2文字以上入力してください。招待リンクなしで加入するには、チーフがメンバー名簿にあなたの名前を登録している必要があります。",
@@ -3888,7 +3895,7 @@ ja: {
   "⠿ 손잡이를 끌어 순서를 바꿀 수 있습니다. 제출 현황과 치프의 신청 표도 이 순서로 보입니다.": "⠿ ハンドルをドラッグして順番を変えられます。提出状況とチーフの申請表もこの順に表示されます。",
   "명단이 바뀌었습니다. 새로 고친 뒤 다시 하십시오.": "名簿が変わりました。再読み込みしてからもう一度行ってください。",
   // ── v1.29.1: 가입 이름 안내 ──
-  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "'{org}'に加入を申請します。名前を正確に入力してください。",
+  "'{org}'에 가입합니다. 치프가 명단에 등록한 이름과 똑같이 입력하면 바로 가입됩니다.": "「{org}」に参加します。チーフが名簿に登録した名前と同じに入力すると、すぐ参加できます。",
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 リンクをコピー",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "リンクを持つ人は誰でもこの当直表を見られます。",
@@ -3974,8 +3981,15 @@ ja: {
   "당직표 만들러 가기": "当直表を作りに行く",
   "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "締切日はすでに過ぎています。このまま開くとメンバーは申請できません。続けますか?",
   "초대 코드": "招待コード",
-  "[새 링크로 바꾸기]를 누르면 기억하기 쉬운 6자 코드로 바뀝니다.": "[新しいリンクに変更]を押すと覚えやすい6文字のコードになります。",
-  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code})": "「{org}」の当直・休み申請に参加してください。{link} (招待コード {code})",
+  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code}, {time}까지)": "「{org}」の当直・休み申請に参加してください。{link} (招待コード {code}、{time}まで)",
+  "{time}까지 (48시간)": "{time}まで (48時間)",
+  "기한이 지났습니다": "期限切れです",
+  "'{org}'에 가입했습니다. 신청이 열리면 큰 버튼으로 희망일을 입력하십시오.": "「{org}」に参加しました。申請が開いたら大きなボタンで希望日を入力してください。",
+  "새 초대 코드를 만들었습니다. 48시간 동안 쓸 수 있습니다.": "新しい招待コードを作りました。48時間使えます。",
+  "초대 코드를 여러 번 틀렸습니다. 1시간 뒤 다시 시도하십시오.": "招待コードを何度も間違えました。1時間後にもう一度お試しください。",
+  "초대 코드의 유효기간(48시간)이 지났습니다. 치프에게 새 코드를 받으십시오.": "招待コードの有効期限(48時間)が過ぎました。チーフに新しいコードをもらってください。",
+  "초대 코드를 만들지 못했습니다. 잠시 뒤 다시 시도하십시오.": "招待コードを作れませんでした。しばらくしてからお試しください。",
+  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "「{org}」への参加を申請します。名前を正確に入力してください。",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -4722,7 +4736,7 @@ zh: {
   "구성원 관리": "成员管理",
   "승인 대기 {n}": "待批准 {n}",
   "초대 링크": "邀请链接",
-  "새 링크로 바꾸기": "更换新链接",
+  "새 코드 만들기": "生成新代码",
   "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "请将链接发到群聊等。收到的人登录并申请加入后，在此批准。更换新链接后旧链接将失效。",
   "승인하기": "批准",
   "거절": "拒绝",
@@ -4747,7 +4761,7 @@ zh: {
   "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "所选方案是 {a} 的值班表。请生成 {b} 的值班表。",
   "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "确定 {ym} 值班表({plan})并向所属成员公开。再次公开将替换为新版本。",
   "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "已确定并公开。成员可通过[查看确定值班表]查看。",
-  "치프에게 받은 초대 코드(6자) 또는 링크를 입력하십시오.": "请输入总住院医发来的邀请码(6 位)或链接。",
+  "치프에게 받은 초대 코드(영문 2자+숫자 2자, 예: AB12) 또는 링크를 입력하십시오.": "请输入总住院医发来的邀请码(2 个字母+2 位数字，例如 AB12)或链接。",
   "이미 '{org}'의 구성원입니다.": "您已是“{org}”的成员。",
   "다음": "下一步",
   "치프에게 남길 메모(선택). 예: R2, 3월 입국": "给总住院医的备注(可选) 例: R2，3 月入科",
@@ -4773,7 +4787,7 @@ zh: {
   "신청을 마감했습니다.": "已截止申请。",
   "신청을 다시 열었습니다.": "已重新开放申请。",
   "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "删除 {ym} 的所有申请和确定版。无法恢复。",
-  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "生成新的邀请链接。旧链接将失效。",
+  "새 초대 코드를 만듭니다. 지금 코드와 링크는 더 이상 쓸 수 없습니다.": "将生成新的邀请码。当前的代码和链接将无法再使用。",
   "승인했습니다.": "已批准。",
   "'{name}'의 가입 신청을 거절합니다.": "拒绝“{name}”的加入申请。",
   "'{name}'의 명단 이름": "“{name}”的名单姓名",
@@ -4821,7 +4835,7 @@ zh: {
   "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "找不到所属或尚未获批准。",
   "소속을 찾을 수 없습니다.": "找不到所属。",
   "찾을 수 없습니다.": "未找到。",
-  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "邀请码无效。请向总住院医索取新链接。",
+  "초대 코드가 맞지 않습니다. 치프에게 코드를 다시 확인하십시오.": "邀请码不正确。请向总住院医再次确认代码。",
   "보낸 내용이 너무 큽니다.": "发送的内容过大。",
   "잠시 뒤 다시 시도하십시오.": "请稍后再试。",
   "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "您是“{org}”唯一的总住院医。请先指定其他成员为总住院医再注销。",
@@ -4904,7 +4918,7 @@ zh: {
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "查找所属并加入",
   "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "还没有所属。请用下面两种方式之一申请加入。",
-  "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "持有邀请链接的人都可申请加入。若不用链接、通过[查找所属并加入]申请，下方名单中必须有其姓名。无论哪种方式，都需总住院医批准。",
+  "초대 코드(링크)는 만든 뒤 48시간 동안 쓸 수 있습니다. 아래 명단에 있는 이름으로 가입하면 바로 구성원이 되고, 명단에 없는 이름은 치프가 승인해야 합니다. [소속 찾아 가입]은 명단에 있는 이름만 신청할 수 있고 치프 승인이 필요합니다.": "邀请码(链接)生成后 48 小时内有效。用下方名单中的姓名加入会立即成为成员，名单外的姓名需总住院医批准。[查找所属加入]仅限名单中的姓名，且需批准。",
   "명단에 없음 · 승인하면 추가": "不在名单 · 批准后添加",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "允许在[查找所属并加入]中搜索到此所属",
   "소속 이름의 일부를 2자 이상 입력하십시오. 초대 링크 없이 가입하려면 치프가 구성원 명단에 내 이름을 미리 등록해 두어야 합니다.": "请输入所属名称的至少2个字。若不用邀请链接加入，需总住院医事先将您的姓名登记到成员名单。",
@@ -4920,7 +4934,7 @@ zh: {
   "⠿ 손잡이를 끌어 순서를 바꿀 수 있습니다. 제출 현황과 치프의 신청 표도 이 순서로 보입니다.": "拖动⠿手柄可调整顺序。提交情况和总住院医的申请表也按此顺序显示。",
   "명단이 바뀌었습니다. 새로 고친 뒤 다시 하십시오.": "名单已变更。请刷新后重试。",
   // ── v1.29.1: 가입 이름 안내 ──
-  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "申请加入“{org}”。请准确输入姓名。",
+  "'{org}'에 가입합니다. 치프가 명단에 등록한 이름과 똑같이 입력하면 바로 가입됩니다.": "正在加入「{org}」。输入与总住院医登记的名单完全相同的姓名即可立即加入。",
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 复制链接",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "持有链接的任何人都可以查看此值班表。",
@@ -5006,8 +5020,15 @@ zh: {
   "당직표 만들러 가기": "去生成值班表",
   "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "截止日期已过。这样开放的话成员将无法申请。继续吗？",
   "초대 코드": "邀请码",
-  "[새 링크로 바꾸기]를 누르면 기억하기 쉬운 6자 코드로 바뀝니다.": "点[更换新链接]即可换成好记的 6 位代码。",
-  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code})": "请加入「{org}」提交值班/休息申请：{link}（邀请码 {code}）",
+  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code}, {time}까지)": "请加入「{org}」提交值班/休息申请：{link}（邀请码 {code}，{time} 前有效）",
+  "{time}까지 (48시간)": "{time} 前有效 (48 小时)",
+  "기한이 지났습니다": "已过期",
+  "'{org}'에 가입했습니다. 신청이 열리면 큰 버튼으로 희망일을 입력하십시오.": "已加入「{org}」。申请开放后，请用大按钮填写希望日期。",
+  "새 초대 코드를 만들었습니다. 48시간 동안 쓸 수 있습니다.": "已生成新的邀请码，48 小时内有效。",
+  "초대 코드를 여러 번 틀렸습니다. 1시간 뒤 다시 시도하십시오.": "邀请码输错次数过多。请 1 小时后再试。",
+  "초대 코드의 유효기간(48시간)이 지났습니다. 치프에게 새 코드를 받으십시오.": "邀请码已过期(48 小时)。请向总住院医索取新代码。",
+  "초대 코드를 만들지 못했습니다. 잠시 뒤 다시 시도하십시오.": "无法生成邀请码。请稍后再试。",
+  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "正在申请加入「{org}」。请准确输入姓名。",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -5754,7 +5775,7 @@ fr: {
   "구성원 관리": "Membres",
   "승인 대기 {n}": "{n} en attente",
   "초대 링크": "Lien d’invitation",
-  "새 링크로 바꾸기": "Nouveau lien",
+  "새 코드 만들기": "Nouveau code",
   "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "Envoyez le lien dans votre discussion de groupe. Quand quelqu’un se connecte et demande à rejoindre, approuvez-le ici. Un nouveau lien désactive l’ancien.",
   "승인하기": "Approuver",
   "거절": "Refuser",
@@ -5779,7 +5800,7 @@ fr: {
   "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "Le plan choisi concerne {a}. Générez un planning pour {b}.",
   "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "Valider le planning de {ym} ({plan}) et le publier aux membres ? Une nouvelle publication le remplace par une nouvelle version.",
   "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "Validé et publié. Les membres peuvent le voir avec [Voir le planning validé].",
-  "치프에게 받은 초대 코드(6자) 또는 링크를 입력하십시오.": "Saisissez le code d’invitation (6 caractères) ou le lien reçu du chef.",
+  "치프에게 받은 초대 코드(영문 2자+숫자 2자, 예: AB12) 또는 링크를 입력하십시오.": "Saisissez le code d’invitation du chef (2 lettres + 2 chiffres, ex. AB12) ou le lien.",
   "이미 '{org}'의 구성원입니다.": "Vous êtes déjà membre de « {org} ».",
   "다음": "Suivant",
   "치프에게 남길 메모(선택). 예: R2, 3월 입국": "Note pour le chef (facultatif), ex. interne 2e année, arrivée en mars",
@@ -5805,7 +5826,7 @@ fr: {
   "신청을 마감했습니다.": "Demandes closes.",
   "신청을 다시 열었습니다.": "Demandes rouvertes.",
   "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "Supprimer toutes les demandes et plannings de {ym} ? Action irréversible.",
-  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "Créer un nouveau lien d’invitation ? L’ancien ne fonctionnera plus.",
+  "새 초대 코드를 만듭니다. 지금 코드와 링크는 더 이상 쓸 수 없습니다.": "Créer un nouveau code d’invitation ? Le code et le lien actuels ne fonctionneront plus.",
   "승인했습니다.": "Approuvé.",
   "'{name}'의 가입 신청을 거절합니다.": "Refuser la demande de « {name} » ?",
   "'{name}'의 명단 이름": "Nom dans la liste pour « {name} »",
@@ -5853,7 +5874,7 @@ fr: {
   "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "Groupe introuvable ou adhésion pas encore approuvée.",
   "소속을 찾을 수 없습니다.": "Groupe introuvable.",
   "찾을 수 없습니다.": "Introuvable.",
-  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "Code d’invitation non valide. Demandez un nouveau lien au chef.",
+  "초대 코드가 맞지 않습니다. 치프에게 코드를 다시 확인하십시오.": "Ce code d’invitation n’est pas valide. Vérifiez-le auprès du chef.",
   "보낸 내용이 너무 큽니다.": "Les données envoyées sont trop volumineuses.",
   "잠시 뒤 다시 시도하십시오.": "Réessayez dans un instant.",
   "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "Vous êtes le seul chef de « {org} ». Nommez un autre chef avant de supprimer votre compte.",
@@ -5936,7 +5957,7 @@ fr: {
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Trouver un groupe",
   "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "Vous n'avez pas encore de groupe. Demandez à rejoindre de l'une des deux façons ci-dessous.",
-  "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "Toute personne ayant le lien peut demander à rejoindre. Sans le lien, via [Trouver un groupe], son nom doit figurer dans la liste ci-dessous. Dans tous les cas, un chef doit approuver.",
+  "초대 코드(링크)는 만든 뒤 48시간 동안 쓸 수 있습니다. 아래 명단에 있는 이름으로 가입하면 바로 구성원이 되고, 명단에 없는 이름은 치프가 승인해야 합니다. [소속 찾아 가입]은 명단에 있는 이름만 신청할 수 있고 치프 승인이 필요합니다.": "Un code (lien) d’invitation est valable 48 heures. Rejoindre avec un nom de la liste ci-dessous rend membre immédiatement ; les autres noms doivent être approuvés par le chef. [Trouver un groupe] n’accepte que les noms de la liste et demande toujours une approbation.",
   "명단에 없음 · 승인하면 추가": "Hors liste · ajouté à l'approbation",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "Afficher ce groupe dans [Trouver un groupe]",
   "소속 이름의 일부를 2자 이상 입력하십시오. 초대 링크 없이 가입하려면 치프가 구성원 명단에 내 이름을 미리 등록해 두어야 합니다.": "Saisissez au moins 2 caractères du nom du groupe. Pour rejoindre sans lien, le chef doit avoir ajouté votre nom à la liste.",
@@ -5952,7 +5973,7 @@ fr: {
   "⠿ 손잡이를 끌어 순서를 바꿀 수 있습니다. 제출 현황과 치프의 신청 표도 이 순서로 보입니다.": "Faites glisser la poignée ⠿ pour réordonner. L'état des envois et le tableau du chef suivent cet ordre.",
   "명단이 바뀌었습니다. 새로 고친 뒤 다시 하십시오.": "La liste a changé. Rechargez puis réessayez.",
   // ── v1.29.1: 가입 이름 안내 ──
-  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "Demande pour rejoindre « {org} ». Saisissez votre nom exactement.",
+  "'{org}'에 가입합니다. 치프가 명단에 등록한 이름과 똑같이 입력하면 바로 가입됩니다.": "Vous rejoignez « {org} ». Saisissez votre nom exactement comme sur la liste du chef pour entrer tout de suite.",
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 Copier le lien",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "Toute personne ayant le lien peut voir ce planning.",
@@ -6038,8 +6059,15 @@ fr: {
   "당직표 만들러 가기": "Créer le planning",
   "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "Cette date limite est déjà passée : les membres ne pourront pas envoyer. Continuer ?",
   "초대 코드": "Code d’invitation",
-  "[새 링크로 바꾸기]를 누르면 기억하기 쉬운 6자 코드로 바뀝니다.": "Appuyez sur [Nouveau lien] pour obtenir un code de 6 caractères facile à retenir.",
-  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code})": "Rejoignez « {org} » pour envoyer vos demandes de garde et de repos : {link} (code d’invitation {code})",
+  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code}, {time}까지)": "Rejoignez « {org} » pour envoyer vos demandes de garde et de repos : {link} (code d’invitation {code}, jusqu’au {time})",
+  "{time}까지 (48시간)": "jusqu’au {time} (48 heures)",
+  "기한이 지났습니다": "Expiré",
+  "'{org}'에 가입했습니다. 신청이 열리면 큰 버튼으로 희망일을 입력하십시오.": "Vous avez rejoint « {org} ». À l’ouverture des demandes, utilisez le grand bouton pour saisir vos jours.",
+  "새 초대 코드를 만들었습니다. 48시간 동안 쓸 수 있습니다.": "Nouveau code d’invitation créé, valable 48 heures.",
+  "초대 코드를 여러 번 틀렸습니다. 1시간 뒤 다시 시도하십시오.": "Trop de codes d’invitation erronés. Réessayez dans une heure.",
+  "초대 코드의 유효기간(48시간)이 지났습니다. 치프에게 새 코드를 받으십시오.": "Ce code d’invitation a expiré (48 heures). Demandez-en un nouveau au chef.",
+  "초대 코드를 만들지 못했습니다. 잠시 뒤 다시 시도하십시오.": "Impossible de créer un code d’invitation. Réessayez dans un instant.",
+  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "Demande pour rejoindre « {org} ». Saisissez votre nom exactement.",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -6786,7 +6814,7 @@ es: {
   "구성원 관리": "Miembros",
   "승인 대기 {n}": "{n} pendientes",
   "초대 링크": "Enlace de invitación",
-  "새 링크로 바꾸기": "Nuevo enlace",
+  "새 코드 만들기": "Crear código nuevo",
   "링크를 단체 대화방 등에 보내십시오. 받은 사람이 로그인해 가입을 신청하면 여기에서 승인합니다. 새 링크로 바꾸면 이전 링크는 쓸 수 없습니다.": "Envíe el enlace al chat del grupo. Cuando alguien inicie sesión y pida unirse, apruébelo aquí. Un enlace nuevo anula el anterior.",
   "승인하기": "Aprobar",
   "거절": "Rechazar",
@@ -6811,7 +6839,7 @@ es: {
   "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "El plan elegido es de {a}. Genere un cuadrante para {b}.",
   "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "¿Confirmar el cuadrante de {ym} ({plan}) y publicarlo para el grupo? Publicar de nuevo lo sustituye por una nueva versión.",
   "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "Confirmado y publicado. Los miembros pueden verlo con [Ver cuadrante final].",
-  "치프에게 받은 초대 코드(6자) 또는 링크를 입력하십시오.": "Introduzca el código de invitación (6 caracteres) o el enlace de su jefe.",
+  "치프에게 받은 초대 코드(영문 2자+숫자 2자, 예: AB12) 또는 링크를 입력하십시오.": "Introduzca el código de invitación de su jefe (2 letras + 2 dígitos, p. ej. AB12) o el enlace.",
   "이미 '{org}'의 구성원입니다.": "Ya es miembro de '{org}'.",
   "다음": "Siguiente",
   "치프에게 남길 메모(선택). 예: R2, 3월 입국": "Nota para el jefe (opcional), p. ej. R2, incorporación en marzo",
@@ -6837,7 +6865,7 @@ es: {
   "신청을 마감했습니다.": "Solicitudes cerradas.",
   "신청을 다시 열었습니다.": "Solicitudes reabiertas.",
   "{ym}의 모든 신청과 확정본을 지웁니다. 되돌릴 수 없습니다.": "¿Eliminar todas las solicitudes y cuadrantes de {ym}? No se puede deshacer.",
-  "새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.": "¿Crear un enlace de invitación nuevo? El anterior dejará de funcionar.",
+  "새 초대 코드를 만듭니다. 지금 코드와 링크는 더 이상 쓸 수 없습니다.": "¿Crear un código de invitación nuevo? El código y el enlace actuales dejarán de funcionar.",
   "승인했습니다.": "Aprobado.",
   "'{name}'의 가입 신청을 거절합니다.": "¿Rechazar la solicitud de '{name}'?",
   "'{name}'의 명단 이름": "Nombre en la lista de '{name}'",
@@ -6885,7 +6913,7 @@ es: {
   "소속을 찾을 수 없거나 아직 승인되지 않았습니다.": "Grupo no encontrado o aún no aprobado.",
   "소속을 찾을 수 없습니다.": "Grupo no encontrado.",
   "찾을 수 없습니다.": "No encontrado.",
-  "초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.": "El código de invitación no es válido. Pida un enlace nuevo a su jefe.",
+  "초대 코드가 맞지 않습니다. 치프에게 코드를 다시 확인하십시오.": "Ese código de invitación no es válido. Compruébelo con su jefe.",
   "보낸 내용이 너무 큽니다.": "Los datos enviados son demasiado grandes.",
   "잠시 뒤 다시 시도하십시오.": "Inténtelo de nuevo en un momento.",
   "'{org}'의 유일한 치프입니다. 다른 구성원을 치프로 지정한 뒤 탈퇴하십시오.": "Es el único jefe de '{org}'. Nombre a otro jefe antes de eliminar su cuenta.",
@@ -6968,7 +6996,7 @@ es: {
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Buscar un grupo",
   "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "Aún no tiene grupo. Solicite unirse de una de las dos formas siguientes.",
-  "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "Cualquiera con el enlace puede solicitar unirse. Sin enlace, mediante [Buscar un grupo], su nombre debe estar en la lista. En ambos casos, un jefe debe aprobar.",
+  "초대 코드(링크)는 만든 뒤 48시간 동안 쓸 수 있습니다. 아래 명단에 있는 이름으로 가입하면 바로 구성원이 되고, 명단에 없는 이름은 치프가 승인해야 합니다. [소속 찾아 가입]은 명단에 있는 이름만 신청할 수 있고 치프 승인이 필요합니다.": "Un código (enlace) de invitación vale 48 horas. Unirse con un nombre de la lista de abajo hace miembro al instante; los demás nombres necesitan la aprobación del jefe. [Buscar grupo] solo admite nombres de la lista y siempre requiere aprobación.",
   "명단에 없음 · 승인하면 추가": "No está en la lista · se añade al aprobar",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "Mostrar este grupo en [Buscar un grupo]",
   "소속 이름의 일부를 2자 이상 입력하십시오. 초대 링크 없이 가입하려면 치프가 구성원 명단에 내 이름을 미리 등록해 두어야 합니다.": "Escriba al menos 2 caracteres del nombre del grupo. Para unirse sin enlace, el jefe debe haber añadido su nombre a la lista.",
@@ -6984,7 +7012,7 @@ es: {
   "⠿ 손잡이를 끌어 순서를 바꿀 수 있습니다. 제출 현황과 치프의 신청 표도 이 순서로 보입니다.": "Arrastre el asa ⠿ para reordenar. El estado de envíos y la tabla del jefe siguen este orden.",
   "명단이 바뀌었습니다. 새로 고친 뒤 다시 하십시오.": "La lista ha cambiado. Recargue e inténtelo de nuevo.",
   // ── v1.29.1: 가입 이름 안내 ──
-  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "Solicitud para unirse a '{org}'. Escriba su nombre exactamente.",
+  "'{org}'에 가입합니다. 치프가 명단에 등록한 이름과 똑같이 입력하면 바로 가입됩니다.": "Se une a «{org}». Escriba su nombre exactamente como en la lista del jefe para unirse al instante.",
   // ── v1.29.2: 공유받은 당직표 링크 복사 ──
   "🔗 링크 복사": "🔗 Copiar enlace",
   "링크를 가진 사람은 누구나 이 당직표를 볼 수 있습니다.": "Cualquiera con el enlace puede ver este horario.",
@@ -7070,8 +7098,15 @@ es: {
   "당직표 만들러 가기": "Ir a crear el cuadrante",
   "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "Esa fecha límite ya pasó y los miembros no podrán enviar. ¿Continuar?",
   "초대 코드": "Código de invitación",
-  "[새 링크로 바꾸기]를 누르면 기억하기 쉬운 6자 코드로 바뀝니다.": "Pulse [Nuevo enlace] para obtener un código de 6 caracteres fácil de recordar.",
-  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code})": "Únase a «{org}» para enviar sus solicitudes de guardia y libranza: {link} (código de invitación {code})",
+  "'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code}, {time}까지)": "Únase a «{org}» para enviar sus solicitudes de guardia y libranza: {link} (código de invitación {code}, hasta {time})",
+  "{time}까지 (48시간)": "hasta {time} (48 horas)",
+  "기한이 지났습니다": "Caducado",
+  "'{org}'에 가입했습니다. 신청이 열리면 큰 버튼으로 희망일을 입력하십시오.": "Se unió a «{org}». Cuando se abran las solicitudes, use el botón grande para indicar sus días.",
+  "새 초대 코드를 만들었습니다. 48시간 동안 쓸 수 있습니다.": "Código de invitación nuevo creado; vale 48 horas.",
+  "초대 코드를 여러 번 틀렸습니다. 1시간 뒤 다시 시도하십시오.": "Demasiados códigos de invitación erróneos. Inténtelo de nuevo en una hora.",
+  "초대 코드의 유효기간(48시간)이 지났습니다. 치프에게 새 코드를 받으십시오.": "Este código de invitación caducó (48 horas). Pida uno nuevo a su jefe.",
+  "초대 코드를 만들지 못했습니다. 잠시 뒤 다시 시도하십시오.": "No se pudo crear el código de invitación. Inténtelo en un momento.",
+  "'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.": "Solicitud para unirse a «{org}». Escriba su nombre exactamente.",
 }
 };
 </script>
@@ -7116,8 +7151,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.32.1', APP_BUILD = '2026-12-19';
+const APP_VERSION = '1.33.0', APP_BUILD = '2026-12-19';
 const CHANGELOG = [
+  '1.33.0 팀 모드 초대 코드: 영문 2자+숫자 2자(예: AB12), 48시간 유효, 틀린 코드는 계정·IP마다 1시간 10번까지, 코드와 명단에 미리 등록된 이름이 맞으면 승인 없이 바로 가입. [복사]는 링크·코드·기한 안내문(기한이 지났으면 새 코드부터)',
   '1.32.1 팀 모드 초대 코드를 6자(ABC-234처럼 3자씩)로 줄이고 크게 표시, [복사]는 단톡방용 안내문(링크+코드)으로, 입력할 때 - 와 소문자 허용. 예전 10자 코드도 계속 쓸 수 있음',
   '1.32.0 팀 모드 쉬운 화면: 구성원은 큰 신청 버튼 중심(가입·나가기는 접음), 신청 창은 안내 3줄·고른 모드 색 표시·날짜에 🌙/⭐ 표시·화면 아래 큰 [제출] 고정, 치프에게 [다음 할 일] 한 줄, 신청 표 이름 칸 정리, 지난 마감일 기본값 방지',
   '1.31.2 팀 모드 신청 창 안내: 휴무 희망은 반영되면 그날 배정되지 않고, 당직 희망은 최대한 반영하지만 보장되지 않음을 굵게 표시',
@@ -10533,18 +10569,19 @@ function teamChiefHTML(){
   const O = team.org, mem = O.members || [], ppl = O.people || [], pend = mem.filter(m => m.status === 'pending');
   const nChief = mem.filter(m => m.status === 'active' && m.role === 'chief').length;   // 1명뿐이면 [구성원으로]를 보이지 않음(서버도 막음)
   const orphan = mem.filter(m => m.status === 'active' && !m.personId);
-  const link = location.origin + '/join/' + O.inviteCode, joined = ppl.filter(x => x.status === 'active').length;
+  const live = teamInviteLive(), link = location.origin + '/join/' + O.inviteCode, joined = ppl.filter(x => x.status === 'active').length;
   const appNames = state.people.map(p => p.name.trim()).filter(Boolean);
   const inApp = new Set(appNames.map(n => n.toLowerCase())), fromApp = teamFromApp();
   const LBL = { offMax: t('휴무 신청 한도'), wantMax: t('당직 신청 한도'), offDowMax: t('휴무 요일 한도'), wantDowMax: t('당직 요일 한도'), weight: t('가중치'), maxDuty: t('월 최대') };
   const lim = (x, k) => `<input type="number" class="tm-lim" ${k === 'weight' ? 'min="0.1" max="10" step="0.1" inputmode="decimal" placeholder="1"' : (/Dow/.test(k) ? 'min="0" max="7"' : 'min="0" max="31"') + ' inputmode="numeric" placeholder="∞"'} data-pid="${x.id}" data-k="${k}" value="${x[k] == null ? '' : x[k]}" aria-label="${esc(LBL[k])} ${esc(x.name)}">`;
   // 구성원 관리: 가입 가능한 이름(명단)·사람별 신청 한도·가입 승인·역할을 한곳에서
   let h = `<details class="tm-box" ${pend.length || ppl.length <= 1 ? 'open' : ''}><summary>${esc(t('구성원 관리'))} · ${esc(t('가입 {a}/{b}명', { a: joined, b: ppl.length }))}${pend.length ? ` · <b class="tm-alert">${esc(t('승인 대기 {n}', { n: pend.length }))}</b>` : ''}</summary>
-    <div class="tm-code">${esc(t('초대 코드'))} <b id="tmCode">${esc(fmtCode(O.inviteCode))}</b>
-      ${O.inviteCode.length > 6 ? `<span class="muted">${esc(t('[새 링크로 바꾸기]를 누르면 기억하기 쉬운 6자 코드로 바뀝니다.'))}</span>` : ''}</div>
-    <div class="row tm-invite"><span>${esc(t('초대 링크'))}</span><input type="text" readonly value="${esc(link)}" id="tmInvite" style="flex:1;min-width:220px">
-      <button type="button" data-tm="copy-invite">${esc(t('복사'))}</button><button type="button" class="tm-mini" data-tm="rotate">${esc(t('새 링크로 바꾸기'))}</button></div>
-    <p class="muted">${esc(t('초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.'))}</p>`;
+    <div class="tm-code">${esc(t('초대 코드'))} ${live ? `<b id="tmCode">${esc(fmtCode(O.inviteCode))}</b> <span class="muted">${esc(t('{time}까지 (48시간)', { time: fmtShortDT(new Date(O.inviteExpiresAt)) }))}</span>`
+      : `<span class="tm-alert">${esc(t('기한이 지났습니다'))}</span>`}
+      <button type="button" class="tm-mini" data-tm="rotate">${esc(t('새 코드 만들기'))}</button></div>
+    ${live ? `<div class="row tm-invite"><span>${esc(t('초대 링크'))}</span><input type="text" readonly value="${esc(link)}" id="tmInvite" style="flex:1;min-width:220px">
+      <button type="button" data-tm="copy-invite">${esc(t('복사'))}</button></div>` : ''}
+    <p class="muted">${esc(t('초대 코드(링크)는 만든 뒤 48시간 동안 쓸 수 있습니다. 아래 명단에 있는 이름으로 가입하면 바로 구성원이 되고, 명단에 없는 이름은 치프가 승인해야 합니다. [소속 찾아 가입]은 명단에 있는 이름만 신청할 수 있고 치프 승인이 필요합니다.'))}</p>`;
   if (pend.length) h += `<div class="tm-sub">${esc(t('승인 대기'))}</div><ul class="tm-list">` + pend.map(m =>
     `<li><b>${esc(m.personName || m.displayName)}</b>${m.personId ? '' : ` <span class="tm-warn">${esc(t('명단에 없음 · 승인하면 추가'))}</span>`} ${m.note ? `<span class="muted">${esc(m.note)}</span>` : ''} <span class="muted">${esc(m.provider)} · ${esc(fmtDateTime(new Date(m.requestedAt)))}</span>
       <button type="button" class="primary tm-mini" data-tm="approve" data-id="${m.id}">${esc(t('승인하기'))}</button><button type="button" class="tm-mini" data-tm="reject" data-id="${m.id}">${esc(t('거절'))}</button></li>`).join('') + '</ul>';
@@ -10691,19 +10728,22 @@ function teamViewSched(){
   const o = curOrg(); if (o) sessionStorage.setItem('dfiDuty:teamHl', (team.org.me.personName || team.org.me.displayName || '').trim());
   location.hash = '#s=' + S.share;   // 공유 화면(보기 전용)으로 열림. [닫고 앱 사용하기]로 돌아옴
 }
-/** 초대 코드 보이기: 6자는 'ABC-234'처럼 3자씩(입력할 때 '-'는 있어도 없어도 됨) */
+/** 초대 코드 보이기: 지금은 4자(AB12) 그대로. 예전 6자는 'ABC-234'처럼 3자씩(입력할 때 '-'는 있어도 없어도 됨) */
 const fmtCode = c => c && c.length === 6 ? c.slice(0, 3) + '-' + c.slice(3) : (c || '');
+/** 지금 소속의 초대 코드가 아직 쓸 수 있는지(48시간) */
+const teamInviteLive = () => { const O = team.org; return !!(O && O.inviteCode && (!O.inviteExpiresAt || O.inviteExpiresAt > Date.now())); };
 async function teamJoin(code){
-  if (!code){ code = await ask(t('치프에게 받은 초대 코드(6자) 또는 링크를 입력하십시오.'), { input: true, placeholder: 'ABC-234' }); if (!code) return; }
+  if (!code){ code = await ask(t('치프에게 받은 초대 코드(영문 2자+숫자 2자, 예: AB12) 또는 링크를 입력하십시오.'), { input: true, placeholder: 'AB12' }); if (!code) return; }
   code = String(code).trim().replace(/^.*\/join\//, '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
   const info = await teamDo(() => api('GET', '/invite/' + encodeURIComponent(code))); if (!info) return;
   if (info.status === 'active'){ team.orgId = info.orgId; await teamRefresh(); toast(t("이미 '{org}'의 구성원입니다.", { org: info.name })); return; }
-  const name = await ask(t("'{org}'에 가입을 신청합니다. 이름을 정확히 입력하십시오.", { org: info.name }), { input: true, value: team.me.user.name, yes: t('다음') });
+  const name = await ask(t("'{org}'에 가입합니다. 치프가 명단에 등록한 이름과 똑같이 입력하면 바로 가입됩니다.", { org: info.name }), { input: true, value: team.me.user.name, yes: t('다음') });
   if (!name) return;
   const note = await ask(t('치프에게 남길 메모(선택). 예: R2, 3월 입국'), { input: true, yes: t('가입 신청') });
   if (note === null) return;
-  const r = await teamDo(() => api('POST', `/invite/${encodeURIComponent(code)}/join`, { displayName: name, note }), t('가입을 신청했습니다. 치프가 승인하면 휴무 희망일을 입력할 수 있습니다.'));
-  if (r){ team.orgId = r.orgId; await teamRefresh(); }
+  const r = await teamDo(() => api('POST', `/invite/${encodeURIComponent(code)}/join`, { displayName: name, note }));
+  if (r){ team.orgId = r.orgId; await teamRefresh();
+    toast(r.status === 'active' ? t("'{org}'에 가입했습니다. 신청이 열리면 큰 버튼으로 희망일을 입력하십시오.", { org: info.name }) : t('가입을 신청했습니다. 치프가 승인하면 휴무 희망일을 입력할 수 있습니다.')); }
 }
 const TEAM_ACTIONS = {
   reload: () => teamLoad(),
@@ -10812,10 +10852,15 @@ const TEAM_ACTIONS = {
   'goto-sched': () => setTab('sched'),
   publish: () => teamPublish(),
   // 단톡방에 그대로 붙여 넣을 수 있게 링크와 코드를 함께 복사
-  'copy-invite': () => copyText(t("'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code})", { org: team.org.name, link: $('#tmInvite').value, code: fmtCode(team.org.inviteCode) })),
+  // 단톡방에 그대로 붙여 넣을 수 있게 링크·코드·기한을 함께 복사. 기한이 지났으면 새 코드를 먼저 만듦
+  'copy-invite': async () => {
+    if (!teamInviteLive()){ const r = await teamDo(() => api('POST', tmPath('/invite'))); if (!r) return; Object.assign(team.org, r); renderTeam(); }
+    const O = team.org;
+    copyText(t("'{org}' 당직 휴무 신청에 가입해 주십시오. {link} (초대 코드 {code}, {time}까지)", { org: O.name, link: location.origin + '/join/' + O.inviteCode, code: fmtCode(O.inviteCode), time: fmtShortDT(new Date(O.inviteExpiresAt)) }));
+  },
   rotate: async () => {
-    if (!(await ask(t('새 초대 링크를 만듭니다. 이전 링크는 더 이상 쓸 수 없습니다.'), { yes: t('변경') }))) return;
-    if (await teamDo(() => api('POST', tmPath('/invite')))) await teamRefresh();
+    if (teamInviteLive() && !(await ask(t('새 초대 코드를 만듭니다. 지금 코드와 링크는 더 이상 쓸 수 없습니다.'), { yes: t('만들기') }))) return;
+    if (await teamDo(() => api('POST', tmPath('/invite')), t('새 초대 코드를 만들었습니다. 48시간 동안 쓸 수 있습니다.'))) await teamRefresh();
   },
   approve: async el => {
     const m = team.org.members.find(x => x.id === +el.dataset.id); if (!m) return;

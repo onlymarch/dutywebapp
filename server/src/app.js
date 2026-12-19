@@ -16,6 +16,8 @@ function makeLimiter() {
       if (!e || e.reset < t) { hits.set(key, { n: 1, reset: t + windowMs }); if (hits.size > 5000) for (const [k, v] of hits) if (v.reset < t) hits.delete(k); return true; }
       return ++e.n <= max;
     },
+    /** 세기만(늘리지 않음): 지금 창에서 max번 이상이면 true */
+    over(key, max) { const e = hits.get(key); return !!e && e.reset >= Date.now() && e.n >= max; },
   };
 }
 

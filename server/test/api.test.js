@@ -29,15 +29,15 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
   });
   await t.test('소속 만들기', async () => {
     const r = await chief.post('/api/orgs', { name: '내과 전공의', displayName: '김치프' }); assert.equal(r.status, 200); orgId = r.body.id;
-    const o = await chief.get(`/api/orgs/${orgId}`); assert.equal(o.body.role, 'chief'); code = o.body.inviteCode; assert.match(code, /^[A-HJKMNP-Z2-9]{6}$/);
+    const o = await chief.get(`/api/orgs/${orgId}`); assert.equal(o.body.role, 'chief'); code = o.body.inviteCode; assert.match(code, /^[A-HJ-NP-Z]{2}[0-9]{2}$/); assert.ok(o.body.inviteExpiresAt - Date.now() > 47.9 * 3600e3);
   });
   await t.test('다른 곳에서 보낸 변경 요청은 거절(CSRF)', async () => {
     const r = await chief.req('POST', '/api/orgs', { name: 'Y' }, { Origin: 'https://evil.example' }); assert.equal(r.status, 403);
   });
   await t.test('가입 신청과 승인', async () => {
     const pv = await mem.get(`/api/invite/${code.toLowerCase()}`); assert.equal(pv.body.name, '내과 전공의');
-    const pv2 = await mem.get(`/api/invite/${code.slice(0, 3).toLowerCase()}-${code.slice(3)}`); assert.equal(pv2.body.name, '내과 전공의');   // 'abc-234'처럼 입력해도 됨
-    const bad = await mem.post('/api/invite/AAAAAA/join', { displayName: '이전공' }); assert.equal(bad.status, 404);
+    const pv2 = await mem.get(`/api/invite/${code.slice(0, 2).toLowerCase()}-${code.slice(2)}`); assert.equal(pv2.body.name, '내과 전공의');   // 'ab-12'처럼 입력해도 됨
+    const bad = await mem.post('/api/invite/II00/join', { displayName: '이전공' }); assert.equal(bad.status, 404);
     // 소속 찾기: 2자 이상, 일부만 입력해도 찾음 / 찾기로 가입할 때는 명단에 있는 이름만 (만들 때 치프 이름만 있음)
     assert.equal((await mem.get('/api/org-search?q=내')).status, 400);
     const found = await mem.get(`/api/org-search?q=${encodeURIComponent('전공')}`); assert.deepEqual(found.body, [{ id: orgId, name: '내과 전공의', status: null }]);
@@ -200,9 +200,7 @@ test('90일 넘게 쓰지 않은 계정 정리', async (t) => {
   const soloOrg = (await solo.post('/api/orgs', { name: '혼자 소속', displayName: '혼자' })).body.id;
   await chief.post(`/api/orgs/${orgId}/people`, { names: ['가'] });
   const code = (await chief.get(`/api/orgs/${orgId}`)).body.inviteCode;
-  await a.post(`/api/invite/${code}/join`, { displayName: '가' });
-  const mid = (await chief.get(`/api/orgs/${orgId}`)).body.members.find(x => x.status === 'pending').id;
-  await chief.post(`/api/orgs/${orgId}/members/${mid}`, { action: 'approve' });
+  assert.equal((await a.post(`/api/invite/${code}/join`, { displayName: '가' })).body.status, 'active');   // 코드 + 명단 이름 → 바로 가입
   assert.throws(() => purgeInactive(s.db, { days: 0 }));
   const day = 864e5, now = Date.now();
   // 치프와 혼자 소속 사람은 100일 전 마지막 접속, '가'는 어제 접속
@@ -225,9 +223,7 @@ test('여러 소속: 혼자인 소속에서 나가도 다른 소속은 그대로
   const a = (await boss.post('/api/orgs', { name: 'A병원', displayName: '치프' })).body.id;
   await boss.post(`/api/orgs/${a}/people`, { names: ['나'] });
   const code = (await boss.get(`/api/orgs/${a}`)).body.inviteCode;
-  await me.post(`/api/invite/${code}/join`, { displayName: '나' });
-  const mid = (await boss.get(`/api/orgs/${a}`)).body.members.find(x => x.status === 'pending').id;
-  await boss.post(`/api/orgs/${a}/members/${mid}`, { action: 'approve' });
+  assert.equal((await me.post(`/api/invite/${code}/join`, { displayName: '나' })).body.status, 'active');
   const b = (await me.post('/api/orgs', { name: 'B병원(혼자)', displayName: '나' })).body.id;   // 두 번째 소속: 나 혼자(치프)
   assert.equal((await me.get('/api/me')).body.orgs.length, 2);
   assert.equal((await me.post(`/api/orgs/${b}/leave`)).status, 200);
@@ -279,4 +275,28 @@ test('이름의 띄어쓰기: 한글은 지우고 영문은 한 칸으로', asyn
   await chief.post(`/api/orgs/${orgId}/people`, { names: ['홍 길 동[2]', 'Alex   Kim', '이 영희'] });
   assert.deepEqual((await chief.get(`/api/orgs/${orgId}`)).body.people.map(x => x.name + (x.level || '')), ['김치프', '홍길동2', 'Alex Kim', '이영희']);
   const dup = await chief.post(`/api/orgs/${orgId}/people`, { names: ['홍길동'] }); assert.equal(dup.body.added, 0);
+});
+
+test('초대 코드: 4자 · 48시간 유효 · 틀리면 잠금 · 코드+명단 이름이면 바로 가입', async (t) => {
+  const s = await startServer();
+  t.after(s.close);
+  const chief = await client(s.base).loginConsent('c', '치프');
+  const a = await client(s.base).loginConsent('a', '가'), b = await client(s.base).loginConsent('b', '나'), x = await client(s.base).loginConsent('x', '도둑');
+  const orgId = (await chief.post('/api/orgs', { name: '소속', displayName: '치프' })).body.id;
+  await chief.post(`/api/orgs/${orgId}/people`, { names: ['가'] });
+  let code = (await chief.get(`/api/orgs/${orgId}`)).body.inviteCode;
+  // 명단 이름 → 바로 구성원 / 명단에 없는 이름 → 승인 대기 / 소속 찾기는 명단 이름이어도 승인 대기
+  const ja = await a.post(`/api/invite/${code}/join`, { displayName: '가' }); assert.equal(ja.body.status, 'active'); assert.equal((await a.get(`/api/orgs/${orgId}`)).body.role, 'member');
+  assert.equal((await b.post(`/api/invite/${code}/join`, { displayName: '나' })).body.status, 'pending');
+  await chief.post(`/api/orgs/${orgId}/people`, { names: ['다'] });
+  assert.equal((await x.post(`/api/orgs/${orgId}/join`, { displayName: '다' })).body.status, 'pending');
+  // 48시간이 지나면 거절, 새 코드는 4자이고 다시 48시간
+  s.db.prepare('UPDATE orgs SET invite_expires_at = ? WHERE id = ?').run(Date.now() - 1000, orgId);
+  const ex = await b.get(`/api/invite/${code}`); assert.equal(ex.status, 410); assert.equal(ex.body.code, 'invite-expired');
+  const rot = await chief.post(`/api/orgs/${orgId}/invite`, {}); assert.match(rot.body.inviteCode, /^[A-HJ-NP-Z]{2}[0-9]{2}$/); assert.ok(rot.body.inviteExpiresAt > Date.now() + 47.9 * 3600e3);
+  code = rot.body.inviteCode;
+  // 틀린 코드(기한 지난 코드 포함) 10번 → 맞는 코드도 1시간 잠금(같은 IP의 다른 계정도). 위의 기한 지난 1번 + 9번
+  for (let i = 0; i < 9; i++) assert.equal((await x.get('/api/invite/II0' + i)).status, 404);
+  const lk = await x.get(`/api/invite/${code}`); assert.equal(lk.status, 429); assert.equal(lk.body.code, 'invite-locked');
+  assert.equal((await b.get(`/api/invite/${code}`)).status, 429);
 });

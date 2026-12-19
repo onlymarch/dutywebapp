@@ -9,7 +9,26 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const L = config.limits;
   const q = (sql) => db.prepare(sql);
   // 짧은 초대 코드는 겹칠 수 있으므로 쓰이지 않은 코드가 나올 때까지 다시 뽑음
-  const inviteCode = () => { for (;;){ const c = rawCode(); if (!q('SELECT 1 FROM orgs WHERE invite_code = ?').get(c)) return c; } };
+  const INVITE_TTL = 48 * 3600e3, FAIL_MAX = 10, FAIL_WIN = 3600e3;
+  const inviteCode = () => {
+    // 기한이 지난 코드는 비워서(자리표시 '~id') 다시 쓸 수 있게 함
+    q("UPDATE orgs SET invite_code = '~' || id WHERE invite_expires_at < ? AND invite_code NOT LIKE '~%'").run(now());
+    for (let i = 0; i < 2000; i++){ const c = rawCode(); if (!q('SELECT 1 FROM orgs WHERE invite_code = ?').get(c)) return c; }
+    throw new HttpError(503, '초대 코드를 만들지 못했습니다. 잠시 뒤 다시 시도하십시오.');
+  };
+  /** 초대 코드로 소속 찾기: 틀린 코드는 계정·IP마다 1시간 10번까지, 기한(48시간)이 지난 코드는 거절 */
+  function orgByCode(req, cols = '*') {
+    const ku = 'invfail:u' + req.user.id, ki = 'invfail:ip' + req.ip;
+    if (limiter.over(ku, FAIL_MAX) || limiter.over(ki, FAIL_MAX)) throw new HttpError(429, '초대 코드를 여러 번 틀렸습니다. 1시간 뒤 다시 시도하십시오.', 'invite-locked');
+    const code = normCode(req.params.code);
+    const org = code.length >= 4 && q(`SELECT ${cols}, invite_expires_at FROM orgs WHERE invite_code = ?`).get(code);
+    if (!org || (org.invite_expires_at && org.invite_expires_at < now())) {
+      limiter.take(ku, 1e9, FAIL_WIN); limiter.take(ki, 1e9, FAIL_WIN);
+      if (org) throw new HttpError(410, '초대 코드의 유효기간(48시간)이 지났습니다. 치프에게 새 코드를 받으십시오.', 'invite-expired');
+      throw new HttpError(404, '초대 코드가 맞지 않습니다. 치프에게 코드를 다시 확인하십시오.', 'invite');
+    }
+    return org;
+  }
   const now = () => Date.now();
   // 사람 이름: 한글이 들어 있으면 띄어쓰기를 모두 지움('홍 길동' → '홍길동'), 아니면 여러 칸을 한 칸으로(영문 이름 보존)
   const personName = (v, max = L.nameChars) => { const x = cleanText(v, max); return /[가-힣]/.test(x) ? x.replace(/\s+/g, '') : x; };
@@ -161,6 +180,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     let id;
     db.transaction(() => {
       id = q('INSERT INTO orgs (name, invite_code, created_at) VALUES (?, ?, ?)').run(name, inviteCode(), now()).lastInsertRowid;
+      q('UPDATE orgs SET invite_expires_at = ? WHERE id = ?').run(now() + INVITE_TTL, id);
       q("INSERT INTO memberships (org_id, user_id, role, status, display_name, person_name, created_at, decided_at) VALUES (?, ?, 'chief', 'active', ?, ?, ?, ?)")
         .run(id, req.user.id, displayName, displayName, now(), now());
       const mid = q('SELECT id FROM memberships WHERE org_id = ? AND user_id = ?').get(id, req.user.id).id;
@@ -181,7 +201,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       p.mine = x ? { at: x.updated_at, off: JSON.parse(x.off), want: JSON.parse(x.want), offDow: JSON.parse(x.off_dow), wantDow: JSON.parse(x.want_dow) } : null;
     }
     if (m.role === 'chief') {
-      out.inviteCode = org.invite_code; out.searchable = !!org.searchable;
+      out.inviteCode = org.invite_code.startsWith('~') ? null : org.invite_code; out.inviteExpiresAt = org.invite_expires_at; out.searchable = !!org.searchable;
       out.members = q(`SELECT m.id, m.role, m.status, m.display_name, m.person_name, m.note, m.created_at, u.provider, u.id uid
                        FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.org_id = ? AND m.status IN ('active', 'pending')
                        ORDER BY m.status DESC, m.role, m.display_name`).all(org.id)
@@ -219,17 +239,16 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
 
   r.post('/orgs/:orgId/invite', auth.requireConsent, h(req => {
     const { org } = orgFor(req, { chief: true });
-    const code = inviteCode();
-    q('UPDATE orgs SET invite_code = ? WHERE id = ?').run(code, org.id);
+    const code = inviteCode(), exp = now() + INVITE_TTL;
+    q('UPDATE orgs SET invite_code = ?, invite_expires_at = ? WHERE id = ?').run(code, exp, org.id);
     audit(req, 'invite.rotate', { orgId: org.id });
-    return { inviteCode: code };
+    return { inviteCode: code, inviteExpiresAt: exp };
   }));
 
   // 초대 코드로 소속 이름 미리 보기 (로그인 필요: 아무나 코드를 대입해 소속 이름을 캐지 못하게)
   r.get('/invite/:code', auth.requireLogin, h(req => {
     if (!limiter.take('invite:' + req.user.id, 30, 600e3)) throw new HttpError(429, '잠시 뒤 다시 시도하십시오.');
-    const org = q('SELECT id, name FROM orgs WHERE invite_code = ?').get(normCode(req.params.code));
-    if (!org) throw new HttpError(404, '초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.', 'invite');
+    const org = orgByCode(req, 'id, name');
     const m = membership(org.id, req.user.id);
     return { orgId: org.id, name: org.name, status: m ? m.status : null };
   }));
@@ -237,7 +256,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   // 가입 신청 (두 경로)
   //   초대 코드: 아무 이름으로나 신청 가능. 명단에 같은 이름이 비어 있으면 그 이름에 연결, 없으면 치프가 승인할 때 명단에 추가
   //   소속 찾기: 치프가 명단에 미리 등록한(아직 아무도 쓰지 않은) 이름이어야 신청 가능
-  //   어느 경로든 치프가 승인해야 구성원이 됩니다(이름만 알면 남을 사칭할 수 있으므로).
+  //   초대 코드(48시간 유효) + 명단에 미리 등록된 이름이면 바로 구성원(치프가 코드를 준 사람이고 이름도 맞으므로).
+  //   그 밖(명단에 없는 이름, 소속 찾기)은 치프가 승인해야 구성원이 됩니다(이름만 알면 남을 사칭할 수 있으므로).
   function joinOrg(req, org, { listedOnly }) {
     const displayName = personName(req.body && req.body.displayName);
     const note = cleanText(req.body && req.body.note, L.noteChars);
@@ -252,21 +272,20 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       if (!P) throw new HttpError(400, "'{name}'은(는) 이 소속의 구성원 명단에 없습니다. 치프가 등록한 이름과 똑같이 입력하거나 초대 링크로 가입하십시오.", 'not-listed', { name: displayName });
     }
     if (P && P.member_id && !(m && P.member_id === m.id)) throw new HttpError(409, "'{name}'(으)로는 이미 다른 계정이 가입했습니다. 본인이 맞으면 치프에게 알리십시오.", 'taken', { name: P.name });
-    const name = P ? P.name : displayName;
+    const name = P ? P.name : displayName, auto = !listedOnly && !!P, st = auto ? 'active' : 'pending', dec = auto ? now() : null;
     db.transaction(() => {
       let mid;
-      if (m) { q("UPDATE memberships SET status = 'pending', role = 'member', display_name = ?, person_name = ?, note = ?, created_at = ?, decided_at = NULL WHERE id = ?").run(name, name, note, now(), m.id); mid = m.id; }
-      else mid = q('INSERT INTO memberships (org_id, user_id, display_name, person_name, note, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(org.id, req.user.id, name, name, note, now()).lastInsertRowid;
+      if (m) { q("UPDATE memberships SET status = ?, role = 'member', display_name = ?, person_name = ?, note = ?, created_at = ?, decided_at = ? WHERE id = ?").run(st, name, name, note, now(), dec, m.id); mid = m.id; }
+      else mid = q('INSERT INTO memberships (org_id, user_id, status, display_name, person_name, note, created_at, decided_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)').run(org.id, req.user.id, st, name, name, note, now(), dec).lastInsertRowid;
       releasePerson(mid);
       if (P) q('UPDATE org_people SET member_id = ? WHERE id = ?').run(mid, P.id);
     })();
-    audit(req, 'member.request', { orgId: org.id, data: { displayName: name, via: listedOnly ? 'search' : 'invite', listed: !!P } });
-    return { ok: true, status: 'pending', orgId: org.id, listed: !!P };
+    audit(req, auto ? 'member.join' : 'member.request', { orgId: org.id, data: { displayName: name, via: listedOnly ? 'search' : 'invite', listed: !!P, auto } });
+    return { ok: true, status: st, orgId: org.id, listed: !!P };
   }
   r.post('/invite/:code/join', auth.requireConsent, h(req => {
     if (!limiter.take('invite:' + req.user.id, 30, 600e3)) throw new HttpError(429, '잠시 뒤 다시 시도하십시오.');
-    const org = q('SELECT * FROM orgs WHERE invite_code = ?').get(normCode(req.params.code));
-    if (!org) throw new HttpError(404, '초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.', 'invite');
+    const org = orgByCode(req);
     return joinOrg(req, org, { listedOnly: false });
   }));
   // 소속 찾기: 이름 일부(2자 이상)로 검색. 치프가 [소속 찾기에 표시]를 끈 소속은 나오지 않음

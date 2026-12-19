@@ -13,6 +13,7 @@
  *   T7 치프: 생성 → 확정·공개 → 구성원: 확정 당직표 보기(공유 화면, 내 이름 강조), T7b 링크 복사
  *   T7d 신청 받는 달이 여러 개면 달마다 큰 버튼(중복 정보 없음)
  *   T8 다른 달 결과는 공개 거절 · 마감 뒤 구성원 제출 불가
+ *   T9b 초대 코드(4자) + 명단 이름이면 바로 가입
  *   T9 일본어 화면: 팀 영역에 한글 없음 · 서버 오류 문구 번역
  *   T10 탈퇴(유일한 치프 보호) · 로그아웃
  */
@@ -70,7 +71,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await tm(chief, 'new-org'); await answer(chief, '테스트병원 내과'); await answer(chief, '김치프');
     await chief.waitForSelector('#tmInvite', { state: 'attached' });
     const invite = await chief.inputValue('#tmInvite');
-    log('T2 동의 필수 → 소속 만들기 → 초대 링크', /동의 칸/.test(noAgree) && /\/join\/[A-Z0-9]{6}$/.test(invite) && /^[A-Z0-9]{3}-[A-Z0-9]{3}$/.test(await chief.locator('#tmCode').textContent()) && /테스트병원 내과/.test(await tb(chief).textContent()), invite);
+    log('T2 동의 필수 → 소속 만들기 → 초대 링크', /동의 칸/.test(noAgree) && /\/join\/[A-Z]{2}[0-9]{2}$/.test(invite) && /^[A-Z]{2}[0-9]{2}$/.test(await chief.locator('#tmCode').textContent()) && /테스트병원 내과/.test(await tb(chief).textContent()), invite);
 
     // T3
     await mem.goto(invite);
@@ -246,6 +247,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await tm(mem, 'leave'); await answer(mem);   // 구성원은 나갈 수 있음
     await settle(mem);
     log('T9 일본어: 팀 영역 한글 없음 · 구성원 나가기', hangul.length === 0 && !(await mem.evaluate(() => team.me.orgs.length)), hangul.join(','));
+
+    // T9b 초대 코드(소문자·'-' 섞어 입력) + 명단 이름 → 승인 없이 바로 구성원
+    const code4 = await chief.evaluate(() => team.org.inviteCode);
+    await tm(mem, 'join'); await answer(mem, code4.slice(0, 2).toLowerCase() + '-' + code4.slice(2)); await answer(mem, '이레지'); await answer(mem, ''); await settle(mem);
+    const rejoin = await mem.evaluate(() => (team.me.orgs || []).map(o => o.status + ':' + o.role).join(','));
+    log('T9b 초대 코드 + 명단 이름 → 바로 가입', /^[A-Z]{2}[0-9]{2}$/.test(code4) && rejoin === 'active:member', JSON.stringify({ code4, rejoin }));
+    await mem.evaluate(() => { document.querySelector('#teamBody .tm-acct').open = true; }); await tm(mem, 'leave'); await answer(mem); await settle(mem);   // T10을 위해 다시 나감
 
     // T10 유일한 치프 탈퇴 보호 → (구성원이 나갔으니 혼자) 탈퇴 가능
     await chief.selectOption('#langSelect', 'en'); await settle(chief);
