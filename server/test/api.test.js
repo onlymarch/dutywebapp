@@ -29,14 +29,15 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
   });
   await t.test('소속 만들기', async () => {
     const r = await chief.post('/api/orgs', { name: '내과 전공의', displayName: '김치프' }); assert.equal(r.status, 200); orgId = r.body.id;
-    const o = await chief.get(`/api/orgs/${orgId}`); assert.equal(o.body.role, 'chief'); code = o.body.inviteCode; assert.match(code, /^[A-Z2-9]{10}$/);
+    const o = await chief.get(`/api/orgs/${orgId}`); assert.equal(o.body.role, 'chief'); code = o.body.inviteCode; assert.match(code, /^[A-HJKMNP-Z2-9]{6}$/);
   });
   await t.test('다른 곳에서 보낸 변경 요청은 거절(CSRF)', async () => {
     const r = await chief.req('POST', '/api/orgs', { name: 'Y' }, { Origin: 'https://evil.example' }); assert.equal(r.status, 403);
   });
   await t.test('가입 신청과 승인', async () => {
     const pv = await mem.get(`/api/invite/${code.toLowerCase()}`); assert.equal(pv.body.name, '내과 전공의');
-    const bad = await mem.post('/api/invite/AAAAAAAAAA/join', { displayName: '이전공' }); assert.equal(bad.status, 404);
+    const pv2 = await mem.get(`/api/invite/${code.slice(0, 3).toLowerCase()}-${code.slice(3)}`); assert.equal(pv2.body.name, '내과 전공의');   // 'abc-234'처럼 입력해도 됨
+    const bad = await mem.post('/api/invite/AAAAAA/join', { displayName: '이전공' }); assert.equal(bad.status, 404);
     // 소속 찾기: 2자 이상, 일부만 입력해도 찾음 / 찾기로 가입할 때는 명단에 있는 이름만 (만들 때 치프 이름만 있음)
     assert.equal((await mem.get('/api/org-search?q=내')).status, 400);
     const found = await mem.get(`/api/org-search?q=${encodeURIComponent('전공')}`); assert.deepEqual(found.body, [{ id: orgId, name: '내과 전공의', status: null }]);

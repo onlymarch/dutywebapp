@@ -1,9 +1,12 @@
 const crypto = require('crypto');
 const sha256 = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString('base64url');
-// 초대 코드: 헷갈리는 글자(0 O 1 I L)를 뺀 10자. 경우의 수 31^10 ≈ 8×10^14
+// 초대 코드: 헷갈리는 글자(0 O 1 I L)를 뺀 6자(사람이 기억·입력하기 쉽게). 경우의 수 31^6 ≈ 8.9×10^8
+// 코드만으로는 가입되지 않고(치프 승인 필요), 조회는 로그인 + 사람당 10분 30회로 제한하므로 대입으로 찾기 어렵습니다.
 const CODE_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-function inviteCode(n = 10) {
+/** 입력한 코드 정리: 'abc-234', 'ABC 234' → 'ABC234' */
+const normCode = v => String(v || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 20);
+function inviteCode(n = 6) {
   const b = crypto.randomBytes(n); let s = '';
   for (let i = 0; i < n; i++) s += CODE_ABC[b[i] % CODE_ABC.length];
   return s;
@@ -40,4 +43,4 @@ function normDate(v) {
   if (mo < 1 || mo > 12 || d < 1 || d > daysInMonth(y, mo)) return null;
   return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
-module.exports = { sha256, randomToken, inviteCode, parseCookies, HttpError, cleanText, todayKST, daysInMonth, normDate };
+module.exports = { sha256, randomToken, inviteCode, normCode, parseCookies, HttpError, cleanText, todayKST, daysInMonth, normDate };

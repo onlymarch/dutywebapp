@@ -105,7 +105,7 @@ A separate address for chiefs and members working together: **https://duty.onlym
 2. In **[Members]**, the chief adds members' names — several at once, separated by commas. Optional `[level,weight,monthly max]` after a name sets work conditions (e.g. `Alex Kim[1,1.2,8], Sam Lee[2], Jo Park`). Names can also be imported from the staff list and reordered by dragging the ⠿ handle.
 3. The chief sets per-person **request limits** for day-off and call requests (max days per month) and **weekday limits** (how many weekdays each may pick, 0–7); blank = no limit. The only chief cannot be changed to a member until someone else is made chief.
 4. Members can ask to join in two ways:
-   - **Invite link** from the chief: sign in and enter a name. It doesn't have to be on the list; it is added when the chief approves.
+   - **Invite link** or **invite code** from the chief (6 characters, shown as `ABC-234`; the dash and letter case do not matter): sign in and enter a name. It doesn't have to be on the list; it is added when the chief approves.
    - **[🔍 Find a group to join]** without a link: type part of the group name (2+ characters) and pick it. Here the name must already be on the chief's list. Chiefs can hide a group from search in group settings.
    - Either way, a name already taken by another account is refused.
 5. The chief **approves** each request (always required, whichever way they asked).

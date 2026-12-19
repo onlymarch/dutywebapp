@@ -70,7 +70,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await tm(chief, 'new-org'); await answer(chief, '테스트병원 내과'); await answer(chief, '김치프');
     await chief.waitForSelector('#tmInvite', { state: 'attached' });
     const invite = await chief.inputValue('#tmInvite');
-    log('T2 동의 필수 → 소속 만들기 → 초대 링크', /동의 칸/.test(noAgree) && /\/join\/[A-Z0-9]{10}$/.test(invite) && /테스트병원 내과/.test(await tb(chief).textContent()), invite);
+    log('T2 동의 필수 → 소속 만들기 → 초대 링크', /동의 칸/.test(noAgree) && /\/join\/[A-Z0-9]{6}$/.test(invite) && /^[A-Z0-9]{3}-[A-Z0-9]{3}$/.test(await chief.locator('#tmCode').textContent()) && /테스트병원 내과/.test(await tb(chief).textContent()), invite);
 
     // T3
     await mem.goto(invite);
@@ -93,6 +93,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     // 구성원 명단: 박인턴(3번째)을 끌어 이레지(2번째) 위로 → 서버에 저장 → 다시 불러와도 유지 → 원래대로
     const dragTo = async (fromIdx, toIdx) => {
       await chief.evaluate(() => { const d = document.querySelector('#teamBody details.tm-box'); if (d) d.open = true; });
+      await chief.locator('#tmPeople').evaluate(e => e.scrollIntoView({ block: 'center' }));   // 화면 밖이면 마우스가 닿지 않음
       const h = await chief.locator('#tmPeople .drag-h').nth(fromIdx).boundingBox(), r = await chief.locator('#tmPeople tbody tr').nth(toIdx).boundingBox();
       await chief.mouse.move(h.x + h.width / 2, h.y + h.height / 2); await chief.mouse.down();
       await chief.mouse.move(h.x + 5, r.y + r.height * 0.3, { steps: 8 }); await chief.mouse.move(h.x + 5, r.y + r.height * 0.2, { steps: 2 }); await chief.mouse.up();

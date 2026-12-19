@@ -2,12 +2,14 @@
 //   구성원(member)  : 자기 신청만 읽고 고침(기간이 '입력 중'이고 마감일 전일 때), 확정·공개된 당직표 열람
 //   치프(chief)     : 가입 승인·거절·내보내기, 역할 변경, 기간 열기·마감, 전원 신청 열람·확인, 명단 저장, 확정·공개
 const express = require('express');
-const { HttpError, cleanText, inviteCode, todayKST, daysInMonth, normDate } = require('./util');
+const { HttpError, cleanText, inviteCode: rawCode, normCode, todayKST, daysInMonth, normDate } = require('./util');
 
 module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const r = express.Router();
   const L = config.limits;
   const q = (sql) => db.prepare(sql);
+  // 짧은 초대 코드는 겹칠 수 있으므로 쓰이지 않은 코드가 나올 때까지 다시 뽑음
+  const inviteCode = () => { for (;;){ const c = rawCode(); if (!q('SELECT 1 FROM orgs WHERE invite_code = ?').get(c)) return c; } };
   const now = () => Date.now();
   // 사람 이름: 한글이 들어 있으면 띄어쓰기를 모두 지움('홍 길동' → '홍길동'), 아니면 여러 칸을 한 칸으로(영문 이름 보존)
   const personName = (v, max = L.nameChars) => { const x = cleanText(v, max); return /[가-힣]/.test(x) ? x.replace(/\s+/g, '') : x; };
@@ -226,7 +228,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   // 초대 코드로 소속 이름 미리 보기 (로그인 필요: 아무나 코드를 대입해 소속 이름을 캐지 못하게)
   r.get('/invite/:code', auth.requireLogin, h(req => {
     if (!limiter.take('invite:' + req.user.id, 30, 600e3)) throw new HttpError(429, '잠시 뒤 다시 시도하십시오.');
-    const org = q('SELECT id, name FROM orgs WHERE invite_code = ?').get(String(req.params.code).toUpperCase());
+    const org = q('SELECT id, name FROM orgs WHERE invite_code = ?').get(normCode(req.params.code));
     if (!org) throw new HttpError(404, '초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.', 'invite');
     const m = membership(org.id, req.user.id);
     return { orgId: org.id, name: org.name, status: m ? m.status : null };
@@ -263,7 +265,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   }
   r.post('/invite/:code/join', auth.requireConsent, h(req => {
     if (!limiter.take('invite:' + req.user.id, 30, 600e3)) throw new HttpError(429, '잠시 뒤 다시 시도하십시오.');
-    const org = q('SELECT * FROM orgs WHERE invite_code = ?').get(String(req.params.code).toUpperCase());
+    const org = q('SELECT * FROM orgs WHERE invite_code = ?').get(normCode(req.params.code));
     if (!org) throw new HttpError(404, '초대 코드가 맞지 않습니다. 치프에게 새 링크를 받으십시오.', 'invite');
     return joinOrg(req, org, { listedOnly: false });
   }));
