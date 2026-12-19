@@ -161,6 +161,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       return { join: vis('#teamBody [data-tm="join"],#teamBody [data-tm="new-org"],#teamBody [data-tm="find-org"]'), leave: vis('#teamBody [data-tm="leave"]'), big: vis('#teamBody .tm-big'), badges: vis('header .badges') }; });
     const next = await chief.locator('#teamBody .tm-next').textContent().catch(() => '');
     log('T5e 쉬운 화면: 구성원은 큰 신청 버튼만 · 치프는 다음 할 일', ux.join === 0 && ux.leave === 0 && ux.big === 1 && ux.badges === 0 && /다음 할 일/.test(next), JSON.stringify({ ux, next }));
+    // 가입 QR코드: 초대 링크(/join/코드)를 담은 QR과 코드·기한
+    await chief.evaluate(() => document.querySelectorAll('#teamBody details.tm-box').forEach(d => d.open = true));
+    await chief.click('#teamBody .tm-invite [data-tm="invite-qr"]'); await chief.waitForSelector('#tmDlg[open] #tmQR svg');
+    const qr = await chief.evaluate(() => ({ svg: !!document.querySelector('#tmQR svg path'), code: document.querySelector('#tmDlg .tm-code b').textContent, inv: team.org.inviteCode, save: !!document.querySelector('#tmDlg [data-tm="save-qr"]') }));
+    const [dlq] = await Promise.all([chief.waitForEvent('download'), chief.click('#tmDlg [data-tm="save-qr"]')]);
+    await chief.click('#tmDlg [data-tm="close-dlg"]');
+    log('T5f 가입 QR코드 창 · 이미지 저장', qr.svg && qr.code === qr.inv && qr.save && /^invite-[A-Z]{2}[0-9]{2}\.png$/.test(dlq.suggestedFilename()), JSON.stringify({ ...qr, file: dlq.suggestedFilename() }));
     await chief.click('#tabs [data-tab="people"]');
     await chief.click('#btnSample'); if (await chief.locator('#askDialog[open]').count()) await answer(chief);
     await settle(chief);
@@ -239,14 +246,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const late = await mem.evaluate(async () => { const r = await fetch(`/api/orgs/${team.orgId}/periods/${team.periodId}/requests/me`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ off: [1], want: [] }) }); return { s: r.status, j: await r.json() }; });
     log('T8 다른 달 결과 거절 · 공개 뒤 제출 불가', wrong.s === 400 && wrong.j.code === 'month' && wrong.j.params && late.s === 400 && late.j.code === 'closed' && !(await mem.locator('#tmDlg[open] #tmNote').count()), JSON.stringify({ wrong: wrong.j.msg, late: late.j.code }));
 
-    // T9 일본어
-    await mem.selectOption('#langSelect', 'ja'); await settle(mem);
+    // T9 영어
+    await mem.selectOption('#langSelect', 'en'); await settle(mem);
     const jaTxt = await mem.evaluate(() => document.querySelector('#teamCard').innerText + ' ' + [...document.querySelectorAll('#teamCard [title],#teamCard [placeholder],#btnTeam')].map(e => (e.title || '') + (e.placeholder || '') + e.textContent).join(' '));
     const hangul = (jaTxt.match(/[가-힣]+/g) || []).filter(w => !/이레지|테스트병원|내과|김치프|학회/.test(w));
     await mem.evaluate(() => { document.querySelector('#teamBody .tm-acct').open = true; });   // 소속 나가기는 [계정·기타] 안
     await tm(mem, 'leave'); await answer(mem);   // 구성원은 나갈 수 있음
     await settle(mem);
-    log('T9 일본어: 팀 영역 한글 없음 · 구성원 나가기', hangul.length === 0 && !(await mem.evaluate(() => team.me.orgs.length)), hangul.join(','));
+    log('T9 영어: 팀 영역 한글 없음 · 구성원 나가기', hangul.length === 0 && !(await mem.evaluate(() => team.me.orgs.length)), hangul.join(','));
 
     // T9b 초대 코드(소문자·'-' 섞어 입력) + 명단 이름 → 승인 없이 바로 구성원
     const code4 = await chief.evaluate(() => team.org.inviteCode);

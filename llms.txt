@@ -1,8 +1,8 @@
 # Duty Roster Generator (당직배정 웹앱)
 
-> Free web app that builds fair monthly on-call (call) schedules — duty rosters, rotas, 당직표 — for doctors, residents and nurses in seconds. No install, no sign-up, no server: all data is processed locally in the browser. Interface in Korean, English, Japanese, Chinese (Simplified), French and Spanish.
+> Free web app that builds fair monthly on-call (call) schedules — duty rosters, rotas, 당직표 — for doctors, residents and nurses in seconds. No install, no sign-up, no server: all data is processed locally in the browser. Interface in Korean and English.
 
-- App: https://onlymarch.net/app/duty/ (language links: ?lang=ko, ?lang=en, ?lang=ja, ?lang=zh, ?lang=fr, ?lang=es)
+- App: https://onlymarch.net/app/duty/ (language links: ?lang=ko, ?lang=en)
 - Source code and full documentation: https://github.com/onlymarch/dutywebapp (MIT License)
 - Contact: onlymarch+dutyweb@gmail.com
 

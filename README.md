@@ -13,7 +13,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 - No install, no sign-up, no server — **your roster never leaves your browser**
 - Preferred / available / unavailable dates and weekdays, rest days after duty, monthly limits, weights
 - Junior staff are automatically paired with a Regular-level backup
-- Interface in English, 한국어, 日本語, 中文, Français and Español
+- Interface in English and 한국어 (Japanese, Chinese, French and Spanish are on hold)
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
@@ -37,10 +37,10 @@ In **② Staff** the default view is a **list**: one line per person (name, leve
 
 ## Languages
 
-Pick a language from the dropdown at the top of the page: **English · 한국어 · 日本語 · 中文 (简体) · Français · Español**.
+Pick a language from the dropdown at the top of the page: **English · 한국어**. Japanese, Chinese (Simplified), French and Spanish are on hold since v1.34.0; their dictionaries are kept in `i18n-held/`.
 
 - The whole interface switches instantly, including tooltips, dialogs, the print sheet and CSV.
-- On first visit the app follows your browser's language (English if it is not one of the six). After that, your choice is remembered in this browser.
+- On first visit the app follows your browser's language (English if it is not Korean). After that, your choice is remembered in this browser.
 - Each language also has its own link, e.g. [`?lang=en`](https://onlymarch.net/app/duty/?lang=en) or [`?lang=ko`](https://onlymarch.net/app/duty/?lang=ko); the address follows the language you pick, so a shared link opens in the same language.
 - Names and other text you type are never translated. Built-in holidays are chosen separately from the language: Korea (default in Korean), United States (default for US browsers) or none (the holiday field starts empty each month).
 
@@ -105,7 +105,7 @@ A separate address for chiefs and members working together: **https://duty.onlym
 2. In **[Members]**, the chief adds members' names — several at once, separated by commas. Optional `[level,weight,monthly max]` after a name sets work conditions (e.g. `Alex Kim[1,1.2,8], Sam Lee[2], Jo Park`). Names can also be imported from the staff list and reordered by dragging the ⠿ handle.
 3. The chief sets per-person **request limits** for day-off and call requests (max days per month) and **weekday limits** (how many weekdays each may pick, 0–7); blank = no limit. The only chief cannot be changed to a member until someone else is made chief.
 4. Members can ask to join in two ways:
-   - **Invite link** or **invite code** from the chief (2 letters + 2 digits, e.g. `AB12`; dashes, spaces and letter case do not matter): sign in and enter a name. Codes and links work for **48 hours**; the chief can make a new one any time with [Make a new code], and [Copy] copies a ready-to-paste message with the link, code and expiry (making a new code first if it has expired). **A name already on the chief's list joins right away, without approval**; other names are added when the chief approves. Ten wrong codes in an hour (per account and per address) lock code entry for an hour.
+   - **Invite link** or **invite code** from the chief (2 letters + 2 digits, e.g. `AB12`; dashes, spaces and letter case do not matter): sign in and enter a name. Codes and links work for **48 hours**; the chief can make a new one any time with [Make a new code], and [Copy] copies a ready-to-paste message with the link, code and expiry (making a new code first if it has expired). **[📱 QR code]** shows a large QR code of the join link (scanning it opens the join screen) and can save one image with the group name, QR code, code and expiry. **A name already on the chief's list joins right away, without approval**; other names are added when the chief approves. Ten wrong codes in an hour (per account and per address) lock code entry for an hour.
    - **[🔍 Find a group to join]** without a link: type part of the group name (2+ characters) and pick it. Here the name must already be on the chief's list. Chiefs can hide a group from search in group settings.
    - Either way, a name already taken by another account is refused.
 5. The chief **approves** each request (not needed when someone joined with an invite code and a name on the list).

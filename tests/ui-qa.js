@@ -316,16 +316,19 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  const attrText=p=>p.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>!e.closest('script,.lang-pick'))
    .flatMap(e=>['title','aria-label','placeholder','data-label','data-edited'].map(a=>e.getAttribute(a)).filter(Boolean)).join('\n'));
  // W0. 첫 실행: 브라우저 언어 감지·저장 / 두 번째 실행: 저장된 언어 우선
- for(const [loc,exp] of [['ko-KR','ko'],['en-US','en'],['ja-JP','ja'],['zh-TW','zh'],['fr-CA','fr'],['es-MX','es'],['de-DE','en']]){
+ for(const [loc,exp] of [['ko-KR','ko'],['en-US','en'],['ja-JP','en'],['zh-TW','en'],['fr-CA','en'],['es-MX','en'],['de-DE','en']]){   // ja·zh·fr·es는 보류(영어로)
   const p=await fresh(b,{locale:loc}); const r=await p.evaluate(()=>[document.documentElement.lang,document.querySelector('#langSelect').value,localStorage.getItem('dfiDuty:lang')]);
   log('W0 첫 실행 '+loc+' → '+exp,r[1]===exp&&r[2]===exp,r.join(' · ')); errsOK(p,'W0'); await p.context().close(); }
- {const p=await fresh(b,{locale:'ja-JP'}); await p.selectOption('#langSelect','fr'); await p.reload(); await p.waitForTimeout(200);
-  const r=await p.evaluate(()=>[document.querySelector('#langSelect').value,document.querySelector('#btnGenerate').textContent]);
-  log('W0 두 번째 실행은 저장값(fr) 우선 (브라우저 ja)',r[0]==='fr'&&!/[가-힣]/.test(r[1]),r.join(' · ')); errsOK(p,'W0'); await p.context().close();}
+ {const p=await fresh(b,{locale:'en-US'}); await p.selectOption('#langSelect','ko'); await p.reload(); await p.waitForTimeout(200);
+  const r=await p.evaluate(()=>[document.querySelector('#langSelect').value,document.querySelector('#btnGenerate').textContent,document.querySelectorAll('#langSelect option').length]);
+  log('W0 두 번째 실행은 저장값(ko) 우선 (브라우저 en) · 언어 선택지 2개',r[0]==='ko'&&/[가-힣]/.test(r[1])&&r[2]===2,r.join(' · '));
+  await p.evaluate(()=>localStorage.setItem('dfiDuty:lang','ja')); await p.reload(); await p.waitForTimeout(200);
+  const h=await p.evaluate(()=>[LANG,localStorage.getItem('dfiDuty:lang')]);
+  log('W0 보류한 언어(ja)가 저장돼 있으면 브라우저 언어(en)로 다시 고름',h[0]==='en'&&h[1]==='en',h.join(' · ')); errsOK(p,'W0'); await p.context().close();}
  // W1. 중국어·일본어 날짜 표기 해석 (12月25日, 25日, 2026年12月25日)
  {const p=await fresh(b); const g=await p.evaluate(()=>['12月25日','25日','2026年12月25日','12月20日~22日','20日-22日'].map(v=>fmtDays(parseDays(v,31).days)));
   log('W1 12月25日·25日 형식',JSON.stringify(g)==='["25","25","25","20~22","20~22"]',JSON.stringify(g)); errsOK(p,'W1'); await p.context().close();}
- for(const L of ['en','ja','zh','fr','es']){
+ for(const L of ['en']){
   const p=await fresh(b); const bad=[]; const chk=(where,s)=>{const h=hangul(s); if(h) bad.push(where+': '+h);};
   await p.selectOption('#langSelect',L); await p.waitForTimeout(100);
   await p.click('#btnSample'); await p.waitForTimeout(300);
@@ -425,7 +428,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  await p.click('#btnGuide'); await p.waitForTimeout(200); await p.mouse.click(5,5); await p.waitForTimeout(150);
  const c3=await p.evaluate(()=>document.querySelector('#guideDialog').open);
  log('Y5 ×·바깥 클릭으로 닫힘',!c2&&!c3,'');
- await p.selectOption('#langSelect','ja'); await p.waitForTimeout(150);
+ await p.selectOption('#langSelect','en'); await p.waitForTimeout(150);
  await p.click('#btnGuide'); await p.waitForTimeout(200);
  const ja=await p.evaluate(()=>[document.querySelector('#btnGuide').textContent,document.querySelector('#guideTitle').textContent,document.querySelector('#guideVideo').getAttribute('src')]);
  log('Y6 다른 언어: 번역·영어 영상',!/[가-힣]/.test(ja[0]+ja[1])&&/guide-en/.test(ja[2]),ja.join(' · '));
@@ -457,7 +460,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  await p.evaluate(()=>localStorage.removeItem('dfiDuty:welcomeDone')); await p.reload(); await p.waitForTimeout(300);
  log('Z7 저장된 명단이 있으면 안내 띠 없음',await p.evaluate(()=>document.querySelector('#welcome').classList.contains('hidden')),'');
  errsOK(p,'Z7'); await p.context().close();}
-{const p=await fresh(b); await p.selectOption('#langSelect','fr'); await p.waitForTimeout(150);
+{const p=await fresh(b); await p.selectOption('#langSelect','en'); await p.waitForTimeout(150);
  const tx=await p.evaluate(()=>document.querySelector('#welcome').textContent+document.querySelector('#btnHelp').title);
  log('Z8 다른 언어: 안내 띠·? 버튼 번역',!/[가-힣]/.test(tx),tx.replace(/\s+/g,' ').trim().slice(0,70));
  errsOK(p,'Z8'); await p.context().close();}
@@ -547,7 +550,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
    const svg=document.querySelector('#runSvg');return {note:(document.querySelector('.run-note')||{}).textContent||'',hollow:svg.querySelectorAll('circle[fill="#fff"]').length,
      dash:svg.querySelectorAll('line[stroke="var(--bad)"][stroke-dasharray]').length,txt:[...svg.querySelectorAll('text[fill="var(--bad)"]')].map(x=>x.textContent)};});
  log('AD2 미배정 안: 빨간 속빈 점·하락 점선·라벨·설명',st.hollow===2&&st.dash===1&&st.txt.length===2&&/미배정/.test(st.note),st.txt.join(' / '));
- await p.selectOption('#langSelect','fr'); await p.waitForTimeout(200);
+ await p.selectOption('#langSelect','en'); await p.waitForTimeout(200);
  const fr=await p.evaluate(()=>document.querySelector('.run-chart').textContent);
  log('AD3 다른 언어: 그래프 라벨·설명 번역',!/[가-힣]/.test(fr),fr.replace(/\s+/g,' ').slice(0,60));
  errsOK(p,'AD'); await p.context().close();}
@@ -577,7 +580,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  log('AE6 이름 누르면 강조·근무일 줄',hl.n>=1&&hl.line,`${hl.n}칸`);
  const after=await q.evaluate(()=>JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)])));
  log('AE7 받는 쪽 저장 데이터 변경 없음',before===after,'');
- await q.selectOption('#langSelect','es'); await q.waitForTimeout(200);
+ await q.selectOption('#langSelect','en'); await q.waitForTimeout(200);
  const es=await q.evaluate(()=>document.querySelector('#sharedView').textContent);
  log('AE8 다른 언어: 공유 화면 번역',!/[가-힣]/.test(es.replace(/김 민 정/g,'')),es.replace(/\s+/g,' ').slice(0,60));
  await q.click('#shExit'); await q.waitForTimeout(500);
@@ -609,7 +612,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  errsOK(p,'AF'); await ctx.close();}
 {const p=await fresh(b); const req=[]; p.on('request',r=>req.push(r.url())); await p.reload(); await p.waitForTimeout(300);
  log('AF5 파일로 열면 통계 요청 없음',!req.some(u=>u.includes('gc.zgo.at'))&&!(await p.$('#gcScript')),'');
- await p.selectOption('#langSelect','zh'); await p.waitForTimeout(150);
+ await p.selectOption('#langSelect','en'); await p.waitForTimeout(150);
  log('AF6 안내 문구 번역',!/[가-힣]/.test(await p.textContent('.stats-note')),(await p.textContent('.stats-note')).replace(/\s+/g,' ').trim().slice(0,40));
  errsOK(p,'AF5'); await p.context().close();}
 
@@ -632,10 +635,10 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  await p.click('#btnIcs'); await p.check('input[name="icsWho"][value="one"]'); await p.selectOption('#icsPerson',String(who)); await p.uncheck('#icsAssist');
  const cnt=await p.textContent('#icsCount'); const dOnly=evs(await get());
  log('AG5 백업 제외 시 정규만',dOnly.every(e=>e.sum.startsWith('[당직]'))&&dOnly.length===R.duty.filter((k,d)=>d>0&&k===who).length,cnt);
- await p.selectOption('#langSelect','fr'); await p.waitForTimeout(150); await p.click('#btnIcs'); await p.waitForTimeout(150);
+ await p.selectOption('#langSelect','en'); await p.waitForTimeout(150); await p.click('#btnIcs'); await p.waitForTimeout(150);
  const fr=(await p.textContent('#icsDialog')).replace(/김,민;정/g,'');
  const frE=evs(await get());
- log('AG6 다른 언어: 대화상자·일정 제목 번역',!/[가-힣]/.test(fr)&&frE.every(e=>/^\[(Garde|Renfort)\] /.test(e.sum)),frE[0].sum);
+ log('AG6 다른 언어: 대화상자·일정 제목 번역',!/[가-힣]/.test(fr)&&frE.every(e=>/^\[(Call|Backup)\] /.test(e.sum)),frE[0].sum);
  // 공유받은 화면: 이름을 누른 사람이 기본 선택
  await p.selectOption('#langSelect','ko'); await p.click('#btnShare'); await p.waitForTimeout(150); const url=await p.inputValue('#shareLink'); await p.click('#shareClose');
  const q=await fresh(b); await q.goto(FILE+url.slice(url.indexOf('#'))); await q.waitForTimeout(400);
@@ -741,13 +744,16 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  log('AI13 한국 사용자 기본값 유지(한국 공휴일·A4·ACGME 끔)',d.c==='KR'&&d.paper==='A4'&&!d.acg,JSON.stringify(d)); errsOK(p,'AI13'); await p.context().close();}
 
 // AJ. v1.27: 검색 노출 — 언어별 주소·canonical·제목, 구조화 데이터, 앱 소개
-{const p=await fresh(b,{locale:'en-US'}); await p.goto(FILE+'?lang=ja'); await p.waitForTimeout(400);
+{const p=await fresh(b,{locale:'ko-KR'}); await p.goto(FILE+'?lang=ja'); await p.waitForTimeout(300);
+ const held=await p.evaluate(()=>({lang:LANG,canon:document.querySelector('link[rel=canonical]').href}));
+ log('AJ0 보류한 언어 주소(?lang=ja)는 무시: 브라우저 언어(ko)·canonical도 ja 아님',held.lang==='ko'&&!/lang=ja/.test(held.canon),JSON.stringify(held));
+ await p.goto(FILE+'?lang=en'); await p.waitForTimeout(400);
  const r=await p.evaluate(()=>({lang:LANG,canon:document.querySelector('link[rel=canonical]').href,title:document.title,
    hl:document.querySelectorAll('link[rel=alternate][hreflang]').length,ld:(()=>{try{return JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent).map(x=>x['@type']).join(',');}catch(e){return 'ERR';}})()}));
- log('AJ1 ?lang=ja: 일본어 화면·canonical·언어별 제목·hreflang 7개',r.lang==='ja'&&/\?lang=ja$/.test(r.canon)&&/当直/.test(r.title)&&r.hl===7,JSON.stringify(r).slice(0,160));
+ log('AJ1 ?lang=en: 영어 화면·canonical·언어별 제목·hreflang 3개',r.lang==='en'&&/\?lang=en$/.test(r.canon)&&!/[가-힣]/.test(r.title)&&r.hl===3,JSON.stringify(r).slice(0,160));
  log('AJ2 구조화 데이터(앱·FAQ·영상 2) 파싱',r.ld==='WebApplication,FAQPage,VideoObject,VideoObject',r.ld);
  const vis=await p.evaluate(()=>{const s=document.querySelector('#aboutApp');s.querySelector('details').open=true;return [s.innerText.includes('Duty Roster Generator'),/[가-힣]/.test(s.innerText),s.querySelector('div[lang=ko]').textContent.length>100];});
- log('AJ3 앱 소개: 일본어 화면에서는 영어만 보이고 한국어는 문서에만 있음',vis[0]&&!vis[1]&&vis[2],JSON.stringify(vis));
+ log('AJ3 앱 소개: 영어 화면에서는 영어만 보이고 한국어는 문서에만 있음',vis[0]&&!vis[1]&&vis[2],JSON.stringify(vis));
  errsOK(p,'AJ'); await p.context().close();}
 
 // ===== AK. v1.30 화면 틀: 탭 · 하단 바 · 명단 목록 · 근무자 창 · 맞바꾸기 모드 (기본 화면으로 검사) =====
@@ -816,11 +822,11 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  const mS=await meas();
  log('AK8 휴대폰: 가로 넘침 없음 · 생성 버튼이 늘 화면 안 · 한 사람 한 줄',!mP.over&&!mM.over&&!mS.over&&genTop&&rowH<=80&&mP.h<2600,JSON.stringify({h:[mP.h,mM.h,mS.h],rowH}));
  log('AK9 휴대폰: 누르는 대상 40px 이상 · 글자 12px 이상 · 창은 아래 시트',!mP.under.length&&!mM.under.length&&!mS.under.length&&!mP.small.length&&!mM.small.length&&!mS.small.length&&sheet[0]===390&&sheet[1]===0,JSON.stringify({u:[mP.under,mM.under,mS.under],s:[mP.small,mM.small,mS.small],sheet}));
- // 일본어: 새 화면에 한글 없음
- await p.selectOption('#langSelect','ja'); await p.waitForTimeout(300); await p.click('#tabs [data-tab="people"]'); await p.click('[data-plopen="0"]');
+ // 영어: 새 화면에 한글 없음
+ await p.selectOption('#langSelect','en'); await p.waitForTimeout(300); await p.click('#tabs [data-tab="people"]'); await p.click('[data-plopen="0"]');
  const ja=await p.evaluate(()=>[...document.querySelectorAll('#tabs,#actbar,#rosterCard .ros-bar,#rosterList,#psDlg,#genSum')].map(e=>e.innerText+' '+[...e.querySelectorAll('[title],[aria-label],[placeholder]')].map(x=>(x.title||'')+(x.getAttribute('aria-label')||'')+(x.placeholder||'')).join(' ')).join(' '));
  const hg=(ja.match(/[가-힣]+/g)||[]);
- log('AK10 일본어: 탭·하단 바·명단 목록·근무자 창에 한글 없음',hg.length===0,hg.slice(0,8).join(','));
+ log('AK10 영어: 탭·하단 바·명단 목록·근무자 창에 한글 없음',hg.length===0,hg.slice(0,8).join(','));
  errsOK(p,'AK'); await p.context().close();}
 
 await b.close();
