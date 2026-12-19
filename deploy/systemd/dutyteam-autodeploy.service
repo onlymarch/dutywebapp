@@ -1,0 +1,9 @@
+# GitHub team-release 가지에 새 번들이 있으면 배포합니다.
+[Unit]
+Description=dutyteam automatic deploy
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dutyteam autodeploy
