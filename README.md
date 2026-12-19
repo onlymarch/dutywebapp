@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.28.1** (2026-12-17)
+Current version: **v1.35.0** (2026-12-19)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -86,10 +86,12 @@ Scored out of 100. If some days are left unassigned, the total is multiplied by 
 | Metric | Points | Calculation |
 |---|---|---|
 | M1 Workload accuracy | 25 | RMSE between expected and actual duties. 25 − RMSE × 8 |
-| M2 Holiday fairness | 25 | SD of holiday duties per person. 25 − SD × 12 |
-| M3 Preference fulfillment | 20 | Preferred dates 8 + preferred weekdays 4 + available dates 4 + avoiding unavailable dates 4 |
-| M4 Spacing regularity | 15 | Mean SD of gaps between duties (people with 3+ duties). 15 − SD × 3 |
+| M2 Holiday fairness | 25 | SD of holiday duties per person, plus consecutive weekends (calls on one weekend and the next). 25 − SD × 12 − (consecutive weekends ÷ people) × 3 |
+| M3 Preference fulfillment | 20 | Preferred dates 8 + preferred weekdays 4 + available dates 4 + avoiding unavailable dates 4. The first three use half the average and half the lowest per-person rate |
+| M4 Spacing regularity | 15 | Mean SD of gaps between duties (people with 3+ duties), plus short gaps (2 days or less between calls, call-rest-call). 15 − SD × 3 − (short gaps ÷ people) × 2 |
 | M5 Weekday variety | 15 | Mean SD of each person's weekday distribution. 15 − SD × 5 |
+
+v1.35.0 added consecutive weekends, short gaps and per-person preference fulfillment. Averages alone hide one person who keeps losing out, and back-to-back weekends and call-rest-call are tiring patterns (Gilad 2026, doi:10.2196/88340 · Gross 2019, doi:10.1007/s10729-018-9452-8). The same roster may score a few points lower than in earlier versions. The engine now also leans slightly away from these two patterns.
 
 Grades: S ≥ 90, A ≥ 80, B ≥ 70, C < 70. Hover (or tap) the ⓘ marks and metric bars to see how each score is calculated and how to improve it.
 

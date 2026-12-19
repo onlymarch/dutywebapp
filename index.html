@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.34.0",
+  "softwareVersion": "1.35.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -1456,7 +1456,7 @@ function precompute(cfg, cal){
     // 작업용 배열: 시도마다 새로 만들지 않고 0으로 되돌려 씀 (가비지 컬렉션 감소)
     w: { count: new Int16Array(n), last: new Int16Array(n), lastAny: new Int16Array(n), lastWasHol: new Uint8Array(n),
          assistCnt: new Int16Array(n), catCnt: new Int16Array(n * 3), dowCnt: new Int16Array(n * 7), rank: new Int8Array(n), base: [], quota: [],
-         usedDay: new Int16Array(n), bases: [[], [], []], prevDuty: [],
+         usedDay: new Int16Array(n), lastWk: new Int16Array(n), bases: [[], [], []], prevDuty: [],
          callDays: Array.from({ length: n }, () => []) } };   // ACGME: 사람별 당직(정규·백업)일 목록
 }
 
@@ -1558,11 +1558,12 @@ function runAttempt(cfg, cal, pre){
   };
 
   // ---- 시도별 상태 (재사용 배열을 초기화) ----
-  const { count, last, lastAny, lastWasHol, assistCnt, catCnt, dowCnt, rank, quota, usedDay, bases, prevDuty } = pre.w;
-  count.fill(0); last.fill(-99); lastAny.fill(-99); lastWasHol.fill(0); assistCnt.fill(0); catCnt.fill(0); dowCnt.fill(0); usedDay.fill(0);
+  const { count, last, lastAny, lastWasHol, assistCnt, catCnt, dowCnt, rank, quota, usedDay, lastWk, bases, prevDuty } = pre.w;
+  count.fill(0); last.fill(-99); lastAny.fill(-99); lastWasHol.fill(0); assistCnt.fill(0); catCnt.fill(0); dowCnt.fill(0); usedDay.fill(0); lastWk.fill(-99);
   prevDuty.length = 0;
   // count: 정규 근무 횟수 · last: 마지막 정규 근무일(-99 = 없음) · lastAny: 마지막 근무일(정규+백업)
   // lastWasHol: 마지막 정규 근무가 휴일 · assistCnt: 백업 횟수 · catCnt[i*3+분류] · dowCnt[i*7+요일]
+  // lastWk[i] = 마지막 주말(토·일) 정규 근무가 속한 주의 토요일 날짜(일요일이면 전날) · -99 = 없음
   // usedDay[i] = 그 사람이 마지막으로 정규·백업을 맡은 날 (같은 날 두 자리를 맡지 않도록) · prevDuty: 전날 정규 당직자들
 
   // duty[d][s] / assist[d][s]: d일 s번째 슬롯의 정규 당직자 / 그 사람이 레벨 4일 때의 백업 (-1 = 없음)
@@ -1619,18 +1620,20 @@ function runAttempt(cfg, cal, pre){
         const r = isWishF[i * S + d] ? 0 : wishDowF[i * 7 + dow] ? 1 : isAvailF[i * S + d] ? 2 : 3;
         rank[i] = r; if (r < minR) minR = r;
       }
-      const cat = catIdx[d];
+      const cat = catIdx[d], wk = dow === 6 ? d : dow === 0 ? d - 1 : 0;   // wk: 이번 주말 묶음(토요일 날짜), 평일 0
       let pick = -1, bestScore = Infinity;
       for (let k = 0; k < cand.length; k++){
         const i = cand[k];
         if (rank[i] !== minR) continue;
-        const sc = catCnt[i * 3 + cat] / wtA[i] + dowCnt[i * 7 + dow] * 2 + Math.random() * 0.1;
+        // 피로 패턴을 조금 피합니다(DFI M2·M4 감점 항목): 당직-휴식-당직(간격 2일 이하), 지난주에 이어 연속 주말
+        const sc = catCnt[i * 3 + cat] / wtA[i] + dowCnt[i * 7 + dow] * 2
+          + (d - last[i] <= 2 ? 0.3 : 0) + (wk && lastWk[i] === wk - 7 ? 0.3 : 0) + Math.random() * 0.1;
         if (sc < bestScore){ bestScore = sc; pick = i; }
       }
 
       // 배정 반영
       count[pick]++; last[pick] = d; lastAny[pick] = d; lastWasHol[pick] = day.isHol ? 1 : 0;
-      catCnt[pick * 3 + cat]++; dowCnt[pick * 7 + dow]++; usedDay[pick] = d;
+      catCnt[pick * 3 + cat]++; dowCnt[pick * 7 + dow]++; usedDay[pick] = d; if (wk) lastWk[pick] = wk;
       dD[sel] = pick;
       if (acgIn) callDays[pick].push(d);
 
@@ -1671,10 +1674,14 @@ function mean(arr){ if (!arr.length) return 0; let s = 0; for (const v of arr) s
  * DFI(Duty Fairness Index, 당직 공정성 지수)를 계산합니다. 100점 만점입니다.
  *
  *   M1 양적 정확도 (25) : 가중치 비례 기대 근무수와 실제 근무수의 RMSE.     25 − RMSE×8
- *   M2 질적 배분성 (25) : 개인별 휴일 근무수의 표준편차.                    25 − SD×12
- *   M3 선호도 충족 (20) : 희망일 8 + 희망요일 4 + 가능일 4 + 제외일 회피 4 (각 반영률 × 배점)
- *   M4 간격 규칙성 (15) : 3회 이상 근무자의 근무 간격 SD 평균.             15 − 평균SD×3
+ *   M2 질적 배분성 (25) : 휴일 근무수 SD + 연속 주말.                      25 − SD×12 − (연속 주말 ÷ 인원)×3
+ *   M3 선호도 충족 (20) : 희망일 8 + 희망요일 4 + 가능일 4 + 제외일 회피 4
+ *                         앞의 셋은 사람별 충족률로 배점 × (0.5×평균 + 0.5×최저). 제외일 회피는 전체 비율
+ *   M4 간격 규칙성 (15) : 근무 간격 SD 평균(3회 이상 근무자) + 짧은 간격.  15 − 평균SD×3 − (간격 2일 이하 ÷ 인원)×2
  *   M5 요일 다양성 (15) : 개인별 7개 요일 근무수 SD 평균.                  15 − 평균SD×5
+ *   연속 주말: 이번 주 토·일과 바로 다음 주 토·일에 모두 정규 근무가 있으면 1회.
+ *   짧은 간격: 정규 근무 사이가 2일 이하(당직-휴식-당직)이면 1회.
+ *   v1.35.0에서 연속 주말·짧은 간격·사람별 선호 충족을 더했습니다(근거: Gilad 2026, Smet 2012, Gross 2019).
  *   각 지표는 0점 아래로 내려가지 않습니다.
  *
  *   총점 = (M1+…+M5) × 배정률(채운 날 ÷ 전체 일수), 소수 첫째 자리 반올림
@@ -1683,7 +1690,8 @@ function mean(arr){ if (!arr.length) return 0; let s = 0; for (const v of arr) s
  * 수동 교체 후 재계산에도 쓰이므로 assist 인자를 받지만, 현재 점수에는 백업 근무를 반영하지 않습니다.
  *
  * 반환 metrics[j] = { key, score, max, vals } — vals는 화면 '세부' 표기용 숫자입니다.
- *   M1 {rmse} · M2 {holSD} · M3 {wish, wishDow, avail, avoid}(각 항목 점수) · M4 {gapAvg} · M5 {dowAvg}
+ *   M1 {rmse} · M2 {holSD, consecWk} · M3 {wish, wishDow, avail, avoid}(각 항목 점수), low{wish, wishDow, avail}(최저 충족률)
+ *   M4 {gapAvg, shortGap} · M5 {dowAvg}
  *   이름·설명 문구는 앱의 metricText()에서 번역해 만듭니다.
  */
 /**
@@ -1739,42 +1747,56 @@ function computeDFI(cfg, cal, duty, assist){
   const rmse = n ? Math.sqrt(se / n) : 0;
   const m1 = Math.max(0, 25 - rmse * 8);
 
-  // ---- M2 질적 배분성: 휴일 근무수의 SD ----
+  // ---- M2 질적 배분성: 휴일 근무수의 SD + 연속 주말 ----
   const holCounts = days.map(a => { let c = 0; for (let k = 0; k < a.length; k++) c += isHol[a[k]]; return c; });
   // 슬롯 그룹이 여럿이면: 그룹마다 휴일 자리를 자격자 수로 나눈 몫과의 차이(RMS). 하나면 이전과 같은 표준편차
   let holSD;
   if (X.single) holSD = sd(holCounts);
   else { let q = 0; for (let i = 0; i < n; i++){ let e = 0; for (let g = 0; g < X.G; g++) if (X.elig[g][i] && X.gN[g]) e += gHol[g] / X.gN[g]; q += (holCounts[i] - e) * (holCounts[i] - e); } holSD = n ? Math.sqrt(q / n) : 0; }
-  const m2 = Math.max(0, 25 - holSD * 12);
+  // 연속 주말: 토·일 정규 근무를 그 주 토요일 날짜로 묶고, 바로 다음 주 묶음에도 근무하면 1회 (Gilad 2026)
+  let consecWk = 0;
+  for (let i = 0; i < n; i++){
+    const a = days[i], wk = [];
+    for (let k = 0; k < a.length; k++){ const w = dowOf[a[k]], s = w === 6 ? a[k] : w === 0 ? a[k] - 1 : 0; if (s && wk.indexOf(s) < 0) wk.push(s); }
+    for (let k = 0; k < wk.length; k++) if (wk.indexOf(wk[k] + 7) >= 0) consecWk++;
+  }
+  const consecPer = n ? consecWk / n : 0;
+  const m2 = Math.max(0, 25 - holSD * 12 - consecPer * 3);
 
-  // ---- M3 선호도 충족률 ----
-  // wT/wH: 희망일 분모/적중, dT/dH: 희망요일, aT/aH: 가능일, vT/vV: 제외일 총수/위반수
-  let wT = 0, wH = 0, dT = 0, dH = 0, aT = 0, aH = 0, vT = 0, vV = 0;
+  // ---- M3 선호도 충족률: 사람마다 충족률을 구하고, 평균과 가장 낮은 사람을 반씩 반영 ----
+  // 전체 합계로만 보면 한 사람이 계속 손해 보는 경우가 가려집니다 (Smet 2012, Gross 2019).
+  // 항목 점수 = 배점 × (0.5 × 평균 충족률 + 0.5 × 최저 충족률). 해당하는 사람이 없으면 만점
+  const rW = [], rD = [], rA = []; let vT = 0, vV = 0;
   for (let i = 0; i < n; i++){
     const p = P[i], q = X.per[i], mine = days[i], wish = q.wish;
     if (wish.length){
       // 희망일이 한도보다 많으면 한도만큼만 분모로 잡습니다 (모두 들어줄 수 없으므로)
       let hit = 0; for (let k = 0; k < wish.length; k++) if (duty[wish[k]].indexOf(i) >= 0) hit++;
       const denom = Math.min(wish.length, p.max);
-      wT += denom; wH += Math.min(hit, denom);
+      if (denom > 0) rW.push(Math.min(hit, denom) / denom);
     }
-    if (q.hasWishDow) for (let k = 0; k < mine.length; k++){ dT++; if (p.wishDow[dowOf[mine[k]]]) dH++; }
-    if (q.hasAvail) for (let k = 0; k < mine.length; k++){ aT++; if (q.ok[mine[k]]) aH++; }   // 희망일도 "가능"으로 인정
+    if (q.hasWishDow && mine.length){ let h = 0; for (let k = 0; k < mine.length; k++) if (p.wishDow[dowOf[mine[k]]]) h++; rD.push(h / mine.length); }
+    if (q.hasAvail && mine.length){ let h = 0; for (let k = 0; k < mine.length; k++) if (q.ok[mine[k]]) h++; rA.push(h / mine.length); }   // 희망일도 "가능"으로 인정
     for (let k = 0; k < q.avoid.length; k++){ vT++; if (duty[q.avoid[k]].indexOf(i) >= 0) vV++; }
   }
-  const ratio = (h, t) => t ? h / t : 1;                // 해당 항목이 없으면 만점
-  const m3parts = { wish: 8 * ratio(wH, wT), wishDow: 4 * ratio(dH, dT), avail: 4 * ratio(aH, aT), avoid: 4 * (vT ? 1 - vV / vT : 1) };
+  const low = r => { let lo = 1; for (let k = 0; k < r.length; k++) if (r[k] < lo) lo = r[k]; return lo; };
+  const fair = r => r.length ? 0.5 * mean(r) + 0.5 * low(r) : 1;
+  const m3parts = { wish: 8 * fair(rW), wishDow: 4 * fair(rD), avail: 4 * fair(rA), avoid: 4 * (vT ? 1 - vV / vT : 1) };
   const m3 = m3parts.wish + m3parts.wishDow + m3parts.avail + m3parts.avoid;
+  const m3low = { wish: low(rW), wishDow: low(rD), avail: low(rA) };   // 가장 낮은 사람의 충족률(0~1)
 
-  // ---- M4 간격 규칙성: 3회 이상 근무자의 근무 간격 SD 평균 ----
-  const gapSDs = [];
+  // ---- M4 간격 규칙성: 3회 이상 근무자의 근무 간격 SD 평균 + 짧은 간격 ----
+  // 짧은 간격: 정규 근무 사이가 2일 이하(당직-휴식-당직)이면 1회 (Gilad 2026의 call-rest-call)
+  const gapSDs = []; let shortGap = 0;
   days.forEach(a => {
+    for (let k = 1; k < a.length; k++) if (a[k] - a[k - 1] <= 2) shortGap++;
     if (a.length < 3) return;
     const g = []; for (let k = 1; k < a.length; k++) g.push(a[k] - a[k - 1]);
     gapSDs.push(sd(g));
   });
   const gapAvg = mean(gapSDs);
-  const m4 = Math.max(0, 15 - gapAvg * 3);
+  const shortPer = n ? shortGap / n : 0;
+  const m4 = Math.max(0, 15 - gapAvg * 3 - shortPer * 2);
 
   // ---- M5 요일 다양성: 개인별 요일 분포 SD 평균 ----
   const dowSDs = [];
@@ -1795,9 +1817,9 @@ function computeDFI(cfg, cal, duty, assist){
     total, grade, coverage,
     metrics: [
       { key: 'M1', score: m1, max: 25, vals: { rmse } },
-      { key: 'M2', score: m2, max: 25, vals: { holSD } },
-      { key: 'M3', score: m3, max: 20, vals: m3parts },
-      { key: 'M4', score: m4, max: 15, vals: { gapAvg } },
+      { key: 'M2', score: m2, max: 25, vals: { holSD, consecWk } },
+      { key: 'M3', score: m3, max: 20, vals: Object.assign({}, m3parts, { low: m3low }) },
+      { key: 'M4', score: m4, max: 15, vals: { gapAvg, shortGap } },
       { key: 'M5', score: m5, max: 15, vals: { dowAvg } }
     ]
   };
@@ -2117,22 +2139,25 @@ en: {
   "기대 근무수(배정일수 × 본인 가중치 ÷ 가중치 합)와 실제 근무수의 차이를 RMSE로 계산합니다. 25 − RMSE × 8.": "RMSE between expected calls (assigned days × own weight ÷ total weight) and actual calls. 25 − RMSE × 8.",
   "질적 배분성": "Holiday fairness",
   "휴일 근무 균등": "Even holiday calls",
-  "부담이 큰 주말·공휴일 근무가 고르게 나뉘었는가": "Whether the heavier weekend and holiday calls were shared evenly",
-  "개인별 휴일(토·일·공휴일) 근무수의 표준편차입니다. 25 − SD × 12.": "Standard deviation of each person's holiday (Sat, Sun, public holiday) calls. 25 − SD × 12.",
+  "부담이 큰 주말·공휴일 근무가 고르게 나뉘고, 한 사람이 주말에 연달아 서지 않았는가": "Whether the heavier weekend and holiday calls were shared evenly and nobody took weekend calls back to back",
+  "개인별 휴일(토·일·공휴일) 근무수의 표준편차와 연속 주말 횟수로 계산합니다. 연속 주말은 이번 주와 다음 주 주말(토·일)에 모두 근무한 경우입니다. 25 − SD × 12 − (연속 주말 ÷ 인원) × 3.": "Uses the standard deviation of each person's holiday (Sat, Sun, public holiday) calls and the number of consecutive weekends. A consecutive weekend means calls on one weekend (Sat or Sun) and again the next weekend. 25 − SD × 12 − (consecutive weekends ÷ people) × 3.",
   "선호도 충족률": "Preference fulfillment",
   "희망·제외 반영": "Preferences & exclusions honored",
   "희망일·희망요일·가능일을 얼마나 반영하고 제외일을 피했는가": "How well preferred dates, preferred weekdays and available dates were honored and unavailable dates avoided",
-  "희망일 8점 + 희망요일 4점 + 가능일 4점 + 제외일 회피 4점의 반영률 합입니다.": "Sum of fulfillment rates: preferred dates 8 pts + preferred weekdays 4 pts + available dates 4 pts + unavailable dates avoided 4 pts.",
+  "희망일 8점 + 희망요일 4점 + 가능일 4점 + 제외일 회피 4점입니다. 앞의 세 항목은 사람마다 반영률을 구해, 평균과 가장 낮은 사람의 반영률을 반씩 씁니다. 한 사람만 계속 손해 보면 점수가 내려갑니다.": "Preferred dates 8 pts + preferred weekdays 4 pts + available dates 4 pts + unavailable dates avoided 4 pts. For the first three, each person's fulfillment rate is computed, and the score uses half the average and half the lowest person's rate. If one person keeps losing out, the score drops.",
   "간격 규칙성": "Spacing regularity",
   "근무 간격 일정": "Even spacing between calls",
-  "한 사람의 당직이 몰리지 않고 일정한 간격으로 배치되었는가": "Whether each person's calls are spread at regular intervals rather than bunched together",
-  "3회 이상 근무한 사람의 근무 간격 표준편차 평균입니다. 15 − 평균 SD × 3.": "Average standard deviation of the gaps between calls for people with 3 or more calls. 15 − mean SD × 3.",
+  "한 사람의 당직이 몰리지 않고 일정한 간격으로 배치되었는가 (당직-휴식-당직 포함)": "Whether each person's calls are spread at regular intervals rather than bunched together (including call-rest-call)",
+  "3회 이상 근무한 사람의 근무 간격 표준편차 평균과 짧은 간격 횟수로 계산합니다. 짧은 간격은 근무 사이가 2일 이하인 경우(당직-휴식-당직)입니다. 15 − 평균 SD × 3 − (짧은 간격 ÷ 인원) × 2.": "Uses the average standard deviation of the gaps between calls (people with 3 or more calls) and the number of short gaps. A short gap means 2 days or less between calls (call-rest-call). 15 − mean SD × 3 − (short gaps ÷ people) × 2.",
   "요일 다양성": "Weekday variety",
   "요일 분산": "Spread across weekdays",
   "한 사람이 특정 요일에만 반복 배정되지 않았는가": "Whether anyone is repeatedly assigned to the same weekday",
   "개인별 7개 요일 근무수 분포의 표준편차 평균입니다. 15 − 평균 SD × 5.": "Average standard deviation of each person's call counts across the 7 weekdays. 15 − mean SD × 5.",
   "RMSE {v}": "RMSE {v}",
   "휴일 SD {v}": "Holiday SD {v}",
+  "연속 주말 {c}회": "Consecutive weekends {c}",
+  "짧은 간격 {c}회": "Short gaps {c}",
+  "가장 낮은 사람 {p}%": "Lowest person {p}%",
   "희망일 {a}/8 · 희망요일 {b}/4 · 가능일 {c}/4 · 제외일 회피 {d}/4": "Preferred dates {a}/8 · Preferred weekdays {b}/4 · Available dates {c}/4 · Unavailable avoided {d}/4",
   "평균 간격 SD {v}": "Mean gap SD {v}",
   "평균 요일 SD {v}": "Mean weekday SD {v}",
@@ -2159,9 +2184,9 @@ en: {
   "백업": "Backup",
   // ── §13-4 DFI 카드·개선 안내·툴팁 ──
   "가중치 대비 실제 근무수 편차가 큽니다. 아래 통계표의 \"차이\" 열에서 많이·적게 배정된 사람을 확인하십시오. 제외일·제외요일·월 최대 한도가 특정 인원의 근무를 막고 있는지 보고 가중치를 조정하십시오.": "Actual calls deviate strongly from the weighted share. Check who got too many or too few in the \"Diff.\" column of the statistics table below. See whether unavailable dates/weekdays or monthly max limits are blocking certain people, and adjust weights.",
-  "휴일 근무가 일부 인원에 쏠렸습니다. 주말 제외요일 설정을 줄이거나 휴일 당직 후 배정 제외일을 줄이면 휴일 배분 후보가 늘어납니다.": "Holiday calls are concentrated on a few people. Reducing weekend unavailable weekdays or the post-call rest days after a holiday call gives more candidates for holidays.",
+  "휴일 근무가 일부 인원에 쏠렸거나 연속 주말 근무가 있습니다. 주말 제외요일 설정을 줄이거나 휴일 당직 후 배정 제외일을 줄이면 휴일 배분 후보가 늘어납니다.": "Holiday calls are concentrated on a few people, or someone has back-to-back weekend calls. Reducing weekend unavailable weekdays or the post-call rest days after a holiday call gives more candidates for holidays.",
   "희망일이 서로 겹치거나 한도보다 많습니다. 사전 점검의 희망일 충돌 항목을 조정하고 가능일 범위를 넓히십시오.": "Preferred dates overlap or exceed the limits. Resolve the preferred-date conflicts listed in the pre-check and widen the available dates.",
-  "개인별 근무 간격이 불규칙합니다. 배정 제외일을 1일씩 늘리거나 다시 생성해 보십시오.": "Call spacing is irregular. Try increasing the post-call rest days by one, or regenerate.",
+  "개인별 근무 간격이 불규칙하거나 당직-휴식-당직이 있습니다. 배정 제외일을 1일씩 늘리거나 다시 생성해 보십시오.": "Call spacing is irregular, or there is a call-rest-call pattern. Try increasing the post-call rest days by one, or regenerate.",
   "근무가 특정 요일에 몰렸습니다. 희망요일·제외요일 지정을 줄이면 요일 분산이 개선됩니다.": "Calls are concentrated on certain weekdays. Using fewer preferred/unavailable weekdays improves the spread.",
   "S 90점 이상(매우 공정)": "S 90 or more (very fair)",
   "A 80점 이상(공정)": "A 80 or more (fair)",
@@ -2389,6 +2414,12 @@ en: {
   "희망일이 겹친 날이 {n}일 있어 일부만 반영되었습니다.": "Preferred dates clash on {n} {n:day|days}, so only some could be honoured.",
   "같은 날 희망자를 조정하십시오(사전 점검에 표시).": "Resolve clashes on the same day (listed in the pre-check).",
   "희망일이 한도보다 많거나 제외 조건과 겹치는 사람: {list}.": "Preferred dates exceed the limit or clash with unavailability for: {list}.",
+  "희망일 반영이 가장 낮은 사람은 {name}({p}%)입니다. 한 사람만 손해 보면 점수가 더 내려갑니다.": "The person with the fewest preferred dates honored is {name} ({p}%). The score drops further when one person keeps losing out.",
+  "그 사람의 희망일이 다른 사람과 겹치는지 확인하고, 겹치면 다른 사람의 희망일을 옮겨 보십시오.": "Check whether that person's preferred dates clash with others', and if so, try moving the other person's dates.",
+  "이번 주와 다음 주 주말에 연달아 근무한 경우가 {c}회 있습니다.": "There are {c} cases of calls on two weekends in a row.",
+  "다시 생성해 보십시오. 주말을 제외요일로 둔 사람이 많거나 인원이 적으면 연속 주말을 피하기 어렵습니다.": "Try regenerating. Back-to-back weekends are hard to avoid when many people exclude weekends or the team is small.",
+  "근무 사이가 2일 이하(당직-휴식-당직)인 경우가 {c}회 있습니다.": "There are {c} cases of 2 days or less between calls (call-rest-call).",
+  "평일 배정 제외일을 2일로 늘리면 없어집니다. 인원이 적은 달은 피하기 어렵습니다.": "Setting weekday rest days to 2 removes them. They are hard to avoid in a month with few people.",
   "희망일을 한도 이내로 줄이고 제외일·제외요일과 겹치지 않게 하십시오.": "Keep preferred dates within the limit and away from unavailable dates/weekdays.",
   "가능일·희망일이 한쪽 기간에 몰려 근무가 붙어서 배정된 사람: {list}.": "Calls bunched because available/preferred dates sit in one part of the month: {list}.",
   "근무 간격이 고르지 않습니다. 가능일·희망일이 한쪽 기간에 몰려 있거나 배정 제외일이 짧으면 근무가 붙어서 배정됩니다.": "Call spacing is uneven — available/preferred dates in one part of the month, or short rest days, make calls bunch up.",
@@ -2994,8 +3025,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.34.0', APP_BUILD = '2026-12-19';
+const APP_VERSION = '1.35.0', APP_BUILD = '2026-12-19';
 const CHANGELOG = [
+  '1.35.0 공정성 점수(DFI) 개선: 연속 주말(M2)·당직-휴식-당직(M4)을 감점하고, 선호 반영(M3)은 사람별 반영률의 평균과 최저를 반씩 반영해 한 사람만 손해 보는 안의 점수를 낮춤. 배정 엔진도 두 패턴을 조금 피함. 원인과 개선 방법에 연속 주말·짧은 간격·희망 반영이 가장 낮은 사람 표시',
   '1.34.0 팀 모드 가입 QR코드(찍으면 가입 화면, 소속 이름·코드·기한을 담은 이미지 저장). 화면 언어를 한국어·영어만 남기고 일본어·중국어·프랑스어·스페인어는 보류(사전은 i18n-held/ 보관, 페이지 크기 약 1.05MB → 0.6MB)',
   '1.33.0 팀 모드 초대 코드: 영문 2자+숫자 2자(예: AB12), 48시간 유효, 틀린 코드는 계정·IP마다 1시간 10번까지, 코드와 명단에 미리 등록된 이름이 맞으면 승인 없이 바로 가입. [복사]는 링크·코드·기한 안내문(기한이 지났으면 새 코드부터)',
   '1.32.1 팀 모드 초대 코드를 6자(ABC-234처럼 3자씩)로 줄이고 크게 표시, [복사]는 단톡방용 안내문(링크+코드)으로, 입력할 때 - 와 소문자 허용. 예전 10자 코드도 계속 쓸 수 있음',
@@ -4825,22 +4857,26 @@ const dayList = days => t('{days}일', { days });
 const METRIC_TEXT = {
   M1: { name: '양적 정확도', short: '가중치 비례 근무량', desc: '각자 가중치에 비례한 몫만큼 근무했는가',
         how: '기대 근무수(배정일수 × 본인 가중치 ÷ 가중치 합)와 실제 근무수의 차이를 RMSE로 계산합니다. 25 − RMSE × 8.' },
-  M2: { name: '질적 배분성', short: '휴일 근무 균등', desc: '부담이 큰 주말·공휴일 근무가 고르게 나뉘었는가',
-        how: '개인별 휴일(토·일·공휴일) 근무수의 표준편차입니다. 25 − SD × 12.' },
+  M2: { name: '질적 배분성', short: '휴일 근무 균등', desc: '부담이 큰 주말·공휴일 근무가 고르게 나뉘고, 한 사람이 주말에 연달아 서지 않았는가',
+        how: '개인별 휴일(토·일·공휴일) 근무수의 표준편차와 연속 주말 횟수로 계산합니다. 연속 주말은 이번 주와 다음 주 주말(토·일)에 모두 근무한 경우입니다. 25 − SD × 12 − (연속 주말 ÷ 인원) × 3.' },
   M3: { name: '선호도 충족률', short: '희망·제외 반영', desc: '희망일·희망요일·가능일을 얼마나 반영하고 제외일을 피했는가',
-        how: '희망일 8점 + 희망요일 4점 + 가능일 4점 + 제외일 회피 4점의 반영률 합입니다.' },
-  M4: { name: '간격 규칙성', short: '근무 간격 일정', desc: '한 사람의 당직이 몰리지 않고 일정한 간격으로 배치되었는가',
-        how: '3회 이상 근무한 사람의 근무 간격 표준편차 평균입니다. 15 − 평균 SD × 3.' },
+        how: '희망일 8점 + 희망요일 4점 + 가능일 4점 + 제외일 회피 4점입니다. 앞의 세 항목은 사람마다 반영률을 구해, 평균과 가장 낮은 사람의 반영률을 반씩 씁니다. 한 사람만 계속 손해 보면 점수가 내려갑니다.' },
+  M4: { name: '간격 규칙성', short: '근무 간격 일정', desc: '한 사람의 당직이 몰리지 않고 일정한 간격으로 배치되었는가 (당직-휴식-당직 포함)',
+        how: '3회 이상 근무한 사람의 근무 간격 표준편차 평균과 짧은 간격 횟수로 계산합니다. 짧은 간격은 근무 사이가 2일 이하인 경우(당직-휴식-당직)입니다. 15 − 평균 SD × 3 − (짧은 간격 ÷ 인원) × 2.' },
   M5: { name: '요일 다양성', short: '요일 분산', desc: '한 사람이 특정 요일에만 반복 배정되지 않았는가',
         how: '개인별 7개 요일 근무수 분포의 표준편차 평균입니다. 15 − 평균 SD × 5.' }
 };
 /** 지표 m(엔진 결과)의 표시 문구 {name, short, desc, how, detail}. DFI 카드·툴팁·안 카드·출력·CSV 공용 */
 function metricText(m){
   const T = METRIC_TEXT[m.key], v = m.vals || {}, f2 = x => (+x || 0).toFixed(2), f1 = x => (+x || 0).toFixed(1);
+  // 연속 주말·짧은 간격·가장 낮은 사람은 v1.35.0부터 있는 값이라, 이전에 저장한 결과에는 표시하지 않습니다
+  const add = (s, x, key, o) => x == null ? s : s + ' · ' + t(key, o);
+  const lo = v.low ? Math.min(v.low.wish, v.low.wishDow, v.low.avail) : null;
   const detail = m.key === 'M1' ? t('RMSE {v}', { v: f2(v.rmse) })
-               : m.key === 'M2' ? t('휴일 SD {v}', { v: f2(v.holSD) })
-               : m.key === 'M3' ? t('희망일 {a}/8 · 희망요일 {b}/4 · 가능일 {c}/4 · 제외일 회피 {d}/4', { a: f1(v.wish), b: f1(v.wishDow), c: f1(v.avail), d: f1(v.avoid) })
-               : m.key === 'M4' ? t('평균 간격 SD {v}', { v: f2(v.gapAvg) })
+               : m.key === 'M2' ? add(t('휴일 SD {v}', { v: f2(v.holSD) }), v.consecWk, '연속 주말 {c}회', { c: v.consecWk })
+               : m.key === 'M3' ? add(t('희망일 {a}/8 · 희망요일 {b}/4 · 가능일 {c}/4 · 제외일 회피 {d}/4', { a: f1(v.wish), b: f1(v.wishDow), c: f1(v.avail), d: f1(v.avoid) }),
+                                      lo, '가장 낮은 사람 {p}%', { p: Math.round((lo || 0) * 100) })
+               : m.key === 'M4' ? add(t('평균 간격 SD {v}', { v: f2(v.gapAvg) }), v.shortGap, '짧은 간격 {c}회', { c: v.shortGap })
                : t('평균 요일 SD {v}', { v: f2(v.dowAvg) });
   return { name: t(T.name), short: t(T.short), desc: t(T.desc), how: t(T.how), detail };
 }
@@ -4972,9 +5008,9 @@ function renderStats(R){
 /** 목표 미달 시 가장 낮은 지표에 대한 수정 안내 (값은 번역 키) */
 const GUIDE = {
   M1: '가중치 대비 실제 근무수 편차가 큽니다. 아래 통계표의 "차이" 열에서 많이·적게 배정된 사람을 확인하십시오. 제외일·제외요일·월 최대 한도가 특정 인원의 근무를 막고 있는지 보고 가중치를 조정하십시오.',
-  M2: '휴일 근무가 일부 인원에 쏠렸습니다. 주말 제외요일 설정을 줄이거나 휴일 당직 후 배정 제외일을 줄이면 휴일 배분 후보가 늘어납니다.',
+  M2: '휴일 근무가 일부 인원에 쏠렸거나 연속 주말 근무가 있습니다. 주말 제외요일 설정을 줄이거나 휴일 당직 후 배정 제외일을 줄이면 휴일 배분 후보가 늘어납니다.',
   M3: '희망일이 서로 겹치거나 한도보다 많습니다. 사전 점검의 희망일 충돌 항목을 조정하고 가능일 범위를 넓히십시오.',
-  M4: '개인별 근무 간격이 불규칙합니다. 배정 제외일을 1일씩 늘리거나 다시 생성해 보십시오.',
+  M4: '개인별 근무 간격이 불규칙하거나 당직-휴식-당직이 있습니다. 배정 제외일을 1일씩 늘리거나 다시 생성해 보십시오.',
   M5: '근무가 특정 요일에 몰렸습니다. 희망요일·제외요일 지정을 줄이면 요일 분산이 개선됩니다.'
 };
 /* 결과에 따라 내용이 바뀌는 툴팁. 키는 HTML의 data-tt 값입니다. 형식은 TIPS와 같습니다({t, items, eff?, note?}).
@@ -5111,6 +5147,9 @@ function diagnose(R){
       if (rest.length) add(t('배정 제외일(평일 {w}일·휴일 {h}일)이 길어 근무가 많은 사람을 다 채우기 어렵습니다: {list}.', { w: cfg.restW, h: cfg.restH, list: listOf(rest, f => f.p.name) }),
                            t('배정 제외일을 1일 줄이십시오.'));
     } else if (x.key === 'M2'){
+      const cw = x.vals && x.vals.consecWk;
+      if (cw) add(t('이번 주와 다음 주 주말에 연달아 근무한 경우가 {c}회 있습니다.', { c: cw }),
+                  t('다시 생성해 보십시오. 주말을 제외요일로 둔 사람이 많거나 인원이 적으면 연속 주말을 피하기 어렵습니다.'));
       const wk = facts.filter(f => f.p.exDow[0] || f.p.exDow[6]).length;
       if (wk) add(t('주말을 제외요일로 둔 사람이 {k}명이라 휴일 근무가 나머지 {r}명에게 몰립니다.', { k: wk, r: n - wk }), t('주말 제외를 줄이고, 근무량 조정은 가중치로 하십시오.'));
       else {
@@ -5123,7 +5162,15 @@ function diagnose(R){
       if (clash) add(t('희망일이 겹친 날이 {n}일 있어 일부만 반영되었습니다.', { n: clash }), t('같은 날 희망자를 조정하십시오(사전 점검에 표시).'));
       const over = P.filter(p => (p.max < 999 && p.wish.length > p.max) || p.wish.some(d => p.avoid.includes(d) || p.exDow[R.cal.days[d].dow]));
       if (over.length) add(t('희망일이 한도보다 많거나 제외 조건과 겹치는 사람: {list}.', { list: listOf(over, p => p.name) }), t('희망일을 한도 이내로 줄이고 제외일·제외요일과 겹치지 않게 하십시오.'));
+      // 사람별 희망일 반영률: 가장 낮은 사람이 점수를 끌어내립니다
+      const rate = P.map((p, i) => { const w = p.wish.filter(d => d >= 1 && d <= N), den = Math.min(w.length, p.max); if (!den) return null;
+        return { p, r: Math.min(den, w.filter(d => R.duty[d].indexOf(i) >= 0).length) / den }; }).filter(Boolean).sort((a, b) => a.r - b.r);
+      if (rate.length > 1 && rate[0].r < 1) add(t('희망일 반영이 가장 낮은 사람은 {name}({p}%)입니다. 한 사람만 손해 보면 점수가 더 내려갑니다.', { name: rate[0].p.name, p: Math.round(rate[0].r * 100) }),
+                                                t('그 사람의 희망일이 다른 사람과 겹치는지 확인하고, 겹치면 다른 사람의 희망일을 옮겨 보십시오.'));
     } else if (x.key === 'M4'){
+      const sg = x.vals && x.vals.shortGap;
+      if (sg) add(t('근무 사이가 2일 이하(당직-휴식-당직)인 경우가 {c}회 있습니다.', { c: sg }),
+                  t('평일 배정 제외일을 2일로 늘리면 없어집니다. 인원이 적은 달은 피하기 어렵습니다.'));
       const span = a => a.length ? Math.max(...a) - Math.min(...a) + 1 : N;
       const narrow = P.filter(p => (p.avail.length && span(p.avail.concat(p.wish)) < N / 2) || (p.wish.length >= 3 && span(p.wish) < N / 3));
       if (narrow.length) add(t('가능일·희망일이 한쪽 기간에 몰려 근무가 붙어서 배정된 사람: {list}.', { list: listOf(narrow, p => p.name) }), t('가능일 범위를 넓히거나 배정 제외일을 1일 늘리십시오.'));
