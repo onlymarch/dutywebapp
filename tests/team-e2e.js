@@ -8,6 +8,7 @@
  *   T4 치프: 승인(명단 이름) → 다음 달 열기
  *   T5 구성원: 휴무·당직 희망 고르고 제출
  *   T6 치프: 제출 현황·확인 표시 → 명단에 반영(없는 이름 추가) → 제외일·희망일 확인
+ *   T6b 근무자 창·목록에 제출 메모, 유일한 치프는 [구성원으로] 없음
  *   T7 치프: 생성 → 확정·공개 → 구성원: 확정 당직표 보기(공유 화면, 내 이름 강조), T7b 링크 복사
  *   T7d 신청 받는 달이 여러 개면 달마다 큰 버튼(중복 정보 없음)
  *   T8 다른 달 결과는 공개 거절 · 마감 뒤 구성원 제출 불가
@@ -163,6 +164,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await settle(chief);
     const t6 = await chief.evaluate(() => { const P = state.people.find(p => p.name === '이레지'); return { y: state.settings.year, m: state.settings.month, avoid: P && P.avoid, wish: P && P.wish, lv: P && [P.level, P.weight, P.max].join('/'), n: state.people.length }; });
     log('T6 확인 표시 → 명단에 반영(없는 이름 추가)', !!checked && t6.y === nm.y && t6.m === nm.m && t6.avoid === '3' && t6.wish === '4, 10' && t6.lv === '2/1.5/7', JSON.stringify(t6));
+
+    // T6b 근무자 목록·근무자 창에 제출 메모 · 유일한 치프는 [구성원으로] 없음 · 신청 한도 이름
+    const t6b = await chief.evaluate(() => { const i = state.people.findIndex(p => p.name === '이레지'); openPS(i);
+      const r = { memo: (document.querySelector('#psDlg .ps-memo') || {}).textContent || '', chip: !!document.querySelector('#rosterList .pl-chip.memo[title="학회"]') }; closePS();
+      const th = [...document.querySelectorAll('#tmPeople th')].map(e => e.textContent).join('|');
+      const roleBtns = [...document.querySelectorAll('#tmPeople [data-tm="role"]')].map(b => b.dataset.role);
+      return { ...r, lim: /휴무 신청 한도/.test(th) && /당직 신청 한도/.test(th), demote: roleBtns.includes('member') }; });
+    log('T6b 제출 메모 표시 · 유일한 치프 보호 · 신청 한도 이름', /학회/.test(t6b.memo) && t6b.chip && t6b.lim && !t6b.demote, JSON.stringify(t6b));
 
     // T7
     const afterApply = await chief.evaluate(() => document.body.dataset.tab);   // 반영 뒤에는 근무자 탭
