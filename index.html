@@ -106,7 +106,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.31.2",
+  "softwareVersion": "1.32.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -744,11 +744,23 @@ dialog.tm-dlg{max-width:min(560px,96vw);width:560px}
 .tm-guide{margin:4px 0 10px;padding-left:20px;font-size:14px}
 .tm-guide li{margin:2px 0}
 .tm-dlg textarea{width:100%;min-height:56px;box-sizing:border-box}
-.tm-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin-bottom:6px}
-.tm-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:3px}
 .tm-names{gap:6px;margin:6px 0}
 .tm-modes{gap:6px;margin-bottom:6px}
-.tm-mode.on{outline:2px solid var(--accent)}
+.tm-mode.on{outline:3px solid var(--accent);outline-offset:1px;font-weight:700}
+.tm-mode.m-off.on{background:#5b6474;border-color:#5b6474;color:#fff}
+.tm-mode.m-want.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.tm-day{position:relative}.tm-day i{position:absolute;right:2px;top:0;font-size:10px;font-style:normal;line-height:1.3}
+.tm-count{font-size:15px;margin:4px 0 8px;color:var(--ink)}
+.tm-dlgfoot{position:sticky;bottom:-1px;background:var(--card,#fff);padding:10px 0 4px;margin-top:6px;gap:8px;border-top:1px solid var(--line)}
+.tm-dlgfoot button{flex:1;padding:12px;font-size:17px}.tm-dlgfoot .primary{flex:2;font-weight:700}
+.tm-now{font-size:16px;font-weight:600}
+.tm-next{border:2px solid var(--warn,#d97706);background:#fff8eb;border-radius:12px;padding:10px 14px;margin:8px 0 12px;font-size:15px}
+.tm-next .row{margin-top:8px}
+.tm-more{margin:0 0 8px}.tm-more>summary{cursor:pointer;color:var(--sub);font-size:14px;padding:6px 0}.tm-more .row{gap:6px;margin-top:4px}
+.tm-table td.tm-nm{white-space:nowrap;font-weight:600}
+.tm-big:not(.primary){background:#fff;color:var(--accent);border:2px solid var(--accent)}
+body.member-home .badges,body.member-home #btnTeam{display:none!important}
+@media (pointer:coarse){#teamCard .tm-mini{min-height:40px;padding:6px 12px;font-size:14px}#teamCard{font-size:16px}}
 .tm-grid{display:grid;grid-template-columns:repeat(7,minmax(34px,48px));gap:3px;margin:6px 0}
 .tm-dh{text-align:center;font-size:12px;color:var(--sub)}
 .tm-dh.sun{color:var(--bad)} .tm-dh.sat{color:var(--accent)}
@@ -763,7 +775,6 @@ dialog.tm-dlg{max-width:min(560px,96vw);width:560px}
 .tm-steps li{margin:6px 0}
 .tm-acct{margin-top:12px}
 .tm-acct>summary{cursor:pointer;color:var(--sub)}
-.tm-foot{margin-top:8px}
 body.shared-mode #teamCard{display:none}
 .tm-my{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--accent-weak)}
 .tm-my-h{font-weight:800;font-size:16px;margin-bottom:8px}
@@ -1897,7 +1908,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 959개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 977개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -2608,13 +2619,12 @@ en: {
   "새 소속 만들기(치프)": "New group (chief)",
   "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "You asked to join '{org}'. Once the chief approves, you can enter your day-off requests here.",
   "신청 취소": "Cancel request",
-  "계정": "Account",
+  "계정·기타": "Account & more",
   "로그인: {p}": "Signed in with: {p}",
   "탈퇴(계정과 신청 삭제)": "Delete account (and requests)",
   "명단 이름: {name}": "Roster name: {name}",
   "신청 받을 달 열기": "Open a month for requests",
-  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "Use [Open a month for requests] to start collecting next month’s day-off requests.",
-  "치프가 아직 신청을 열지 않았습니다.": "The chief has not opened requests yet.",
+  "치프가 아직 신청을 열지 않았습니다. 신청이 열리면 여기에 큰 버튼이 나타납니다.": "The chief has not opened requests yet. A big button will appear here when they do.",
   "소속 나가기": "Leave group",
   "마감일 {d}": "Deadline {d}",
   "확정 당직표 보기": "View final schedule",
@@ -2630,7 +2640,6 @@ en: {
   "제출": "Submit",
   "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "Requests are closed. Tell your chief if anything needs to change.",
   "제출 현황 {a}/{b}명": "Submitted {a}/{b}",
-  "명단 이름": "Roster name",
   "메모": "Note",
   "미제출": "Not submitted",
   "신청 마감": "Close requests",
@@ -2639,7 +2648,7 @@ en: {
   "이 달 삭제": "Delete this month",
   "신청을 명단에 반영": "Apply requests to roster",
   "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "Sets the target month and replaces the unavailable and preferred dates of people with matching roster names.",
-  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Review the pre-check in the app below and press [Generate schedule]. Pick one of the 3 plans and edit by hand if needed.",
+  "사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Review the pre-check and tap [Generate schedule]. Pick one of the 3 plans and edit by hand if needed.",
   "선택한 안을 확정·공개": "Finalize and publish selected plan",
   "현재 공개: 버전 {v} ({who})": "Published: version {v} ({who})",
   "공개 전 초안 버전 {v}": "Unpublished draft version {v}",
@@ -2828,7 +2837,7 @@ en: {
   "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "Apply the {ym} requests to the current roster? The target month becomes {ym}; for people with matching roster names, day-off requests become unavailable dates and weekdays, and call requests become preferred dates and weekdays. These fields are cleared for members who did not submit. Level, weight and monthly max set in the member list are applied too.",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Find a group to join",
-  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "You're not in a group yet. Open the invite link from your chief or use [Find a group to join]. If you're a chief, create a new group.",
+  "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "You have no group yet. Request to join in one of the two ways below.",
   "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "Anyone with the invite link can ask to join. To ask without the link, via [Find a group to join], the person's name must be on the list below. Either way, a chief must approve.",
   "명단에 없음 · 승인하면 추가": "Not on list · added when approved",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "Show this group in [Find a group to join]",
@@ -2894,7 +2903,7 @@ en: {
   // ── v1.31: 요일 신청 · 요일 한도 ──
   "매주 {d}": "every {d}",
   "{n}개까지": "up to {n}",
-  "요일은 매주 그 요일을 뜻합니다. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "A weekday means that day every week. Weekdays you can pick: day off {a} · call {b}",
+  "고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "Weekdays you can pick: day off {a} · call {b}",
   "휴무 요일 한도": "Day-off weekday limit",
   "당직 요일 한도": "Call weekday limit",
   "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "Day-off weekday limit for everyone (count). Blank = no limit",
@@ -2910,6 +2919,26 @@ en: {
   "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "Enter a weekday limit from 0 to 7. Blank = no limit.",
   "매주": "Every week",
   "휴무 희망은 반영되면 그날 배정되지 않습니다. 당직 희망은 최대한 반영하지만 보장되지는 않습니다.": "Day-off requests, once applied, mean you will not be scheduled that day. Call requests are honored as far as possible but are not guaranteed.",
+  "새로고침": "Refresh",
+  "다른 소속 가입·만들기": "Join or create another group",
+  "소속 이름 일부를 입력해 찾습니다": "Search by part of the group name",
+  "치프에게 받은 링크나 코드가 있을 때": "If the chief sent you a link or code",
+  "치프라면": "Chief?",
+  "맨 윗줄 요일을 누르면 매주 그 요일로 신청됩니다.": "Tap a weekday in the top row to request that day every week.",
+  "고른 것: ": "Selected: ",
+  "아직 고른 날이 없습니다. 휴무나 당직 희망이 없으면 그대로 [제출]을 누르십시오.": "Nothing selected yet. If you have no requests, just tap [Submit].",
+  "먼저 구성원 이름을 등록하십시오. 명단에 있는 사람만 [소속 찾아 가입]으로 가입할 수 있습니다.": "First add your members' names. Only people on the list can join via [Find a group].",
+  "가입 승인 대기 {n}명이 있습니다. 아래 [구성원 관리]에서 승인하십시오.": "{n} people are waiting for approval. Approve them under [Members] below.",
+  "신청 받을 달을 여십시오.": "Open a month for requests.",
+  "아직 {n}명이 가입하지 않았습니다. 초대 링크를 단톡방 등에 보내십시오.": "{n} people have not joined yet. Send the invite link to your group chat.",
+  "초대 링크 복사": "Copy invite link",
+  "제출 {a}/{b}명입니다. 모두 내면 [신청 마감]을 누르십시오.": "{a}/{b} submitted. When everyone has, tap [Close requests].",
+  "[신청을 명단에 반영]을 누른 뒤 [③ 당직표]에서 당직표를 만드십시오.": "Tap [Apply requests to roster], then build the schedule in [③ Schedule].",
+  "만든 당직표를 확인하고 [선택한 안을 확정·공개]를 누르십시오.": "Check the schedule, then tap [Finalize & publish selected plan].",
+  "확정·공개했습니다. 구성원이 자기 화면에서 확정 당직표를 볼 수 있습니다.": "Published. Members can now see the final schedule on their screen.",
+  "다음 할 일": "Next step",
+  "당직표 만들러 가기": "Go build the schedule",
+  "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "That deadline has already passed, so members could not submit. Continue anyway?",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -3619,13 +3648,12 @@ ja: {
   "새 소속 만들기(치프)": "新しい所属を作成(チーフ)",
   "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "'{org}'への参加を申請しました。チーフが承認すると、ここで休み希望日を入力できます。",
   "신청 취소": "申請を取り消す",
-  "계정": "アカウント",
+  "계정·기타": "アカウント・その他",
   "로그인: {p}": "ログイン: {p}",
   "탈퇴(계정과 신청 삭제)": "退会(アカウントと申請を削除)",
   "명단 이름: {name}": "名簿の名前: {name}",
   "신청 받을 달 열기": "申請を受け付ける月を開く",
-  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "[申請を受け付ける月を開く]で翌月の休み希望の受付を始めてください。",
-  "치프가 아직 신청을 열지 않았습니다.": "チーフはまだ申請受付を開始していません。",
+  "치프가 아직 신청을 열지 않았습니다. 신청이 열리면 여기에 큰 버튼이 나타납니다.": "チーフはまだ申請を開いていません。開くとここに大きなボタンが表示されます。",
   "소속 나가기": "所属を抜ける",
   "마감일 {d}": "締切 {d}",
   "확정 당직표 보기": "確定当直表を見る",
@@ -3641,7 +3669,6 @@ ja: {
   "제출": "提出",
   "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "申請は締め切られました。変更があればチーフに伝えてください。",
   "제출 현황 {a}/{b}명": "提出状況 {a}/{b}人",
-  "명단 이름": "名簿の名前",
   "메모": "メモ",
   "미제출": "未提出",
   "신청 마감": "申請を締め切る",
@@ -3650,7 +3677,7 @@ ja: {
   "이 달 삭제": "この月を削除",
   "신청을 명단에 반영": "申請を名簿に反映",
   "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "対象年月を合わせ、名簿の名前が同じ人の不可日・希望日を申請内容に置き換えます。",
-  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "下のアプリで事前チェックを確認し[当直表を作成]を押します。3つの案から1つを選び、必要なら手で修正します。",
+  "사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "事前チェックを確認して[当直表を作成]を押します。3案から1つを選び、必要なら手で直します。",
   "선택한 안을 확정·공개": "選んだ案を確定・公開",
   "현재 공개: 버전 {v} ({who})": "公開中: バージョン {v} ({who})",
   "공개 전 초안 버전 {v}": "公開前の下書き バージョン {v}",
@@ -3839,7 +3866,7 @@ ja: {
   "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "{ym}の申請を現在の名簿に反映します。対象年月を{ym}にし、名簿の名前が同じ人の休み希望を不可日・不可曜日に、当直希望を希望日・希望曜日に置き換えます。未提出のメンバーはこれらを空にします。メンバー名簿で決めたレベル・重み・月最大も適用します。続けますか?",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "所属を探して加入",
-  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "まだ所属がありません。チーフから受け取った招待リンクを開くか、[所属を探して加入]で申請してください。チーフなら新しい所属を作成してください。",
+  "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "まだ所属がありません。下の2つのどちらかで参加を申請してください。",
   "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "招待リンクがあれば誰でも加入を申請できます。リンクなしで[所属を探して加入]から申請するには、下の名簿に名前が必要です。どちらの場合もチーフの承認でメンバーになります。",
   "명단에 없음 · 승인하면 추가": "名簿にない · 承認すると追加",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "[所属を探して加入]でこの所属を検索できるようにする",
@@ -3905,7 +3932,7 @@ ja: {
   // ── v1.31: 요일 신청 · 요일 한도 ──
   "매주 {d}": "毎週{d}",
   "{n}개까지": "{n}つまで",
-  "요일은 매주 그 요일을 뜻합니다. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "曜日は毎週その曜日を意味します。選べる曜日: 休み希望 {a} · 当直希望 {b}",
+  "고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "選べる曜日: 休み希望 {a} · 当直希望 {b}",
   "휴무 요일 한도": "休み曜日の上限",
   "당직 요일 한도": "当直曜日の上限",
   "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "全員の休み曜日の上限(個)。空欄なら制限なし",
@@ -3921,6 +3948,26 @@ ja: {
   "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "曜日の上限は0〜7の数字で入力してください。空欄なら制限なし。",
   "매주": "毎週",
   "휴무 희망은 반영되면 그날 배정되지 않습니다. 당직 희망은 최대한 반영하지만 보장되지는 않습니다.": "休み希望は反映されるとその日は割り当てられません。当直希望はできるだけ反映しますが、保証はされません。",
+  "새로고침": "再読み込み",
+  "다른 소속 가입·만들기": "他の所属に参加・作成",
+  "소속 이름 일부를 입력해 찾습니다": "所属名の一部を入力して探します",
+  "치프에게 받은 링크나 코드가 있을 때": "チーフからリンクかコードをもらったとき",
+  "치프라면": "チーフなら",
+  "맨 윗줄 요일을 누르면 매주 그 요일로 신청됩니다.": "一番上の曜日を押すと毎週その曜日で申請されます。",
+  "고른 것: ": "選んだもの: ",
+  "아직 고른 날이 없습니다. 휴무나 당직 희망이 없으면 그대로 [제출]을 누르십시오.": "まだ何も選んでいません。希望がなければそのまま[提出]を押してください。",
+  "먼저 구성원 이름을 등록하십시오. 명단에 있는 사람만 [소속 찾아 가입]으로 가입할 수 있습니다.": "まずメンバーの名前を登録してください。名簿にある人だけが[所属を探して参加]で参加できます。",
+  "가입 승인 대기 {n}명이 있습니다. 아래 [구성원 관리]에서 승인하십시오.": "参加承認待ちが{n}人います。下の[メンバー管理]で承認してください。",
+  "신청 받을 달을 여십시오.": "申請を受ける月を開いてください。",
+  "아직 {n}명이 가입하지 않았습니다. 초대 링크를 단톡방 등에 보내십시오.": "まだ{n}人が参加していません。招待リンクをグループチャットなどに送ってください。",
+  "초대 링크 복사": "招待リンクをコピー",
+  "제출 {a}/{b}명입니다. 모두 내면 [신청 마감]을 누르십시오.": "提出 {a}/{b}人です。全員出したら[申請締切]を押してください。",
+  "[신청을 명단에 반영]을 누른 뒤 [③ 당직표]에서 당직표를 만드십시오.": "[申請を名簿に反映]を押してから[③ 当直表]で当直表を作ってください。",
+  "만든 당직표를 확인하고 [선택한 안을 확정·공개]를 누르십시오.": "作った当直表を確認し、[選んだ案を確定・公開]を押してください。",
+  "확정·공개했습니다. 구성원이 자기 화면에서 확정 당직표를 볼 수 있습니다.": "確定・公開しました。メンバーは自分の画面で確定当直表を見られます。",
+  "다음 할 일": "次にすること",
+  "당직표 만들러 가기": "当直表を作りに行く",
+  "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "締切日はすでに過ぎています。このまま開くとメンバーは申請できません。続けますか?",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -4630,13 +4677,12 @@ zh: {
   "새 소속 만들기(치프)": "新建所属(总住院医)",
   "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "已申请加入“{org}”。总住院医批准后即可在此填写休息申请。",
   "신청 취소": "取消申请",
-  "계정": "账号",
+  "계정·기타": "账户·其他",
   "로그인: {p}": "登录方式: {p}",
   "탈퇴(계정과 신청 삭제)": "注销(删除账号及申请)",
   "명단 이름: {name}": "名单姓名: {name}",
   "신청 받을 달 열기": "开放申请月份",
-  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "点击[开放申请月份]开始收集下月休息申请。",
-  "치프가 아직 신청을 열지 않았습니다.": "总住院医尚未开放申请。",
+  "치프가 아직 신청을 열지 않았습니다. 신청이 열리면 여기에 큰 버튼이 나타납니다.": "总住院医尚未开放申请。开放后这里会出现一个大按钮。",
   "소속 나가기": "退出所属",
   "마감일 {d}": "截止 {d}",
   "확정 당직표 보기": "查看确定值班表",
@@ -4652,7 +4698,6 @@ zh: {
   "제출": "提交",
   "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "申请已截止。如需修改请告知总住院医。",
   "제출 현황 {a}/{b}명": "提交情况 {a}/{b} 人",
-  "명단 이름": "名单姓名",
   "메모": "备注",
   "미제출": "未提交",
   "신청 마감": "截止申请",
@@ -4661,7 +4706,7 @@ zh: {
   "이 달 삭제": "删除此月",
   "신청을 명단에 반영": "将申请应用到名单",
   "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "设置目标年月，并用申请内容替换名单中同名人员的不可排日和希望日。",
-  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "在下方应用中查看预检查并点击[生成值班表]。从 3 个方案中选一个，必要时手动修改。",
+  "사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "查看预检查后点[生成值班表]。从3个方案中选一个，必要时手动修改。",
   "선택한 안을 확정·공개": "确定并公开所选方案",
   "현재 공개: 버전 {v} ({who})": "当前公开: 版本 {v} ({who})",
   "공개 전 초안 버전 {v}": "未公开草稿 版本 {v}",
@@ -4850,7 +4895,7 @@ zh: {
   "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "将{ym}的申请反映到当前名单。目标年月设为{ym}，同名人员的休息希望改为不可排日期和星期，值班希望改为希望日期和星期。未提交的成员这些项清空。成员名单中设置的级别、权重、每月上限也会应用。继续吗?",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "查找所属并加入",
-  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "您还没有所属。请打开总住院医发来的邀请链接，或用[查找所属并加入]申请。如果您是总住院医，请新建所属。",
+  "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "还没有所属。请用下面两种方式之一申请加入。",
   "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "持有邀请链接的人都可申请加入。若不用链接、通过[查找所属并加入]申请，下方名单中必须有其姓名。无论哪种方式，都需总住院医批准。",
   "명단에 없음 · 승인하면 추가": "不在名单 · 批准后添加",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "允许在[查找所属并加入]中搜索到此所属",
@@ -4916,7 +4961,7 @@ zh: {
   // ── v1.31: 요일 신청 · 요일 한도 ──
   "매주 {d}": "每周{d}",
   "{n}개까지": "最多{n}个",
-  "요일은 매주 그 요일을 뜻합니다. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "星期表示每周的那一天。可选星期: 休息希望 {a} · 值班希望 {b}",
+  "고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "可选星期: 休息希望 {a} · 值班希望 {b}",
   "휴무 요일 한도": "休息星期上限",
   "당직 요일 한도": "值班星期上限",
   "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "所有成员的休息星期上限(个)。留空表示不限",
@@ -4932,6 +4977,26 @@ zh: {
   "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "星期上限请输入0~7的数字。留空表示不限。",
   "매주": "每周",
   "휴무 희망은 반영되면 그날 배정되지 않습니다. 당직 희망은 최대한 반영하지만 보장되지는 않습니다.": "休息希望一经反映，当天不会被安排。值班希望会尽量满足，但不保证。",
+  "새로고침": "刷新",
+  "다른 소속 가입·만들기": "加入或创建其他所属",
+  "소속 이름 일부를 입력해 찾습니다": "输入所属名称的一部分进行查找",
+  "치프에게 받은 링크나 코드가 있을 때": "如果总住院医给了您链接或代码",
+  "치프라면": "如果您是总住院医",
+  "맨 윗줄 요일을 누르면 매주 그 요일로 신청됩니다.": "点最上面一行的星期，即申请每周的那一天。",
+  "고른 것: ": "已选: ",
+  "아직 고른 날이 없습니다. 휴무나 당직 희망이 없으면 그대로 [제출]을 누르십시오.": "还没有选择。如果没有希望，直接点[提交]。",
+  "먼저 구성원 이름을 등록하십시오. 명단에 있는 사람만 [소속 찾아 가입]으로 가입할 수 있습니다.": "请先登记成员姓名。只有名单中的人才能通过[查找所属加入]加入。",
+  "가입 승인 대기 {n}명이 있습니다. 아래 [구성원 관리]에서 승인하십시오.": "有{n}人等待批准。请在下方[成员管理]中批准。",
+  "신청 받을 달을 여십시오.": "请开放接受申请的月份。",
+  "아직 {n}명이 가입하지 않았습니다. 초대 링크를 단톡방 등에 보내십시오.": "还有{n}人未加入。请把邀请链接发到群聊等处。",
+  "초대 링크 복사": "复制邀请链接",
+  "제출 {a}/{b}명입니다. 모두 내면 [신청 마감]을 누르십시오.": "已提交 {a}/{b}人。全部提交后请点[截止申请]。",
+  "[신청을 명단에 반영]을 누른 뒤 [③ 당직표]에서 당직표를 만드십시오.": "点[将申请反映到名单]后，在[③ 值班表]中生成值班表。",
+  "만든 당직표를 확인하고 [선택한 안을 확정·공개]를 누르십시오.": "确认生成的值班表后，点[确定并公开所选方案]。",
+  "확정·공개했습니다. 구성원이 자기 화면에서 확정 당직표를 볼 수 있습니다.": "已确定并公开。成员可在自己的页面查看确定的值班表。",
+  "다음 할 일": "下一步",
+  "당직표 만들러 가기": "去生成值班表",
+  "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "截止日期已过。这样开放的话成员将无法申请。继续吗？",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -5641,13 +5706,12 @@ fr: {
   "새 소속 만들기(치프)": "Nouveau groupe (chef)",
   "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "Demande d’adhésion à « {org} » envoyée. Une fois approuvée par le chef, vous pourrez saisir vos demandes de repos ici.",
   "신청 취소": "Annuler la demande",
-  "계정": "Compte",
+  "계정·기타": "Compte et plus",
   "로그인: {p}": "Connecté via : {p}",
   "탈퇴(계정과 신청 삭제)": "Supprimer le compte (et les demandes)",
   "명단 이름: {name}": "Nom dans la liste : {name}",
   "신청 받을 달 열기": "Ouvrir un mois aux demandes",
-  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "Utilisez [Ouvrir un mois aux demandes] pour recueillir les demandes de repos du mois suivant.",
-  "치프가 아직 신청을 열지 않았습니다.": "Le chef n’a pas encore ouvert les demandes.",
+  "치프가 아직 신청을 열지 않았습니다. 신청이 열리면 여기에 큰 버튼이 나타납니다.": "Le chef n'a pas encore ouvert les demandes. Un grand bouton apparaîtra ici à l'ouverture.",
   "소속 나가기": "Quitter le groupe",
   "마감일 {d}": "Date limite {d}",
   "확정 당직표 보기": "Voir le planning validé",
@@ -5663,7 +5727,6 @@ fr: {
   "제출": "Envoyer",
   "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "Les demandes sont closes. Prévenez le chef pour toute modification.",
   "제출 현황 {a}/{b}명": "Envois {a}/{b}",
-  "명단 이름": "Nom dans la liste",
   "메모": "Note",
   "미제출": "Non envoyé",
   "신청 마감": "Clore les demandes",
@@ -5672,7 +5735,7 @@ fr: {
   "이 달 삭제": "Supprimer ce mois",
   "신청을 명단에 반영": "Appliquer les demandes à la liste",
   "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "Règle le mois cible et remplace les dates indisponibles et souhaitées des personnes dont le nom correspond.",
-  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Vérifiez la pré-vérification dans l’app ci-dessous et cliquez sur [Générer le tableau]. Choisissez l’un des 3 plans et modifiez-le au besoin.",
+  "사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Vérifiez la pré-vérification et appuyez sur [Générer le planning]. Choisissez l'un des 3 plans et modifiez-le à la main si besoin.",
   "선택한 안을 확정·공개": "Valider et publier le plan choisi",
   "현재 공개: 버전 {v} ({who})": "Publié : version {v} ({who})",
   "공개 전 초안 버전 {v}": "Brouillon non publié, version {v}",
@@ -5861,7 +5924,7 @@ fr: {
   "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "Appliquer les demandes de {ym} à la liste actuelle ? Le mois cible devient {ym} ; pour les noms correspondants, les repos demandés deviennent jours et jours de semaine indisponibles, et les gardes souhaitées deviennent jours et jours de semaine préférés. Ces champs sont vidés pour ceux qui n'ont rien envoyé. Le niveau, le poids et le maximum mensuel de la liste des membres sont aussi appliqués.",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Trouver un groupe",
-  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "Vous n'avez pas encore de groupe. Ouvrez le lien d'invitation du chef ou utilisez [Trouver un groupe]. Si vous êtes chef, créez un groupe.",
+  "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "Vous n'avez pas encore de groupe. Demandez à rejoindre de l'une des deux façons ci-dessous.",
   "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "Toute personne ayant le lien peut demander à rejoindre. Sans le lien, via [Trouver un groupe], son nom doit figurer dans la liste ci-dessous. Dans tous les cas, un chef doit approuver.",
   "명단에 없음 · 승인하면 추가": "Hors liste · ajouté à l'approbation",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "Afficher ce groupe dans [Trouver un groupe]",
@@ -5927,7 +5990,7 @@ fr: {
   // ── v1.31: 요일 신청 · 요일 한도 ──
   "매주 {d}": "chaque {d}",
   "{n}개까지": "jusqu'à {n}",
-  "요일은 매주 그 요일을 뜻합니다. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "Un jour de la semaine vaut pour chaque semaine. Jours possibles : repos {a} · garde {b}",
+  "고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "Jours de la semaine possibles : repos {a} · garde {b}",
   "휴무 요일 한도": "Limite jours de repos",
   "당직 요일 한도": "Limite jours de garde",
   "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "Limite de jours de repos pour tous (nombre). Vide = sans limite",
@@ -5943,6 +6006,26 @@ fr: {
   "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "Saisissez une limite de 0 à 7. Vide = sans limite.",
   "매주": "Chaque semaine",
   "휴무 희망은 반영되면 그날 배정되지 않습니다. 당직 희망은 최대한 반영하지만 보장되지는 않습니다.": "Une fois appliqué, un repos demandé signifie aucune garde ce jour-là. Les gardes souhaitées sont respectées autant que possible, sans garantie.",
+  "새로고침": "Actualiser",
+  "다른 소속 가입·만들기": "Rejoindre ou créer un autre groupe",
+  "소속 이름 일부를 입력해 찾습니다": "Cherchez avec une partie du nom du groupe",
+  "치프에게 받은 링크나 코드가 있을 때": "Si le chef vous a envoyé un lien ou un code",
+  "치프라면": "Vous êtes chef ?",
+  "맨 윗줄 요일을 누르면 매주 그 요일로 신청됩니다.": "Touchez un jour dans la ligne du haut pour le demander chaque semaine.",
+  "고른 것: ": "Sélection : ",
+  "아직 고른 날이 없습니다. 휴무나 당직 희망이 없으면 그대로 [제출]을 누르십시오.": "Rien de sélectionné. Si vous n'avez aucune demande, appuyez simplement sur [Envoyer].",
+  "먼저 구성원 이름을 등록하십시오. 명단에 있는 사람만 [소속 찾아 가입]으로 가입할 수 있습니다.": "Ajoutez d'abord les noms des membres. Seules les personnes de la liste peuvent rejoindre via [Trouver un groupe].",
+  "가입 승인 대기 {n}명이 있습니다. 아래 [구성원 관리]에서 승인하십시오.": "{n} personne(s) attendent une approbation. Approuvez-les dans [Membres] ci-dessous.",
+  "신청 받을 달을 여십시오.": "Ouvrez un mois aux demandes.",
+  "아직 {n}명이 가입하지 않았습니다. 초대 링크를 단톡방 등에 보내십시오.": "{n} personne(s) n'ont pas encore rejoint. Envoyez le lien d'invitation dans votre discussion de groupe.",
+  "초대 링크 복사": "Copier le lien d'invitation",
+  "제출 {a}/{b}명입니다. 모두 내면 [신청 마감]을 누르십시오.": "{a}/{b} envoyé(s). Quand tout le monde l'a fait, appuyez sur [Clore les demandes].",
+  "[신청을 명단에 반영]을 누른 뒤 [③ 당직표]에서 당직표를 만드십시오.": "Appuyez sur [Appliquer les demandes], puis créez le planning dans [③ Planning].",
+  "만든 당직표를 확인하고 [선택한 안을 확정·공개]를 누르십시오.": "Vérifiez le planning, puis appuyez sur [Valider et publier].",
+  "확정·공개했습니다. 구성원이 자기 화면에서 확정 당직표를 볼 수 있습니다.": "Publié. Les membres voient maintenant le planning final sur leur écran.",
+  "다음 할 일": "Étape suivante",
+  "당직표 만들러 가기": "Créer le planning",
+  "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "Cette date limite est déjà passée : les membres ne pourront pas envoyer. Continuer ?",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -6652,13 +6735,12 @@ es: {
   "새 소속 만들기(치프)": "Nuevo grupo (jefe)",
   "'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.": "Ha solicitado unirse a '{org}'. Cuando el jefe lo apruebe podrá indicar aquí sus días de descanso.",
   "신청 취소": "Cancelar solicitud",
-  "계정": "Cuenta",
+  "계정·기타": "Cuenta y más",
   "로그인: {p}": "Sesión con: {p}",
   "탈퇴(계정과 신청 삭제)": "Eliminar cuenta (y solicitudes)",
   "명단 이름: {name}": "Nombre en la lista: {name}",
   "신청 받을 달 열기": "Abrir un mes a solicitudes",
-  "[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.": "Use [Abrir un mes a solicitudes] para empezar a recoger los descansos del mes siguiente.",
-  "치프가 아직 신청을 열지 않았습니다.": "El jefe aún no ha abierto las solicitudes.",
+  "치프가 아직 신청을 열지 않았습니다. 신청이 열리면 여기에 큰 버튼이 나타납니다.": "El jefe aún no ha abierto las solicitudes. Cuando lo haga, aparecerá aquí un botón grande.",
   "소속 나가기": "Salir del grupo",
   "마감일 {d}": "Plazo {d}",
   "확정 당직표 보기": "Ver cuadrante final",
@@ -6674,7 +6756,6 @@ es: {
   "제출": "Enviar",
   "신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.": "Las solicitudes están cerradas. Avise a su jefe si necesita cambios.",
   "제출 현황 {a}/{b}명": "Enviados {a}/{b}",
-  "명단 이름": "Nombre en la lista",
   "메모": "Nota",
   "미제출": "No enviado",
   "신청 마감": "Cerrar solicitudes",
@@ -6683,7 +6764,7 @@ es: {
   "이 달 삭제": "Eliminar este mes",
   "신청을 명단에 반영": "Aplicar solicitudes a la lista",
   "대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.": "Ajusta el mes objetivo y sustituye las fechas no disponibles y preferidas de las personas con el mismo nombre.",
-  "아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Revise la comprobación previa en la app de abajo y pulse [Generar cuadrante]. Elija uno de los 3 planes y edítelo si hace falta.",
+  "사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.": "Revise la comprobación previa y pulse [Generar cuadrante]. Elija uno de los 3 planes y edítelo a mano si hace falta.",
   "선택한 안을 확정·공개": "Confirmar y publicar el plan elegido",
   "현재 공개: 버전 {v} ({who})": "Publicado: versión {v} ({who})",
   "공개 전 초안 버전 {v}": "Borrador sin publicar, versión {v}",
@@ -6872,7 +6953,7 @@ es: {
   "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "¿Aplicar las solicitudes de {ym} a la lista actual? El mes objetivo pasa a {ym}; para los nombres coincidentes, los días libres solicitados pasan a fechas y días de la semana no disponibles, y las guardias deseadas a fechas y días preferidos. Estos campos se vacían para quien no envió nada. También se aplican el nivel, el peso y el máximo mensual de la lista de miembros.",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Buscar un grupo",
-  "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "Aún no pertenece a ningún grupo. Abra el enlace de invitación del jefe o use [Buscar un grupo]. Si es jefe, cree un grupo.",
+  "아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.": "Aún no tiene grupo. Solicite unirse de una de las dos formas siguientes.",
   "초대 링크로는 누구나 가입을 신청할 수 있습니다. 초대 링크 없이 [소속 찾아 가입]으로 신청하려면 아래 명단에 이름이 있어야 합니다. 어느 쪽이든 치프가 승인해야 구성원이 됩니다.": "Cualquiera con el enlace puede solicitar unirse. Sin enlace, mediante [Buscar un grupo], su nombre debe estar en la lista. En ambos casos, un jefe debe aprobar.",
   "명단에 없음 · 승인하면 추가": "No está en la lista · se añade al aprobar",
   "[소속 찾아 가입]에서 이 소속이 검색되게 함": "Mostrar este grupo en [Buscar un grupo]",
@@ -6938,7 +7019,7 @@ es: {
   // ── v1.31: 요일 신청 · 요일 한도 ──
   "매주 {d}": "cada {d}",
   "{n}개까지": "hasta {n}",
-  "요일은 매주 그 요일을 뜻합니다. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "Un día de la semana vale para todas las semanas. Días posibles: libre {a} · guardia {b}",
+  "고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "Días de la semana posibles: libre {a} · guardia {b}",
   "휴무 요일 한도": "Límite días libres",
   "당직 요일 한도": "Límite días de guardia",
   "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "Límite de días libres para todos (número). En blanco = sin límite",
@@ -6954,6 +7035,26 @@ es: {
   "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "Escriba un límite de 0 a 7. En blanco = sin límite.",
   "매주": "Cada semana",
   "휴무 희망은 반영되면 그날 배정되지 않습니다. 당직 희망은 최대한 반영하지만 보장되지는 않습니다.": "Una vez aplicado, un día libre solicitado significa que no tendrá guardia ese día. Las guardias deseadas se respetan en lo posible, sin garantía.",
+  "새로고침": "Actualizar",
+  "다른 소속 가입·만들기": "Unirse o crear otro grupo",
+  "소속 이름 일부를 입력해 찾습니다": "Busque con parte del nombre del grupo",
+  "치프에게 받은 링크나 코드가 있을 때": "Si el jefe le envió un enlace o código",
+  "치프라면": "¿Es jefe?",
+  "맨 윗줄 요일을 누르면 매주 그 요일로 신청됩니다.": "Pulse un día en la fila superior para pedirlo todas las semanas.",
+  "고른 것: ": "Seleccionado: ",
+  "아직 고른 날이 없습니다. 휴무나 당직 희망이 없으면 그대로 [제출]을 누르십시오.": "Aún no ha elegido nada. Si no tiene peticiones, pulse [Enviar].",
+  "먼저 구성원 이름을 등록하십시오. 명단에 있는 사람만 [소속 찾아 가입]으로 가입할 수 있습니다.": "Primero añada los nombres de los miembros. Solo quienes estén en la lista pueden unirse con [Buscar grupo].",
+  "가입 승인 대기 {n}명이 있습니다. 아래 [구성원 관리]에서 승인하십시오.": "{n} personas esperan aprobación. Apruébelas en [Miembros] abajo.",
+  "신청 받을 달을 여십시오.": "Abra un mes para solicitudes.",
+  "아직 {n}명이 가입하지 않았습니다. 초대 링크를 단톡방 등에 보내십시오.": "{n} personas aún no se han unido. Envíe el enlace de invitación al chat del grupo.",
+  "초대 링크 복사": "Copiar enlace de invitación",
+  "제출 {a}/{b}명입니다. 모두 내면 [신청 마감]을 누르십시오.": "{a}/{b} enviadas. Cuando todos lo hayan hecho, pulse [Cerrar solicitudes].",
+  "[신청을 명단에 반영]을 누른 뒤 [③ 당직표]에서 당직표를 만드십시오.": "Pulse [Aplicar solicitudes] y cree el cuadrante en [③ Cuadrante].",
+  "만든 당직표를 확인하고 [선택한 안을 확정·공개]를 누르십시오.": "Revise el cuadrante y pulse [Confirmar y publicar].",
+  "확정·공개했습니다. 구성원이 자기 화면에서 확정 당직표를 볼 수 있습니다.": "Publicado. Los miembros ya pueden ver el cuadrante final en su pantalla.",
+  "다음 할 일": "Siguiente paso",
+  "당직표 만들러 가기": "Ir a crear el cuadrante",
+  "마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?": "Esa fecha límite ya pasó y los miembros no podrán enviar. ¿Continuar?",
 }
 };
 </script>
@@ -6998,8 +7099,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.31.2', APP_BUILD = '2026-12-19';
+const APP_VERSION = '1.32.0', APP_BUILD = '2026-12-19';
 const CHANGELOG = [
+  '1.32.0 팀 모드 쉬운 화면: 구성원은 큰 신청 버튼 중심(가입·나가기는 접음), 신청 창은 안내 3줄·고른 모드 색 표시·날짜에 🌙/⭐ 표시·화면 아래 큰 [제출] 고정, 치프에게 [다음 할 일] 한 줄, 신청 표 이름 칸 정리, 지난 마감일 기본값 방지',
   '1.31.2 팀 모드 신청 창 안내: 휴무 희망은 반영되면 그날 배정되지 않고, 당직 희망은 최대한 반영하지만 보장되지 않음을 굵게 표시',
   '1.31.1 팀 모드 신청 창: 요일을 한 줄로 합쳐 달력 머리줄(일~토)을 그대로 요일 버튼으로 씀(날짜 열과 맞음). 위에서 고른 [휴무 희망]·[당직 희망]·[지우기]가 날짜와 요일에 똑같이 적용됨',
   '1.31.0 팀 모드: 신청 창에서 휴무 희망 요일·당직 희망 요일도 고름(같은 요일은 한쪽만), 치프가 사람별 요일 한도(휴무·당직, 0~7개)를 정함, [신청을 명단에 반영]하면 제외요일·희망요일로 들어감. 휴무·당직 한도를 "신청 한도"로 이름 바꿈, 유일한 치프는 구성원으로 바꿀 수 없음(다른 치프를 먼저 지정), 근무자 창과 목록에 구성원이 제출한 메모 표시',
@@ -7172,6 +7274,8 @@ const fmtYM = (y, m) => new Date(y, m - 1, 1).toLocaleDateString(LOCALE[LANG], {
 const fmtMD = (m, d) => new Date(2000, m - 1, d).toLocaleDateString(LOCALE[LANG], { month: 'long', day: 'numeric' });
 /** 날짜·시각 (생성 시각 표시용) */
 const fmtDateTime = dt => dt.toLocaleString(LOCALE[LANG], { hour12: false });
+/** 짧은 날짜·시각(초 없음): 12. 19. 14:17 */
+const fmtShortDT = dt => dt.toLocaleString(LOCALE[LANG], { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 /** 일수 '3일' (en 3 days · ja 3日 · zh 3天 · fr 3 jours · es 3 días) */
 const fmtDayCount = n => t('{n}일', { n });
 
@@ -10234,16 +10338,24 @@ function teamMainHTML(me){
   let h = `<div class="tm-top row"><span>${esc(t('{name}님', { name: me.user.name }))}</span>
     <button type="button" class="tm-mini" data-tm="rename-me">${esc(t('이름 바꾸기'))}</button>
     <button type="button" class="tm-mini" data-tm="logout">${esc(t('로그아웃'))}</button>
-    <button type="button" class="tm-mini" data-tm="reload" title="${esc(t('서버에서 다시 불러오기'))}">⟳</button></div>`;
+    <button type="button" class="tm-mini" data-tm="reload" title="${esc(t('서버에서 다시 불러오기'))}">⟳ ${esc(t('새로고침'))}</button></div>`;
   h += `<div class="row tm-orgs">` + orgs.map(o =>
     `<button type="button" class="tm-chip ${o.id === team.orgId ? 'on' : ''}" data-tm="org" data-id="${o.id}">${esc(o.name)}${o.status === 'pending' ? ' · ' + esc(t('승인 대기')) : o.role === 'chief' ? ' · ' + esc(t('치프')) : ''}</button>`).join('') +
-    `<button type="button" class="tm-mini" data-tm="join">＋ ${esc(t('초대 코드로 가입'))}</button><button type="button" class="tm-mini" data-tm="find-org">🔍 ${esc(t('소속 찾아 가입'))}</button><button type="button" class="tm-mini" data-tm="new-org">＋ ${esc(t('새 소속 만들기(치프)'))}</button></div>`;
+    `</div>`;
+  const joinBtns = `<button type="button" class="tm-mini" data-tm="join">＋ ${esc(t('초대 코드로 가입'))}</button><button type="button" class="tm-mini" data-tm="find-org">🔍 ${esc(t('소속 찾아 가입'))}</button><button type="button" class="tm-mini" data-tm="new-org">＋ ${esc(t('새 소속 만들기(치프)'))}</button>`;
+  // 소속이 있으면 가입 버튼은 접어 둠(자주 쓰지 않음). 없으면 첫 화면: 큰 버튼 두 개
+  if (orgs.length) h += `<details class="tm-more"><summary>＋ ${esc(t('다른 소속 가입·만들기'))}</summary><div class="row">${joinBtns}</div></details>`;
   const o = curOrg();
-  if (!orgs.length) h += `<p class="muted">${esc(t('아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.'))}</p>`;
+  if (!orgs.length) h += `<p class="tm-now">${esc(t('아직 소속이 없습니다. 아래 두 가지 중 하나로 가입을 신청하십시오.'))}</p>
+    <div class="tm-open"><button type="button" class="tm-big primary" data-tm="find-org"><span>🔍 ${esc(t('소속 찾아 가입'))}</span><small>${esc(t('소속 이름 일부를 입력해 찾습니다'))}</small></button>
+      <button type="button" class="tm-big" data-tm="join"><span>🔗 ${esc(t('초대 코드로 가입'))}</span><small>${esc(t('치프에게 받은 링크나 코드가 있을 때'))}</small></button></div>
+    <p class="muted">${esc(t('치프라면'))} <button type="button" class="tm-mini" data-tm="new-org">＋ ${esc(t('새 소속 만들기(치프)'))}</button></p>`;
   else if (o && o.status === 'pending') h += `<p>${esc(t("'{org}'에 가입을 신청했습니다. 치프가 승인하면 여기에서 휴무 희망일을 입력할 수 있습니다.", { org: o.name }))}</p><button type="button" data-tm="leave">${esc(t('신청 취소'))}</button>`;
   else if (team.org) h += teamOrgHTML();
-  if (!teamIsChief(me)) h += `<div class="row tm-tools"><button type="button" class="tm-mini" data-tm="tools">${esc(UI.tools ? t('팀 화면만 보기') : t('🛠 당직표 직접 만들기(치프용 화면 열기)'))}</button></div>`;
-  h += `<details class="tm-acct"><summary>${esc(t('계정'))}</summary><p class="muted">${esc(t('로그인: {p}', { p: me.user.provider }))} · <a href="/privacy" target="_blank" rel="noopener">${esc(t('개인정보 처리방침'))}</a> · ${esc(t('문의'))} <a href="mailto:${esc(me.contact)}">${esc(me.contact)}</a></p>
+  // 자주 쓰지 않는 것(소속 나가기·직접 만들기·탈퇴)은 [계정·기타] 안에 둠
+  h += `<details class="tm-acct"><summary>${esc(t('계정·기타'))}</summary>
+    <div class="row">${o && o.status !== 'pending' ? `<button type="button" class="tm-mini" data-tm="leave">${esc(t('소속 나가기'))}</button>` : ''}
+    ${teamIsChief(me) ? '' : `<button type="button" class="tm-mini" data-tm="tools">${esc(UI.tools ? t('팀 화면만 보기') : t('🛠 당직표 직접 만들기(치프용 화면 열기)'))}</button>`}</div><p class="muted">${esc(t('로그인: {p}', { p: me.user.provider }))} · <a href="/privacy" target="_blank" rel="noopener">${esc(t('개인정보 처리방침'))}</a> · ${esc(t('문의'))} <a href="mailto:${esc(me.contact)}">${esc(me.contact)}</a></p>
     <p class="muted">${esc(t('90일 동안 접속하지 않으면 계정과 신청이 자동으로 지워집니다.'))}</p>
     <button type="button" class="danger" data-tm="delete-me">${esc(t('탈퇴(계정과 신청 삭제)'))}</button></details>`;
   return h;
@@ -10260,17 +10372,17 @@ function teamOrgHTML(){
   if (chips.length || chief) h += `<div class="row tm-periods">` + chips.map(x =>
     `<button type="button" class="tm-chip ${x.id === team.periodId ? 'on' : ''}" data-tm="period" data-id="${x.id}">${esc(tPeriod(x))} · ${esc(tStatus(x))}</button>`).join('') +
     (chief ? `<button type="button" class="tm-mini" data-tm="new-period">＋ ${esc(t('신청 받을 달 열기'))}</button>` : '') + `</div>`;
-  if (!O.periods.length) h += `<p class="muted">${esc(chief ? t('[신청 받을 달 열기]로 다음 달 휴무 희망 신청을 시작하십시오.') : t('치프가 아직 신청을 열지 않았습니다.'))}</p>`;
+  if (chief) h += teamChiefNextHTML(p);
+  else if (!O.periods.length) h += `<p class="tm-now">${esc(t('치프가 아직 신청을 열지 않았습니다. 신청이 열리면 여기에 큰 버튼이 나타납니다.'))}</p>`;
   if (p && team.reqs) h += teamPeriodHTML(p, chief);
   if (chief) h += teamChiefHTML();
-  h += `<div class="row tm-foot"><button type="button" class="tm-mini" data-tm="leave">${esc(t('소속 나가기'))}</button></div></div>`;
-  return h;
+  return h + `</div>`;
 }
 /** 큰 신청 버튼(누르면 그 달의 신청 창). 제출 여부와 고른 날 요약을 함께 보여 줌 */
 function teamReqBtnHTML(p){
   const mine = p.mine, days = a => a.length ? fmtDays(a) : '-';
   const dw = a => a && a.length ? ' ' + t('매주 {d}', { d: fmtDows(a) }) : '';
-  const sub = mine ? `✔ ${t('제출 {time}', { time: fmtDateTime(new Date(mine.at)) })} · 🌙 ${days(mine.off)}${dw(mine.offDow)} · ⭐ ${days(mine.want)}${dw(mine.wantDow)}`
+  const sub = mine ? `✔ ${t('제출 {time}', { time: fmtShortDT(new Date(mine.at)) })} · 🌙 ${days(mine.off)}${dw(mine.offDow)} · ⭐ ${days(mine.want)}${dw(mine.wantDow)}`
     : t('아직 제출하지 않음') + (p.deadline ? ' · ' + t('마감일 {d}', { d: p.deadline }) : '');
   const lab = mine ? t('{ym} 희망일 신청 고치기', { ym: tPeriod(p) }) : t('{ym} 희망일 신청하기', { ym: tPeriod(p) });
   return `<button type="button" class="tm-big primary ${mine ? 'sent' : ''}" data-tm="open-req" data-id="${p.id}"${p.id === team.periodId ? ' id="tmOpenReq"' : ''}>
@@ -10302,30 +10414,30 @@ function teamReqDlgHTML(){
     return `<button type="button" class="tm-dowb ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''} ${k ? 'on ' + k : ''}" data-tm="dow" data-w="${w}" aria-pressed="${!!k}" aria-label="${esc(t('매주'))} ${esc(d)}" ${ed ? '' : 'disabled'}>${esc(d)}</button>`; }).join('') + '<div></div>'.repeat(first);
   for (let d = 1; d <= N; d++){
     const w = (first + d - 1) % 7, cls = pk.off.has(d) ? 'off' : pk.want.has(d) ? 'want' : '';
-    g += `<button type="button" class="tm-day ${cls} ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}" data-tm="day" data-d="${d}" ${ed ? '' : 'disabled'}>${d}</button>`;
+    g += `<button type="button" class="tm-day ${cls} ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}" data-tm="day" data-d="${d}" aria-pressed="${!!cls}" ${ed ? '' : 'disabled'}>${d}${cls ? `<i aria-hidden="true">${cls === 'off' ? '🌙' : '⭐'}</i>` : ''}</button>`;
   }
   const limTxt = k => lim[k] == null ? t('제한 없음') : t('{n}일까지', { n: lim[k] });
   const dowLimTxt = k => lim[k] == null ? t('제한 없음') : t('{n}개까지', { n: lim[k] });
+  const hasLim = ['off', 'want'].some(k => lim[k] != null), hasDowLim = ['offDow', 'wantDow'].some(k => lim[k] != null);
   return `<h3>📝 ${esc(t('{ym} 희망일 신청', { ym: tPeriod(p) }))}${p.deadline ? ` <span class="muted" style="font-weight:400;font-size:13px">${esc(t('마감일 {d}', { d: p.deadline }))}</span>` : ''}</h3>
     ${p.note ? `<div class="muted">${esc(p.note)}</div>` : ''}
     ${ed ? `<ol class="tm-guide">
       <li>${esc(t('아래에서 [🌙 휴무 희망] 또는 [⭐ 당직 희망]을 고른 뒤 요일이나 날짜를 누르십시오. 다시 누르면 지워집니다.'))}</li>
       <li><b>${esc(t('휴무 희망은 반영되면 그날 배정되지 않습니다. 당직 희망은 최대한 반영하지만 보장되지는 않습니다.'))}</b></li>
-      <li>${esc(t('고를 수 있는 날: 휴무 희망 {a} · 당직 희망 {b}', { a: limTxt('off'), b: limTxt('want') }))}</li>
-      <li>${esc(t('요일은 매주 그 요일을 뜻합니다. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}', { a: dowLimTxt('offDow'), b: dowLimTxt('wantDow') }))}</li>
+      ${hasLim ? `<li>${esc(t('고를 수 있는 날: 휴무 희망 {a} · 당직 희망 {b}', { a: limTxt('off'), b: limTxt('want') }))}</li>` : ''}
+      ${hasDowLim ? `<li>${esc(t('고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}', { a: dowLimTxt('offDow'), b: dowLimTxt('wantDow') }))}</li>` : ''}
       <li>${esc(t('사정이 있으면 메모에 적고 [제출]을 누르십시오. 마감 전까지 몇 번이든 고칠 수 있습니다.'))}</li></ol>
     <div class="row tm-modes">` + [['off', '🌙 ' + t('휴무 희망')], ['want', '⭐ ' + t('당직 희망')], ['clear', '⌫ ' + t('지우기')]].map(([k, l]) =>
-      `<button type="button" class="tm-mode ${team.mode === k ? 'on' : ''}" data-tm="mode" data-m="${k}" aria-pressed="${team.mode === k}">${esc(l)}</button>`).join('') + `</div>`
+      `<button type="button" class="tm-mode m-${k} ${team.mode === k ? 'on' : ''}" data-tm="mode" data-m="${k}" aria-pressed="${team.mode === k}">${esc(l)}</button>`).join('') + `</div>`
     : `<p class="muted">${esc(t('신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.'))}</p>`}
-    <div class="tm-legend"><span><i style="background:#5b6474"></i>${esc(t('휴무 희망'))}</span><span><i style="background:var(--ok)"></i>${esc(t('당직 희망'))}</span></div>
-    <div class="tm-dowcap">${esc(t('매주'))} ↓</div>
+    ${ed ? `<div class="tm-dowcap">${esc(t('맨 윗줄 요일을 누르면 매주 그 요일로 신청됩니다.'))}</div>` : ''}
     <div class="tm-grid">${g}</div>
-    <div class="muted" id="tmCount">${esc(teamCountText(pk, lim))} · ${esc(teamDowCountText(pk, lim))}</div>
+    <div class="tm-count" id="tmCount">${esc(teamPickSummary(pk, lim))}</div>
     ${ed ? `<label class="tm-sub" for="tmNote" style="display:block">${esc(t('메모(선택)'))}</label>
       <textarea id="tmNote" maxlength="300" placeholder="${esc(t('예: 학회 3~5일, 오전만 가능'))}">${esc(pk.note)}</textarea>` : ''}
-    <div class="row" style="justify-content:flex-end;margin-top:10px">
+    <div class="row tm-dlgfoot">
       <button type="button" data-tm="close-req">${esc(t('닫기'))}</button>
-      ${ed ? `<button type="button" class="primary" data-tm="submit">${esc(R.mine ? t('수정 제출') : t('제출'))}</button>` : ''}</div>`;
+      ${ed ? `<button type="button" class="primary" data-tm="submit">✔ ${esc(R.mine ? t('수정 제출') : t('제출'))}</button>` : ''}</div>`;
 }
 /** 알림(#toast)이 창 안으로 옮겨져 있으면 창을 다시 그리기 전에 밖으로 꺼냄(지워지지 않게) */
 function teamKeepToast(dl){ const tt = $('#toast'); if (tt && dl.contains(tt)) document.body.appendChild(tt); }
@@ -10341,6 +10453,16 @@ function teamCountText(pk, lim){
   const one = (k, n) => lim[k] == null ? t(k === 'off' ? '휴무 희망 {a}일' : '당직 희망 {a}일', { a: n }) : t(k === 'off' ? '휴무 희망 {a}/{max}일' : '당직 희망 {a}/{max}일', { a: n, max: lim[k] });
   return one('off', pk.off.size) + ' · ' + one('want', pk.want.size);
 }
+/** 신청 창 아래 한 줄: 고른 것만(한도가 있으면 n/max) · 없으면 안내 */
+function teamPickSummary(pk, lim){
+  lim = lim || {}; const a = [];
+  if (pk.off.size || lim.off != null) a.push(teamCountText(pk, lim).split(' · ')[0]);
+  if (pk.want.size || lim.want != null) a.push(teamCountText(pk, lim).split(' · ')[1]);
+  const dw = teamDowCountText(pk, lim).split(' · ');
+  if (pk.offDow.size || lim.offDow != null) a.push(dw[0] + (pk.offDow.size ? ` (${t('매주 {d}', { d: fmtDows([...pk.offDow]) })})` : ''));
+  if (pk.wantDow.size || lim.wantDow != null) a.push(dw[1] + (pk.wantDow.size ? ` (${t('매주 {d}', { d: fmtDows([...pk.wantDow]) })})` : ''));
+  return a.length ? t('고른 것: ') + a.join(' · ') : t('아직 고른 날이 없습니다. 휴무나 당직 희망이 없으면 그대로 [제출]을 누르십시오.');
+}
 /** [0,6] → "일·토" (빈 배열이면 '') */
 const fmtDows = a => (a || []).slice().sort((x, y) => x - y).map(k => dowNames()[k]).join('·');
 /** 요일 신청 개수와 한도: "휴무 희망 요일 1/1개 · 당직 희망 요일 0개" */
@@ -10351,14 +10473,31 @@ function teamDowCountText(pk, lim){
 }
 const tDowLimitMsg = (k, n) => t(k === 'offDow' ? '휴무 희망 요일은 최대 {n}개까지 고를 수 있습니다.' : '당직 희망 요일은 최대 {n}개까지 고를 수 있습니다.', { n });
 const tLimitMsg = (k, n) => t(k === 'off' ? '휴무 희망은 최대 {n}일까지 고를 수 있습니다.' : '당직 희망은 최대 {n}일까지 고를 수 있습니다.', { n });
+/** 치프에게 지금 할 일 한 가지를 버튼과 함께 보여 줌(명단 → 달 열기 → 링크 보내기 → 제출 기다림 → 반영·생성 → 확정) */
+function teamChiefNextHTML(p){
+  const O = team.org, ppl = O.people || [], pend = (O.members || []).filter(m => m.status === 'pending').length;
+  const joined = ppl.filter(x => x.status === 'active').length, S = team.sched || {};
+  const all = (team.reqs && team.reqs.all) || [], done = all.filter(x => x.request).length;
+  const b = (act, lab, cls = 'primary') => `<button type="button" class="${cls}" data-tm="${act}">${esc(lab)}</button>`;
+  let msg, btn = '';
+  if (ppl.length <= 1){ msg = t('먼저 구성원 이름을 등록하십시오. 명단에 있는 사람만 [소속 찾아 가입]으로 가입할 수 있습니다.'); btn = b('add-names', '＋ ' + t('이름 추가')); }
+  else if (pend){ msg = t('가입 승인 대기 {n}명이 있습니다. 아래 [구성원 관리]에서 승인하십시오.', { n: pend }); }
+  else if (!O.periods.length){ msg = t('신청 받을 달을 여십시오.'); btn = b('new-period', '＋ ' + t('신청 받을 달 열기')); }
+  else if (joined < ppl.length && p && p.editable){ msg = t('아직 {n}명이 가입하지 않았습니다. 초대 링크를 단톡방 등에 보내십시오.', { n: ppl.length - joined }); btn = b('copy-invite', '🔗 ' + t('초대 링크 복사')); }
+  else if (p && p.editable && done < all.length){ msg = t('제출 {a}/{b}명입니다. 모두 내면 [신청 마감]을 누르십시오.', { a: done, b: all.length }); }
+  else if (p && !S.version){ msg = t('[신청을 명단에 반영]을 누른 뒤 [③ 당직표]에서 당직표를 만드십시오.'); btn = b('apply', t('신청을 명단에 반영')); }
+  else if (p && !S.published){ msg = t('만든 당직표를 확인하고 [선택한 안을 확정·공개]를 누르십시오.'); btn = b('publish', t('선택한 안을 확정·공개')); }
+  else if (p){ msg = t('확정·공개했습니다. 구성원이 자기 화면에서 확정 당직표를 볼 수 있습니다.'); }
+  return msg ? `<div class="tm-next"><b>👉 ${esc(t('다음 할 일'))}</b> <span>${esc(msg)}</span>${btn ? `<div class="row">${btn}</div>` : ''}</div>` : '';
+}
 function teamChiefPeriodHTML(p){
   const all = team.reqs.all || [], done = all.filter(x => x.request).length, S = team.sched || {};
   const days = a => a.length ? fmtDays(a) : '-';
   const over = (a, max) => max != null && a.length > max ? ` <span class="tm-warn" title="${esc(t('한도({n}일)를 넘었습니다.', { n: max }))}">⚠</span>` : '';
   const dw = (a, max) => a && a.length ? ` · ${esc(t('매주 {d}', { d: fmtDows(a) }))}` + (max != null && a.length > max ? ` <span class="tm-warn">⚠</span>` : '') : '';
   let h = `<div class="tm-chief"><div class="tm-sub">${esc(t('제출 현황 {a}/{b}명', { a: done, b: all.length }))}</div>
-    <div class="table-wrap"><table class="tm-table"><thead><tr><th>${esc(t('이름'))}</th><th>${esc(t('명단 이름'))}</th><th>🌙 ${esc(t('휴무 희망'))}</th><th>⭐ ${esc(t('당직 희망'))}</th><th>${esc(t('메모'))}</th><th>${esc(t('치프 확인'))}</th></tr></thead><tbody>` +
-    all.map(x => { const r = x.request; return `<tr class="${r ? '' : 'tm-none'}"><td>${esc(x.displayName)}</td><td>${esc(x.personName || '')}</td>
+    <div class="table-wrap"><table class="tm-table"><thead><tr><th>${esc(t('이름'))}</th><th>🌙 ${esc(t('휴무 희망'))}</th><th>⭐ ${esc(t('당직 희망'))}</th><th>${esc(t('메모'))}</th><th>${esc(t('치프 확인'))}</th></tr></thead><tbody>` +
+    all.map(x => { const r = x.request; return `<tr class="${r ? '' : 'tm-none'}"><td class="tm-nm">${esc(x.personName || x.displayName)}${x.personName && x.personName.replace(/\s+/g, '') !== x.displayName.replace(/\s+/g, '') ? `<br><small class="muted">${esc(x.displayName)}</small>` : ''}</td>
       <td>${r ? esc(days(r.off)) + over(r.off, x.offMax) + dw(r.offDow, x.offDowMax) : esc(t('미제출'))}</td><td>${r ? esc(days(r.want)) + over(r.want, x.wantMax) + dw(r.wantDow, x.wantDowMax) : ''}</td><td>${r ? esc(r.note) : ''}</td>
       <td>${r ? (r.checkedAt ? '✔' : `<button type="button" class="tm-mini" data-tm="check" data-id="${x.memberId}">${esc(t('확인 표시'))}</button>`) : ''}</td></tr>`; }).join('') +
     `</tbody></table></div>
@@ -10367,7 +10506,7 @@ function teamChiefPeriodHTML(p){
       <span class="muted">${esc(p.deadline ? t('마감일 {d}', { d: p.deadline }) : t('마감일 없음'))}</span><button type="button" class="tm-mini" data-tm="deadline">${esc(t('마감일 바꾸기'))}</button>
       <button type="button" class="tm-mini danger" data-tm="del-period">${esc(t('이 달 삭제'))}</button></div>
     <ol class="tm-steps"><li><button type="button" class="primary" data-tm="apply">${esc(t('신청을 명단에 반영'))}</button> <span class="muted">${esc(t('대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.'))}</span></li>
-      <li><span class="muted">${esc(t('아래 앱에서 사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.'))}</span></li>
+      <li><button type="button" data-tm="goto-sched">③ ${esc(t('당직표 만들러 가기'))}</button> <span class="muted">${esc(t('사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.'))}</span></li>
       <li><button type="button" class="primary" data-tm="publish">${esc(t('선택한 안을 확정·공개'))}</button>
         <span class="muted">${S.version ? esc(S.published ? t('현재 공개: 버전 {v} ({who})', { v: S.version, who: S.author }) : t('공개 전 초안 버전 {v}', { v: S.version })) : esc(t('아직 공개하지 않았습니다.'))}</span></li></ol></div>`;
   return h;
@@ -10584,9 +10723,12 @@ const TEAM_ACTIONS = {
     const ym = await ask(t('신청 받을 연월 (YYYY-MM 또는 YYYY-M)'), { input: true, value: `${y}-${pad2(m)}`, yes: t('다음') }); if (!ym) return;
     const mt = /^(\d{4})\s*[-./]\s*(\d{1,2})$/.exec(ym.trim()); if (!mt || +mt[2] < 1 || +mt[2] > 12){ toast(t('연월은 2027-01 또는 2027-1처럼 입력하십시오.')); return; }
     y = +mt[1]; m = +mt[2];
-    const pd = new Date(y, m - 2, 15), def = `${pd.getFullYear()}-${pad2(pd.getMonth() + 1)}-15`;
+    let pd = new Date(y, m - 2, 15); const now = new Date(); now.setHours(0, 0, 0, 0);
+    if (pd < now){ pd = new Date(now); pd.setDate(pd.getDate() + 7); }
+    const def = `${pd.getFullYear()}-${pad2(pd.getMonth() + 1)}-${pad2(pd.getDate())}`;
     const dl = await ask(t('마감일 (YYYY-MM-DD 또는 YYYY-M-D, 비우면 치프가 마감할 때까지)'), { input: true, value: def, yes: t('열기') }); if (dl === null) return;
     const dd = normDate(dl); if (dd === false){ toast(t('마감일은 2027-01-25 또는 2027-1-25처럼 입력하십시오.')); return; }
+    if (dd && dd < `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}` && !(await ask(t('마감일이 이미 지났습니다. 이대로 열면 구성원이 신청할 수 없습니다. 계속할까요?')))) return;
     const r = await teamDo(() => api('POST', tmPath('/periods'), { year: y, month: m, deadline: dd }), t('{ym} 신청을 열었습니다. 구성원에게 알려 주십시오.', { ym: fmtYM(y, m) }));
     if (r){ team.periodId = r.id; await teamRefresh(); }
   },
@@ -10645,6 +10787,7 @@ const TEAM_ACTIONS = {
     if (await teamDo(() => api('DELETE', tmPPath()))){ team.periodId = null; await teamRefresh(); }
   },
   apply: () => teamApply(),
+  'goto-sched': () => setTab('sched'),
   publish: () => teamPublish(),
   'copy-invite': () => copyText($('#tmInvite').value),
   rotate: async () => {

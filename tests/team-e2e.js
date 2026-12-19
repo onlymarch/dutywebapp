@@ -154,6 +154,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       tabs: [...document.querySelectorAll('#tabs [data-tab]')].filter(b => b.offsetParent).map(b => b.dataset.tab).join(','), btns: [...document.querySelectorAll('button')].filter(b => b.offsetParent).length }));
     const ch = await chief.evaluate(() => ({ cls: document.body.classList.contains('member-home'), tab: document.body.dataset.tab, lay: document.body.classList.contains('lay-tabs') }));
     log('T5a 구성원 화면은 팀 카드만 · 치프는 탭 화면', mh.cls && !mh.roster && !mh.bar && mh.tabs === 'team' && mh.btns <= 20 && !ch.cls && ch.tab === 'team' && ch.lay, JSON.stringify({ mh, ch }));
+    // 쉬운 화면: 구성원에게 보이는 버튼은 신청 버튼 중심(가입·나가기는 접힘), 치프에게는 [다음 할 일]
+    const ux = await mem.evaluate(() => { const vis = sel => [...document.querySelectorAll(sel)].filter(e => e.checkVisibility()).length;
+      return { join: vis('#teamBody [data-tm="join"],#teamBody [data-tm="new-org"],#teamBody [data-tm="find-org"]'), leave: vis('#teamBody [data-tm="leave"]'), big: vis('#teamBody .tm-big'), badges: vis('header .badges') }; });
+    const next = await chief.locator('#teamBody .tm-next').textContent().catch(() => '');
+    log('T5e 쉬운 화면: 구성원은 큰 신청 버튼만 · 치프는 다음 할 일', ux.join === 0 && ux.leave === 0 && ux.big === 1 && ux.badges === 0 && /다음 할 일/.test(next), JSON.stringify({ ux, next }));
     await chief.click('#tabs [data-tab="people"]');
     await chief.click('#btnSample'); if (await chief.locator('#askDialog[open]').count()) await answer(chief);
     await settle(chief);
@@ -236,6 +241,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await mem.selectOption('#langSelect', 'ja'); await settle(mem);
     const jaTxt = await mem.evaluate(() => document.querySelector('#teamCard').innerText + ' ' + [...document.querySelectorAll('#teamCard [title],#teamCard [placeholder],#btnTeam')].map(e => (e.title || '') + (e.placeholder || '') + e.textContent).join(' '));
     const hangul = (jaTxt.match(/[가-힣]+/g) || []).filter(w => !/이레지|테스트병원|내과|김치프|학회/.test(w));
+    await mem.evaluate(() => { document.querySelector('#teamBody .tm-acct').open = true; });   // 소속 나가기는 [계정·기타] 안
     await tm(mem, 'leave'); await answer(mem);   // 구성원은 나갈 수 있음
     await settle(mem);
     log('T9 일본어: 팀 영역 한글 없음 · 구성원 나가기', hangul.length === 0 && !(await mem.evaluate(() => team.me.orgs.length)), hangul.join(','));

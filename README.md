@@ -110,11 +110,12 @@ A separate address for chiefs and members working together: **https://duty.onlym
    - Either way, a name already taken by another account is refused.
 5. The chief **approves** each request (always required, whichever way they asked).
 6. The chief **opens a month** for requests (next month by default), with an optional deadline (write it as `2027-01-25` or `2027-1-25`).
-7. Members tap the big **[📝 Request days for …]** button; a window with a short guide and calendar lets them pick **day off** (🌙) and **want call** (⭐) dates and weekdays within their limits, add a note and submit. They can change it until the deadline. When several months are open, each gets its own button showing the deadline and whether they have submitted.
+7. Members tap the big **[📝 Request days for …]** button; a window with a short guide and calendar lets them pick **day off** (🌙) and **want call** (⭐) dates and weekdays within their limits, add a note and submit. Chosen days show both a color and a 🌙/⭐ mark, and the [Submit] button stays at the bottom of the screen. They can change it until the deadline. When several months are open, each gets its own button showing the deadline and whether they have submitted.
 8. Every member can see the **submission status** (who has submitted); only chiefs see the chosen days and notes.
 9. The chief marks requests as checked and presses **[Apply requests to roster]**: days off become unavailable dates and weekdays (never scheduled), wanted calls become preferred dates and weekdays (favored, not guaranteed), and level, weight and monthly max from the member list are applied.
 10. The chief runs the pre-check, generates and edits as usual, then presses **[Finalize and publish selected plan]**. Publishing again creates a new version.
-11. Members open **[View final schedule]** — the shared view with their own name highlighted, plus printing and calendar (.ics) export.
+11. Members see only the team card, built around the big request button; rarely used actions (joining another group, leaving, building a schedule yourself) are folded under [Account & more]. Chiefs see a **👉 Next step** line with a button (add names → open a month → send the invite link → wait for submissions → apply and generate → publish).
+12. Members open **[View final schedule]** — the shared view with their own name highlighted, plus printing and calendar (.ics) export.
 
 Accounts not used for 90 days are deleted automatically with their requests. If the last chief is removed this way, the most recently active member becomes chief; a group with no members left is deleted.
 
