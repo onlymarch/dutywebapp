@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.35.0** (2026-12-19)
+Current version: **v1.36.0** (2026-12-19)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -92,6 +92,8 @@ Scored out of 100. If some days are left unassigned, the total is multiplied by 
 | M5 Weekday variety | 15 | Mean SD of each person's weekday distribution. 15 − SD × 5 |
 
 v1.35.0 added consecutive weekends, short gaps and per-person preference fulfillment. Averages alone hide one person who keeps losing out, and back-to-back weekends and call-rest-call are tiring patterns (Gilad 2026, doi:10.2196/88340 · Gross 2019, doi:10.1007/s10729-018-9452-8). The same roster may score a few points lower than in earlier versions. The engine now also leans slightly away from these two patterns.
+
+**Fairness across months (v1.36.0)**: planning one month at a time can leave the same person a little worse off every month (Gross 2019). Once a roster is final, press **[📒 Save this month to record]** in step 5 to record each person's calls, holiday calls and preferred dates honored in the profile. When you build a later month, people who were under their fair share over the previous 6 months get more calls (up to 2, holidays up to 1), people who were over get fewer, and people who missed many preferred dates win ties when preferred dates clash. The same adjustment goes into the M1/M2 targets and the *Expected* column. Turn it on or off with **[Use previous months' record]**; **[View record]** shows each person's running difference and lets you delete a month. People are matched by name; delete a month in which someone worked less on purpose (e.g. leave). The record stays in your browser and is included in the JSON backup.
 
 Grades: S ≥ 90, A ≥ 80, B ≥ 70, C < 70. Hover (or tap) the ⓘ marks and metric bars to see how each score is calculated and how to improve it.
 

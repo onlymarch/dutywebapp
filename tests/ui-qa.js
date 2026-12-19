@@ -20,6 +20,7 @@
  * v1.24(AG: 캘린더 파일(.ics) — 일정 수·종일·형식·제목·이스케이프, 한 사람·백업 선택, 번역, 공유받은 화면의 기본 선택),
  * v1.25(AH: 하루 여러 명 — 설정·저장, 슬롯 레벨·중복·백업 규칙, 기대 근무수, 통계 열, 교체 경고, CSV·캘린더·QR v2·출력, 사전 점검, 초기화),
  * v1.26(AI: 미국 연방 공휴일·대체 휴일, Letter 용지, ACGME 근무시간 점검·뉴욕주 405, 한국 사용자 기본값 유지),
+ * v1.36(AL: 여러 달 공정성 — 기록 저장, 다음 달 보정, 끄기, 새로 고침 유지, 기록 삭제),
  * v1.27(AJ: 검색 노출 — ?lang= 주소, canonical·hreflang·언어별 제목, 구조화 데이터, 앱 소개). 첫 실행은 브라우저 언어를 감지해 저장하고, 이후에는 저장된 언어를 씁니다.
  * 각 항목은 JS 예외·콘솔 오류·브라우저 기본 대화상자 발생도 함께 실패로 기록합니다.
  */
@@ -828,6 +829,31 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  const hg=(ja.match(/[가-힣]+/g)||[]);
  log('AK10 영어: 탭·하단 바·명단 목록·근무자 창에 한글 없음',hg.length===0,hg.slice(0,8).join(','));
  errsOK(p,'AK'); await p.context().close();}
+
+// AL. 여러 달 공정성(v1.36): 기록 저장 → 다음 달 보정 · 끄기 · 새로 고침 유지 · 기록 삭제
+{const p=await fresh(b);
+ const setMonth=(m,dmax)=>p.evaluate(([m,dmax])=>{Object.assign(state.settings,{year:2026,month:m,holidays:builtinStr(2026,m),restW:1,restH:1,minDFI:75});
+   state.people=['A','B','C','D','E','F'].map(n=>Object.assign(blankPerson(),{name:n,level:2,max:n==='D'?dmax:''}));renderAll();scheduleSave();},[m,dmax]);
+ await setMonth(8,'3'); await p.waitForTimeout(450);
+ const s0=await p.textContent('#carrySum'); await gen(p); await p.click('#btnCarrySave'); await p.waitForTimeout(200);
+ const h=await p.evaluate(()=>state.history.map(x=>[x.ym,x.r.length,x.r[3][1],x.r[3][2]]));
+ log('AL1 이 달 기록 저장: 사람별 근무수·기대값',/아직 기록이 없습니다/.test(s0)&&h.length===1&&h[0][0]==='2026-08'&&h[0][1]===6&&h[0][2]<=3&&h[0][3]>4,JSON.stringify(h));
+ await setMonth(9,''); await p.waitForTimeout(450);
+ const c=await p.evaluate(()=>{const k=buildCfg().carry;return k&&{w:k.work,sum:k.work.reduce((a,b)=>a+b,0),m:k.months}});
+ const s1=await p.textContent('#carrySum');
+ log('AL2 다음 달 보정: 덜 선 사람 +2 한도 · 합 0 · 안내 문구',c&&c.w[3]>1.5&&c.w[3]<=2.1&&Math.abs(c.sum)<0.05&&c.m.join()==='2026-08'&&/2026-08/.test(s1),JSON.stringify({c,s1}));
+ await gen(p); const st=await p.evaluate(()=>{const x=getStats(state.result)[3];return [x.total,+x.exp.toFixed(2),+x.exp0.toFixed(2),/이전 달 보정 포함/.test(metricText(state.result.dfi.metrics[0]).detail)]});
+ log('AL3 보정이 배정·기대값·DFI에 반영',st[0]>=6&&st[1]>st[2]+1.5&&st[3],JSON.stringify(st));
+ await p.click('#carryOn'); const off=await p.evaluate(()=>[buildCfg().carry,state.settings.carry]); await p.click('#carryOn');
+ await p.waitForTimeout(500); await p.reload(); await p.waitForTimeout(500); await classic(p);
+ const kept=await p.evaluate(()=>[state.history.length,state.settings.carry,!!serialize().h]);
+ log('AL4 끄기 · 새로 고침 뒤 기록 유지',off[0]===null&&off[1]===false&&kept[0]===1&&kept[1]===true&&kept[2],JSON.stringify({off,kept}));
+ await p.evaluate(()=>{if(typeof setTab==='function')setTab('month');}); await p.click('#btnCarryView'); await p.waitForTimeout(150);
+ const rows=await p.locator('#diagBody .carry-tbl tbody tr').count();
+ await p.click('#diagBody [data-carry-del="2026-08"]'); await p.click('#askYes'); await p.waitForTimeout(200);
+ const after=await p.evaluate(()=>[state.history.length,buildCfg().carry]); await closeDiag(p);
+ log('AL5 기록 보기 표 · 달 기록 삭제',rows===6&&after[0]===0&&after[1]===null,JSON.stringify({rows,after}));
+ errsOK(p,'AL'); await p.context().close();}
 
 await b.close();
 const f=results.filter(r=>!r.ok); console.log(`\n총 ${results.length}건 · 통과 ${results.length-f.length} · 실패 ${f.length}`);

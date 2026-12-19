@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.35.0",
+  "softwareVersion": "1.36.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -599,6 +599,8 @@ td.why{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
 .warn-list{color:var(--warn);font-size:12px}
 /* 8-5. 출력·저장 */
 .out-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+.carry-tbl td,.carry-tbl th{padding:4px 8px;text-align:right;white-space:nowrap}.carry-tbl td:first-child,.carry-tbl th:first-child{text-align:left}
+.carry-months{margin:4px 0 0;padding-left:18px}.carry-months li{margin:3px 0}.carry-months button{padding:2px 8px;font-size:12px;margin-left:6px}
 @media (max-width:760px){.out-grid{grid-template-columns:1fr}}
 .out-title{font-weight:700;font-size:14px}
 
@@ -1042,6 +1044,12 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
              시도 횟수는 자동: 목표 이상인 서로 다른 안이 5개 모이면 멈추고, 아니면 최대 50,000회 -->
         <div class="field"><label for="minDFI" class="range-label"><span>목표 DFI</span><b class="range-val" id="minDFIVal" data-i18n-skip>75점</b></label><input type="range" id="minDFI" data-s="minDFI" min="50" max="100" step="5" aria-describedby="minDFIEx"><div class="range-ticks"><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>100</span></div><div class="range-ex" id="minDFIEx"></div></div>
       </fieldset>
+      <fieldset class="set-group sg-carry">
+        <legend>여러 달 공정성</legend>
+        <label><input type="checkbox" id="carryOn"> 이전 달 기록 반영 (최근 6개월)</label>
+        <p class="set-note" id="carrySum" data-i18n-skip></p>
+        <div class="row"><button type="button" id="btnCarryView">기록 보기</button></div>
+      </fieldset>
     </div>
     <fieldset class="set-group sg-acgme">
       <legend>미국 전공의 근무시간 규정 (ACGME)</legend>
@@ -1190,6 +1198,11 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
       <div class="row" style="margin-top:8px">
         <button id="btnExportJSON" type="button">JSON 백업</button>
         <button id="btnImportJSON" type="button">JSON 복원</button><input type="file" id="fileJSON" accept=".json,application/json" class="hidden">
+      </div>
+      <div class="out-title" style="margin-top:14px">여러 달 공정성 기록 <span class="muted">— 확정한 달을 기록하면 다음 달 배정에서 차이를 메웁니다</span></div>
+      <div class="row" style="margin-top:8px">
+        <button id="btnCarrySave" type="button" data-needs-result>📒 이 달 기록 저장</button>
+        <button id="btnCarryView2" type="button">기록 보기</button>
       </div>
     </div>
   </div>
@@ -1449,7 +1462,22 @@ function precompute(cfg, cal){
   cfg.people.forEach((p, i) => { for (let w = 0; w < 7; w++) if (p.wishDow[w]) wishDowF[i * 7 + w] = 1; });
   const catIdx = new Uint8Array(S);                                  // 0=휴일(H) 1=목·금(TF) 2=월~수(MW)
   for (let d = 1; d <= N; d++) catIdx[d] = cal.days[d].cat === 'H' ? 0 : cal.days[d].cat === 'TF' ? 1 : 2;
-  return { people, helpersOn, S, catIdx, wishDowF, slotsOn: slotMasks(cfg, cal),
+  // 여러 달 공정성(cfg.carry): 이전 달까지 몫보다 덜 선 사람은 이번 달 점수를 낮춰(먼저 뽑히게) 차이를 조금씩 메웁니다.
+  //   분류별 점수가 catCnt/가중치이므로, 그 분류에서 x회를 더 서게 하려면 x/가중치만큼 뺍니다.
+  //   휴일 보정은 휴일(H)에, 나머지(근무 보정 − 휴일 보정)는 목·금과 월~수에 날 수 비율로 나눕니다.
+  //   wishB: 이전 달까지 못 들어준 희망일 수(최대 3) — 같은 날 희망자가 여럿일 때 먼저 들어줍니다.
+  let biasF = null, wishB = null;
+  if (cfg.carry){
+    let cTF = 0, cMW = 0; for (let d = 1; d <= N; d++){ if (catIdx[d] === 1) cTF++; else if (catIdx[d] === 2) cMW++; }
+    const fTF = cTF + cMW ? cTF / (cTF + cMW) : 0;
+    biasF = new Float64Array(n * 3); wishB = new Float64Array(n);
+    cfg.people.forEach((p, i) => {
+      const w = p.weight || 1, wk = +cfg.carry.work[i] || 0, hl = +cfg.carry.hol[i] || 0;
+      biasF[i * 3] = hl / w; biasF[i * 3 + 1] = (wk - hl) * fTF / w; biasF[i * 3 + 2] = (wk - hl) * (1 - fTF) / w;
+      wishB[i] = Math.min(3, Math.max(0, +cfg.carry.wish[i] || 0));
+    });
+  }
+  return { people, helpersOn, S, catIdx, wishDowF, slotsOn: slotMasks(cfg, cal), biasF, wishB,
     blockedF: flat('blocked', Uint8Array), isWishF: flat('isWish', Uint8Array), isAvailF: flat('isAvail', Uint8Array), wishAfterF: flat('wishAfter', Int16Array),
     maxA: Float64Array.from(cfg.people, p => p.max),                   // 한도는 무제한(큰 값)일 수 있어 실수 배열
     lvA: Uint8Array.from(cfg.people, p => p.level), wtA: Float64Array.from(cfg.people, p => p.weight),
@@ -1545,7 +1573,7 @@ function acgmeEval(cfg, cal, duty, assist){
  */
 function runAttempt(cfg, cal, pre){
   const N = cal.N, n = cfg.people.length, S = pre.S, restW = cfg.restW, restH = cfg.restH;
-  const { blockedF, isWishF, isAvailF, wishAfterF, wishDowF, maxA, lvA, wtA, catIdx, slotsOn } = pre;
+  const { blockedF, isWishF, isAvailF, wishAfterF, wishDowF, maxA, lvA, wtA, catIdx, slotsOn, biasF, wishB } = pre;
   // ACGME 원내 당직: 레벨 2~4는 최근 28일(오늘 포함) 당직 9회 이하, 전날 당직(정규·백업)이면 오늘 불가(14시간 휴식)
   const acgIn = !!(cfg.acgme && cfg.acgme.type !== 'home'), callDays = pre.w.callDays;
   if (acgIn) for (let i = 0; i < n; i++) callDays[i].length = 0;
@@ -1627,7 +1655,8 @@ function runAttempt(cfg, cal, pre){
         if (rank[i] !== minR) continue;
         // 피로 패턴을 조금 피합니다(DFI M2·M4 감점 항목): 당직-휴식-당직(간격 2일 이하), 지난주에 이어 연속 주말
         const sc = catCnt[i * 3 + cat] / wtA[i] + dowCnt[i * 7 + dow] * 2
-          + (d - last[i] <= 2 ? 0.3 : 0) + (wk && lastWk[i] === wk - 7 ? 0.3 : 0) + Math.random() * 0.1;
+          + (d - last[i] <= 2 ? 0.3 : 0) + (wk && lastWk[i] === wk - 7 ? 0.3 : 0) + Math.random() * 0.1
+          - (biasF ? biasF[i * 3 + cat] + (minR === 0 ? wishB[i] : 0) : 0);   // 여러 달 공정성 보정
         if (sc < bestScore){ bestScore = sc; pick = i; }
       }
 
@@ -1717,7 +1746,9 @@ function dfiPrep(cfg, cal){
   const gN = elig.map(e => e.reduce((a, v) => a + v, 0));
   // 그룹이 하나이고 모두가 자격자이면 이전 공식과 똑같이 계산(결과 동일성 유지)
   const single = gm.length === 1 && gN[0] === P.length;
-  const r = { cal, isHol, dow, per, W: P.reduce((a, p) => a + p.weight, 0) || 1, gIdx, elig, gW, gN, single, G: gm.length };
+  // 여러 달 공정성: 기대 근무수·기대 휴일 근무수에 더할 보정(합 0으로 맞춘 값, 앱이 계산해 cfg.carry로 넘김)
+  const cw = cfg.carry ? P.map((p, i) => +cfg.carry.work[i] || 0) : null, ch = cfg.carry ? P.map((p, i) => +cfg.carry.hol[i] || 0) : null;
+  const r = { cal, isHol, dow, per, W: P.reduce((a, p) => a + p.weight, 0) || 1, gIdx, elig, gW, gN, single, G: gm.length, cw, ch };
   DFI_PREP.set(cfg, r); return r;
 }
 
@@ -1739,9 +1770,10 @@ function computeDFI(cfg, cal, duty, assist){
 
   // ---- M1 양적 정확도: 기대 근무수 = 슬롯 그룹마다 (채운 자리 수 × 본인 가중치 ÷ 그 그룹 자격자 가중치 합) ----
   let se = 0;
-  if (X.single){ const W = X.W; P.forEach((p, i) => { const e = filled * p.weight / W; se += (counts[i] - e) * (counts[i] - e); }); }
+  // 여러 달 공정성을 켜면 기대 근무수에 이전 달까지의 차이 보정(X.cw)을 더합니다
+  if (X.single){ const W = X.W; P.forEach((p, i) => { const e = filled * p.weight / W + (X.cw ? X.cw[i] : 0); se += (counts[i] - e) * (counts[i] - e); }); }
   else P.forEach((p, i) => {
-    let e = 0; for (let g = 0; g < X.G; g++) if (X.elig[g][i]) e += gFill[g] * p.weight / X.gW[g];
+    let e = X.cw ? X.cw[i] : 0; for (let g = 0; g < X.G; g++) if (X.elig[g][i]) e += gFill[g] * p.weight / X.gW[g];
     se += (counts[i] - e) * (counts[i] - e);
   });
   const rmse = n ? Math.sqrt(se / n) : 0;
@@ -1751,8 +1783,8 @@ function computeDFI(cfg, cal, duty, assist){
   const holCounts = days.map(a => { let c = 0; for (let k = 0; k < a.length; k++) c += isHol[a[k]]; return c; });
   // 슬롯 그룹이 여럿이면: 그룹마다 휴일 자리를 자격자 수로 나눈 몫과의 차이(RMS). 하나면 이전과 같은 표준편차
   let holSD;
-  if (X.single) holSD = sd(holCounts);
-  else { let q = 0; for (let i = 0; i < n; i++){ let e = 0; for (let g = 0; g < X.G; g++) if (X.elig[g][i] && X.gN[g]) e += gHol[g] / X.gN[g]; q += (holCounts[i] - e) * (holCounts[i] - e); } holSD = n ? Math.sqrt(q / n) : 0; }
+  if (X.single && !X.ch) holSD = sd(holCounts);
+  else { let q = 0; for (let i = 0; i < n; i++){ let e = X.ch ? X.ch[i] : 0; for (let g = 0; g < X.G; g++) if (X.elig[g][i] && X.gN[g]) e += gHol[g] / X.gN[g]; q += (holCounts[i] - e) * (holCounts[i] - e); } holSD = n ? Math.sqrt(q / n) : 0; }
   // 연속 주말: 토·일 정규 근무를 그 주 토요일 날짜로 묶고, 바로 다음 주 묶음에도 근무하면 1회 (Gilad 2026)
   let consecWk = 0;
   for (let i = 0; i < n; i++){
@@ -1816,13 +1848,34 @@ function computeDFI(cfg, cal, duty, assist){
   return {
     total, grade, coverage,
     metrics: [
-      { key: 'M1', score: m1, max: 25, vals: { rmse } },
+      { key: 'M1', score: m1, max: 25, vals: { rmse, carry: !!X.cw } },
       { key: 'M2', score: m2, max: 25, vals: { holSD, consecWk } },
       { key: 'M3', score: m3, max: 20, vals: Object.assign({}, m3parts, { low: m3low }) },
       { key: 'M4', score: m4, max: 15, vals: { gapAvg, shortGap } },
       { key: 'M5', score: m5, max: 15, vals: { dowAvg } }
     ]
   };
+}
+
+/**
+ * 여러 달 공정성 기록용 집계. 사람마다 [정규 근무수, 기대 근무수, 휴일 근무수, 기대 휴일 근무수, 들어준 희망일, 희망일 분모].
+ * 기대값은 이 달만의 몫입니다(이전 달 보정 cfg.carry는 빼고 계산). 기록의 차이 = 기대 − 실제를 달마다 더해 다음 달에 반영합니다.
+ * 기대 근무수는 M1과 같이 가중치 비례, 기대 휴일 근무수는 M2와 같이 자격자 수로 똑같이 나눈 몫입니다.
+ */
+function tally(cfg, cal, duty){
+  const P = cfg.people, N = cal.N, n = P.length, X = dfiPrep(cfg, cal);
+  const cnt = new Array(n).fill(0), hol = new Array(n).fill(0), gFill = new Array(X.G).fill(0), gHol = new Array(X.G).fill(0);
+  for (let d = 1; d <= N; d++){
+    const row = duty[d], gr = X.gIdx[d];
+    for (let s = 0; s < row.length; s++){ const k = row[s]; if (k < 0) continue; cnt[k]++; gFill[gr[s]]++; if (X.isHol[d]){ hol[k]++; gHol[gr[s]]++; } }
+  }
+  return P.map((p, i) => {
+    let e = 0, he = 0;
+    for (let g = 0; g < X.G; g++) if (X.elig[g][i]){ e += gFill[g] * p.weight / X.gW[g]; if (X.gN[g]) he += gHol[g] / X.gN[g]; }
+    const wish = X.per[i].wish, den = Math.min(wish.length, p.max);
+    let hit = 0; for (let k = 0; k < wish.length; k++) if (duty[wish[k]].indexOf(i) >= 0) hit++;
+    return [cnt[i], Math.round(e * 100) / 100, hol[i], Math.round(he * 100) / 100, Math.min(hit, den), den];
+  });
 }
 
 /**
@@ -2155,6 +2208,33 @@ en: {
   "개인별 7개 요일 근무수 분포의 표준편차 평균입니다. 15 − 평균 SD × 5.": "Average standard deviation of each person's call counts across the 7 weekdays. 15 − mean SD × 5.",
   "RMSE {v}": "RMSE {v}",
   "휴일 SD {v}": "Holiday SD {v}",
+  "여러 달 공정성": "Fairness across months",
+  "이전 달 기록 반영 (최근 6개월)": "Use previous months' record (last 6 months)",
+  "기록 보기": "View record",
+  "이전 달 보정 포함": "incl. previous-month adjustment",
+  "여러 달 공정성 기록": "Fairness record across months",
+  "— 확정한 달을 기록하면 다음 달 배정에서 차이를 메웁니다": "— record each final month and the next months even out the differences",
+  "📒 이 달 기록 저장": "📒 Save this month to record",
+  "아직 기록이 없습니다. 당직표를 확정한 뒤 5단계의 [이 달 기록 저장]을 누르면 다음 달부터 반영합니다.": "No record yet. Once a roster is final, press [Save this month to record] in step 5 and it will count from the next month.",
+  "{ym} 이전 기록이 없어 이번 달에는 반영할 것이 없습니다. (기록 {n}개월)": "No record before {ym}, so nothing is carried into this month. ({n} month(s) recorded)",
+  "꺼져 있습니다. 이전 기록 {n}개월({list})이 있습니다.": "Off. {n} earlier month(s) recorded ({list}).",
+  "{ym} 배정에 이전 {n}개월({list})의 차이를 반영합니다. 덜 선 사람은 최대 2회(휴일 1회) 더, 더 선 사람은 덜 배정합니다.": "{ym} takes the differences from {n} earlier month(s) ({list}) into account. People who were under their share get up to 2 more calls (1 holiday call); people who were over get fewer.",
+  "미배정일이 {n}일 있습니다. 그대로 기록할까요?": "{n} days are unassigned. Record it anyway?",
+  "기록": "Record",
+  "{ym} 기록이 이미 있습니다({at} 저장). 지금 결과로 바꿀까요?": "{ym} is already recorded (saved {at}). Replace it with this result?",
+  "{ym} 결과를 기록했습니다. 다음 달 배정부터 반영합니다.": "{ym} recorded. It will count from the next month's roster.",
+  "📒 여러 달 공정성 기록": "📒 Fairness record across months",
+  "{ym} 기준, 이전 {n}개월({list})의 누적입니다. 차이 = 공정한 몫 − 실제(+이면 덜 섰음).": "Totals for the {n} month(s) before {ym} ({list}). Difference = fair share − actual (+ means under their share).",
+  "{ym} 이전 기록이 없습니다.": "No record before {ym}.",
+  "근무 차이": "Calls diff.",
+  "휴일 차이": "Holiday diff.",
+  "못 들어준 희망일": "Preferred dates missed",
+  "이번 달 보정": "This month's adjustment",
+  "기록 없음": "no record",
+  "근무 {w} · 휴일 {h}": "calls {w} · holidays {h}",
+  "저장된 달": "Recorded months",
+  "사람은 이름으로 맞춥니다. 휴가처럼 일부러 적게 선 달은 그 달 기록을 지우거나 [이전 달 기록 반영]을 끄십시오.": "People are matched by name. For a month someone worked less on purpose (e.g. leave), delete that month or turn off [Use previous months' record].",
+  "{ym} 기록을 지울까요?": "Delete the {ym} record?",
   "연속 주말 {c}회": "Consecutive weekends {c}",
   "짧은 간격 {c}회": "Short gaps {c}",
   "가장 낮은 사람 {p}%": "Lowest person {p}%",
@@ -3025,8 +3105,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.35.0', APP_BUILD = '2026-12-19';
+const APP_VERSION = '1.36.0', APP_BUILD = '2026-12-19';
 const CHANGELOG = [
+  '1.36.0 여러 달 공정성: 확정한 달을 [이 달 기록 저장]으로 프로필에 기록하면, 다음 달 배정에서 이전 6개월 동안 몫보다 덜·더 선 차이(근무 최대 ±2회, 휴일 ±1회)와 못 들어준 희망일을 보정. 설정의 [이전 달 기록 반영]으로 끄고 켜며, [기록 보기]에서 사람별 누적과 달별 기록 삭제. JSON 백업에 포함',
   '1.35.0 공정성 점수(DFI) 개선: 연속 주말(M2)·당직-휴식-당직(M4)을 감점하고, 선호 반영(M3)은 사람별 반영률의 평균과 최저를 반씩 반영해 한 사람만 손해 보는 안의 점수를 낮춤. 배정 엔진도 두 패턴을 조금 피함. 원인과 개선 방법에 연속 주말·짧은 간격·희망 반영이 가장 낮은 사람 표시',
   '1.34.0 팀 모드 가입 QR코드(찍으면 가입 화면, 소속 이름·코드·기한을 담은 이미지 저장). 화면 언어를 한국어·영어만 남기고 일본어·중국어·프랑스어·스페인어는 보류(사전은 i18n-held/ 보관, 페이지 크기 약 1.05MB → 0.6MB)',
   '1.33.0 팀 모드 초대 코드: 영문 2자+숫자 2자(예: AB12), 48시간 유효, 틀린 코드는 계정·IP마다 1시간 10번까지, 코드와 명단에 미리 등록된 이름이 맞으면 승인 없이 바로 가입. [복사]는 링크·코드·기한 안내문(기한이 지났으면 새 코드부터)',
@@ -3350,7 +3431,7 @@ $('#guideDialog').addEventListener('close', () => { const v = $('#guideVideo'); 
 
 /* 엔진 소스를 메인 스레드에서도 평가해 둡니다 (달력 생성, DFI 재계산, Worker 대체 실행용). */
 const ENGINE_SRC = $('#engineSrc').textContent;
-const Engine = new Function(ENGINE_SRC + '\nreturn { simulate, computeDFI, buildCalendar, daysInMonth, slotMasks, acgmeEval };')();
+const Engine = new Function(ENGINE_SRC + '\nreturn { simulate, computeDFI, buildCalendar, daysInMonth, slotMasks, acgmeEval, tally };')();
 
 /* ─────────────────────────── §1 내장 공휴일 ───────────────────────────
    기준일 2026-11-22. 관공서의 공휴일에 관한 규정과 우주항공청 2027년 월력요항 보도로 확인했습니다.
@@ -3527,7 +3608,7 @@ const Store = {
 function nextMonth(){ const t = new Date(); const m = t.getMonth() + 2; return m > 12 ? { y: t.getFullYear() + 1, m: 1 } : { y: t.getFullYear(), m }; }
 function defaultSettings(){
   const nm = nextMonth();
-  return { year: nm.y, month: nm.m, holidays: builtinStr(nm.y, nm.m), restW: 1, restH: 2, minDFI: 75, slots: defaultSlots(), acgme: defaultAcgme() };
+  return { year: nm.y, month: nm.m, holidays: builtinStr(nm.y, nm.m), restW: 1, restH: 2, minDFI: 75, slots: defaultSlots(), acgme: defaultAcgme(), carry: true };
 }
 /**
  * 하루 당직 인원·레벨 설정 (프로필마다 저장)
@@ -3569,19 +3650,20 @@ function blankPerson(){ return { name: '', level: 3, weight: 1.0, wish: '', avai
  *   miniOpen : 3개 안 카드의 미니 달력 펼침 여부
  *   run      : 마지막 생성 실행 정보 {ms: 소요 시간, attempts: 시도 수, hist: 개선 기록, fallback: 대체 실행 여부}
  */
-const state = { profile: '', settings: defaultSettings(), people: [], result: null, cands: null, sel: 0, hl: -1, genSig: null, miniOpen: false, run: null };
+const state = { profile: '', settings: defaultSettings(), people: [], history: [], result: null, cands: null, sel: 0, hl: -1, genSig: null, miniOpen: false, run: null };
 
 /* 요일 선택 배열 [0/1 ×7] ↔ 비트마스크 정수 (저장 용량 절약) */
 const mask   = a => a.reduce((m, v, i) => m | (v ? 1 << i : 0), 0);
 const unmask = m => Array.from({ length: 7 }, (_, i) => (m >> i) & 1);
 /** 저장용 압축 형식 v1: 사람마다 배열 하나. 이전 버전과 같은 형식이므로 기존 프로필을 그대로 읽습니다. */
 function serialize(){
-  return { v: 1, s: state.settings,
+  return { v: 1, s: state.settings, h: state.history,
     p: state.people.map(p => [p.name, +p.level, +p.weight, p.wish, p.avail, p.avoid, mask(p.wishDow), mask(p.exDow), p.max]) };
 }
 function deserialize(o){
   if (!o || typeof o !== 'object') return false;
   state.settings = normalizeSettings(o.s);
+  state.history = normalizeHistory(o.h);
   state.people = (Array.isArray(o.p) ? o.p : []).filter(Array.isArray).map(a => normalizePerson({
     name: a[0], level: a[1], weight: a[2], wish: a[3], avail: a[4], avoid: a[5], wishDow: unmask(+a[6] || 0), exDow: unmask(+a[7] || 0), max: a[8] }));
   return true;
@@ -3614,7 +3696,59 @@ function normalizeSettings(s){
   if (s.holidays != null) o.holidays = String(s.holidays);
   for (const k in SLIDER_SPEC) if (s[k] !== '' && s[k] != null && !isNaN(+s[k])) o[k] = snapSetting(k, s[k]);
   o.slots = normalizeSlots(s.slots);
+  if (s.carry === false) o.carry = false;
   return o;
+}
+
+/* ─────────────────────────── 여러 달 공정성 기록 ───────────────────────────
+   한 달씩만 공정하게 짜면 같은 사람이 매달 조금씩 손해 볼 수 있습니다(Gross 2019, doi:10.1007/s10729-018-9452-8).
+   확정한 달의 결과를 프로필에 기록해 두고, 다음 달을 만들 때 이전 6개월의 차이를 보정합니다.
+   state.history = [{ ym: 'YYYY-MM', at: 'YYYY-MM-DD', r: [[이름, 근무수, 기대, 휴일수, 기대 휴일, 들어준 희망일, 희망일 분모], …] }, …]
+   - 기록은 프로필 안에 저장되고(브라우저 밖으로 나가지 않음) JSON 백업에 함께 들어갑니다. 최근 12개월만 보관합니다.
+   - 사람은 이름으로 맞춥니다. 이름을 바꾸면 이전 기록과 이어지지 않습니다.
+   - 보정 한도: 근무 ±2회, 휴일 ±1회(한 달에 다 갚지 않고 나눠 갚음). 합이 0이 되도록 맞춰 총 근무수는 그대로입니다. */
+const CARRY_MONTHS = 6, HISTORY_KEEP = 12, CARRY_WORK = 2, CARRY_HOL = 1;
+const ymOf = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
+function normalizeHistory(h){
+  if (!Array.isArray(h)) return [];
+  const out = [];
+  h.forEach(x => {
+    if (!x || typeof x.ym !== 'string' || !/^\d{4}-\d{2}$/.test(x.ym) || !Array.isArray(x.r)) return;
+    const r = x.r.filter(a => Array.isArray(a) && typeof a[0] === 'string' && a[0].trim())
+      .map(a => [a[0].trim(), ...[1, 2, 3, 4, 5, 6].map(k => Number.isFinite(+a[k]) ? +a[k] : 0)]);
+    if (r.length && !out.some(o => o.ym === x.ym)) out.push({ ym: x.ym, at: typeof x.at === 'string' ? x.at.slice(0, 10) : '', r });
+  });
+  return out.sort((a, b) => a.ym < b.ym ? -1 : 1).slice(-HISTORY_KEEP);
+}
+/**
+ * 대상 연월(y, m) 이전의 기록(최근 6개월)으로 사람별 누적 차이와 이번 달 보정을 구합니다.
+ *   반환 { months: ['YYYY-MM', …], rows: [{ name, work, hol, wish, seen }], work[], hol[], wish[] }
+ *   rows.work/hol = 누적(기대 − 실제, + = 덜 섰음), wish = 못 들어준 희망일 수, seen = 기록된 달 수
+ *   work[]/hol[] = 이번 달 기대값에 더할 보정(한도 적용, 합 0), wish[] = 못 들어준 희망일 수
+ */
+function carryInfo(settings, people){
+  const ym = ymOf(settings.year, settings.month);
+  const months = state.history.filter(x => x.ym < ym).slice(-CARRY_MONTHS);
+  const names = people.map((p, i) => (p.name || '').trim() || autoName(i));
+  const rows = names.map(name => ({ name, work: 0, hol: 0, wish: 0, seen: 0 }));
+  months.forEach(mo => mo.r.forEach(a => {
+    const i = names.indexOf(a[0]); if (i < 0) return;
+    const x = rows[i]; x.work += a[2] - a[1]; x.hol += a[4] - a[3]; x.wish += a[6] - a[5]; x.seen++;
+  }));
+  const clamp = (v, c) => Math.max(-c, Math.min(c, v));
+  const wts = people.map(p => Math.max(0.1, parseFloat(p.weight) || 1)), W = wts.reduce((a, b) => a + b, 0) || 1;
+  const w0 = rows.map(x => clamp(x.work, CARRY_WORK)), h0 = rows.map(x => clamp(x.hol, CARRY_HOL));
+  const sw = w0.reduce((a, b) => a + b, 0), sh = h0.reduce((a, b) => a + b, 0), n = rows.length || 1;
+  const r2 = v => Math.round(v * 100) / 100;
+  return { months: months.map(x => x.ym), rows,
+    work: w0.map((v, i) => r2(v - wts[i] * sw / W)), hol: h0.map(v => r2(v - sh / n)), wish: rows.map(x => Math.max(0, x.wish)) };
+}
+/** 이번 달 생성에 쓸 보정 (꺼져 있거나 기록이 없으면 null) */
+function carryForCfg(){
+  if (state.settings.carry === false) return null;
+  const c = carryInfo(state.settings, state.people);
+  if (!c.months.length || !c.rows.some(x => x.seen)) return null;
+  return { work: c.work, hol: c.hol, wish: c.wish, months: c.months };
 }
 
 /* ─────────────────────────── §4 공통 유틸 ─────────────────────────── */
@@ -3817,7 +3951,7 @@ function renderStoreBadge(){ if (storeBadgeFn) storeBadgeFn(); }
 /** '저장 위치: 쿠키 + localStorage' */
 const storePlaces = (c, l) => t('저장 위치: {places}', { places: [c && t('쿠키'), l && 'localStorage'].filter(Boolean).join(' + ') });
 /** 사전 점검 목록과 결과 낡음 배너를 다시 계산합니다. */
-function refreshDerived(){ renderPrecheck(); markStale(); updateShell(); }
+function refreshDerived(){ renderPrecheck(); renderCarry(); markStale(); updateShell(); }
 
 /* 결과 낡음 감지
    생성 당시 cfg의 서명(JSON 문자열)을 저장해 두고, 현재 입력으로 만든 서명과 비교합니다.
@@ -3914,7 +4048,7 @@ function renderSettings(){
   for (const k in SLIDER_SPEC) state.settings[k] = snapSetting(k, state.settings[k]);
   $$('[data-s]').forEach(el => { el.value = state.settings[el.dataset.s]; });
   $('#holCountry').value = holCountry();
-  renderYM(); renderRangeLabels(); renderHolidayUI(); renderSlots(); renderAcgme();
+  renderYM(); renderRangeLabels(); renderHolidayUI(); renderSlots(); renderAcgme(); renderCarry();
 }
 /* 내장 공휴일 국가 변경: 이 달의 공휴일을 새 국가의 내장값으로 바꿉니다. */
 $('#holCountry').addEventListener('change', e => {
@@ -4113,7 +4247,7 @@ $('#profileBadge').addEventListener('click', () => {
 $('#btnProfileNew').addEventListener('click', async () => {
   const name = await askNewName(t('새 프로필 이름 (빈 명단으로 시작합니다)')); if (!name) return;
   flushSave();
-  Object.assign(state, { profile: name, settings: defaultSettings(), people: [] });
+  Object.assign(state, { profile: name, settings: defaultSettings(), people: [], history: [] });
   clearResults(); saveNow(); renderAll();
   toast(t("'{name}' 프로필을 만들었습니다.", { name }));
 });
@@ -4138,7 +4272,7 @@ $('#btnProfileDelete').addEventListener('click', async () => {
   clearTimeout(saveTimer); Store.remove(name);
   const rest = Store.list();
   if (rest.length) applyProfile(rest[0], true);
-  else { Object.assign(state, { profile: '', settings: defaultSettings(), people: [] }); clearResults(); renderAll(); }
+  else { Object.assign(state, { profile: '', settings: defaultSettings(), people: [], history: [] }); clearResults(); renderAll(); }
   toast(t("'{name}' 프로필을 삭제했습니다.", { name }) + (rest.length ? ' ' + t("'{name}' 프로필을 불러왔습니다.", { name: rest[0] }) : ''));
 });
 
@@ -4530,6 +4664,7 @@ function buildCfg(){
     minDFI: snapSetting('minDFI', s.minDFI),
     maxAttempts: MAX_ATTEMPTS, minAttempts: MIN_ATTEMPTS, targetHits: TARGET_HITS, timeLimitMs: TIME_LIMIT_MS,
     slots: { pat: slotPat(s.slots || defaultSlots()), names: (s.slots || defaultSlots()).names.slice() },
+    carry: carryForCfg(),
     people: state.people.map((p, i) => Object.assign({
       name: (p.name || '').trim() || autoName(i), level: +p.level || 3,
       weight: Math.max(0.1, parseFloat(p.weight) || 1),
@@ -4839,7 +4974,8 @@ function getStats(R){
     });
     R.assist[d].forEach(a => { if (a >= 0) st[a].assist++; });
   }
-  st.forEach(x => { x.diff = x.total - x.exp; });
+  // 여러 달 공정성: 기대 근무수에 이전 달까지의 보정을 더합니다(exp0 = 이 달만의 몫)
+  st.forEach((x, i) => { x.exp0 = x.exp; if (R.cfg.carry) x.exp += +R.cfg.carry.work[i] || 0; x.diff = x.total - x.exp; });
   return (R._stats = st);                         // 명단 순서 그대로 (정렬하지 않음)
 }
 const invalidate = R => { R._stats = null; };
@@ -4872,7 +5008,7 @@ function metricText(m){
   // 연속 주말·짧은 간격·가장 낮은 사람은 v1.35.0부터 있는 값이라, 이전에 저장한 결과에는 표시하지 않습니다
   const add = (s, x, key, o) => x == null ? s : s + ' · ' + t(key, o);
   const lo = v.low ? Math.min(v.low.wish, v.low.wishDow, v.low.avail) : null;
-  const detail = m.key === 'M1' ? t('RMSE {v}', { v: f2(v.rmse) })
+  const detail = m.key === 'M1' ? t('RMSE {v}', { v: f2(v.rmse) }) + (v.carry ? ' · ' + t('이전 달 보정 포함') : '')
                : m.key === 'M2' ? add(t('휴일 SD {v}', { v: f2(v.holSD) }), v.consecWk, '연속 주말 {c}회', { c: v.consecWk })
                : m.key === 'M3' ? add(t('희망일 {a}/8 · 희망요일 {b}/4 · 가능일 {c}/4 · 제외일 회피 {d}/4', { a: f1(v.wish), b: f1(v.wishDow), c: f1(v.avail), d: f1(v.avoid) }),
                                       lo, '가장 낮은 사람 {p}%', { p: Math.round((lo || 0) * 100) })
@@ -5557,11 +5693,65 @@ function showError(msg){
 }
 $('#diagClose').addEventListener('click', () => $('#diagDialog').close());
 
+/* ---- 여러 달 공정성: 설정 요약 · 기록 저장 · 기록 보기 ---- */
+const fmtSigned = v => (v > 0.05 ? '+' : v < -0.05 ? '−' : '±') + Math.abs(v).toFixed(1);
+function renderCarry(){
+  const on = state.settings.carry !== false, c = carryInfo(state.settings, state.people), ym = fmtYM(state.settings.year, state.settings.month);
+  $('#carryOn').checked = on;
+  $('#carrySum').textContent = !state.history.length
+    ? t('아직 기록이 없습니다. 당직표를 확정한 뒤 5단계의 [이 달 기록 저장]을 누르면 다음 달부터 반영합니다.')
+    : !c.months.length ? t('{ym} 이전 기록이 없어 이번 달에는 반영할 것이 없습니다. (기록 {n}개월)', { ym, n: state.history.length })
+    : !on ? t('꺼져 있습니다. 이전 기록 {n}개월({list})이 있습니다.', { n: c.months.length, list: c.months.join(', ') })
+    : t('{ym} 배정에 이전 {n}개월({list})의 차이를 반영합니다. 덜 선 사람은 최대 2회(휴일 1회) 더, 더 선 사람은 덜 배정합니다.', { ym, n: c.months.length, list: c.months.join(', ') });
+}
+$('#carryOn').addEventListener('change', e => { state.settings.carry = e.target.checked; track(e.target.checked ? 'carry-on' : 'carry-off'); renderCarry(); scheduleSave(); });
+
+$('#btnCarrySave').addEventListener('click', async () => {
+  const R = state.result; if (!R) return;
+  if (!(await confirmIfStale('save'))) return;
+  const ym = ymOf(R.cfg.year, R.cfg.month), old = state.history.find(x => x.ym === ym);
+  if (R.unfilled.length && !(await ask(t('미배정일이 {n}일 있습니다. 그대로 기록할까요?', { n: R.unfilled.length }), { yes: t('기록') }))) return;
+  if (old && !(await ask(t('{ym} 기록이 이미 있습니다({at} 저장). 지금 결과로 바꿀까요?', { ym: fmtYM(R.cfg.year, R.cfg.month), at: old.at }), { yes: t('바꾸기') }))) return;
+  const tl = Engine.tally(R.cfg, R.cal, R.duty);
+  const rec = { ym, at: new Date().toISOString().slice(0, 10), r: R.cfg.people.map((p, i) => [p.name, ...tl[i]]) };
+  state.history = normalizeHistory(state.history.filter(x => x.ym !== ym).concat([rec]));
+  track('carry-save'); saveNow(); renderCarry();
+  toast(t('{ym} 결과를 기록했습니다. 다음 달 배정부터 반영합니다.', { ym: fmtYM(R.cfg.year, R.cfg.month) }));
+});
+
+/** 기록 보기: 이번 달에 반영할 사람별 누적 차이와 저장된 달 목록(삭제 가능) */
+function showCarry(){
+  const c = carryInfo(state.settings, state.people), ym = fmtYM(state.settings.year, state.settings.month);
+  const on = state.settings.carry !== false && c.months.length;
+  $('#diagTitle').textContent = t('📒 여러 달 공정성 기록');
+  let h = `<p class="muted">${esc(c.months.length ? t('{ym} 기준, 이전 {n}개월({list})의 누적입니다. 차이 = 공정한 몫 − 실제(+이면 덜 섰음).', { ym, n: c.months.length, list: c.months.join(', ') })
+                                                    : t('{ym} 이전 기록이 없습니다.', { ym }))}</p>`;
+  if (c.months.length){
+    h += `<div class="table-wrap"><table class="carry-tbl"><thead><tr><th>${esc(t('이름'))}</th><th>${esc(t('근무 차이'))}</th><th>${esc(t('휴일 차이'))}</th><th>${esc(t('못 들어준 희망일'))}</th><th>${esc(t('이번 달 보정'))}</th></tr></thead><tbody>` +
+      c.rows.map((x, i) => `<tr><td>${esc(x.name)}${x.seen ? '' : ` <span class="muted">(${esc(t('기록 없음'))})</span>`}</td><td>${fmtSigned(x.work)}</td><td>${fmtSigned(x.hol)}</td><td>${x.wish}</td>` +
+        `<td>${on ? esc(t('근무 {w} · 휴일 {h}', { w: fmtSigned(c.work[i]), h: fmtSigned(c.hol[i]) })) : '—'}</td></tr>`).join('') + '</tbody></table></div>';
+  }
+  h += `<p style="margin-top:10px"><b>${esc(t('저장된 달'))}</b></p>` + (state.history.length
+    ? '<ul class="carry-months">' + state.history.slice().reverse().map(x => `<li>${esc(fmtYM(+x.ym.slice(0, 4), +x.ym.slice(5)))} · ${esc(t('{n}명', { n: x.r.length }))} · ${esc(x.at)} <button type="button" class="danger" data-carry-del="${esc(x.ym)}">${esc(t('삭제'))}</button></li>`).join('') + '</ul>'
+    : `<p class="muted">${esc(t('없음'))}</p>`);
+  h += `<p class="muted">${esc(t('사람은 이름으로 맞춥니다. 휴가처럼 일부러 적게 선 달은 그 달 기록을 지우거나 [이전 달 기록 반영]을 끄십시오.'))}</p>`;
+  $('#diagBody').innerHTML = h;
+  if (!$('#diagDialog').open) $('#diagDialog').showModal();
+}
+$('#btnCarryView').addEventListener('click', showCarry);
+$('#btnCarryView2').addEventListener('click', showCarry);
+$('#diagBody').addEventListener('click', async e => {
+  const b = e.target.closest('[data-carry-del]'); if (!b) return;
+  const ym = b.dataset.carryDel;
+  if (!(await ask(t('{ym} 기록을 지울까요?', { ym: fmtYM(+ym.slice(0, 4), +ym.slice(5)) }), { yes: t('삭제') }))) return;
+  state.history = state.history.filter(x => x.ym !== ym); saveNow(); renderCarry(); refreshDerived(); showCarry();
+});
+
 /* ─────────────────────────── §16 내보내기 ─────────────────────────── */
 /* JSON 백업: 사람이 읽을 수 있는 풀어 쓴 형식 (쿠키용 압축 형식과 다름) */
 $('#btnExportJSON').addEventListener('click', () => {
   track('json-backup');
-  const o = { app: 'dfi-duty', version: 1, appVersion: APP_VERSION, profile: state.profile, exportedAt: new Date().toISOString(), settings: state.settings, people: state.people };
+  const o = { app: 'dfi-duty', version: 1, appVersion: APP_VERSION, profile: state.profile, exportedAt: new Date().toISOString(), settings: state.settings, people: state.people, history: state.history };
   // 파일 이름은 현재 언어로 (내용은 언어와 무관)
   download(t('당직설정_{name}_{ym}.json', { name: state.profile || t('기본'), ym: `${state.settings.year}-${pad2(state.settings.month)}` }), JSON.stringify(o, null, 2), 'application/json');
 });
@@ -5593,7 +5783,7 @@ $('#fileJSON').addEventListener('change', e => {
     // 3) 반영
     flushSave();
     if (target !== state.profile) clearResults();         // 다른 프로필의 결과는 버림 (같은 프로필이면 '결과 낡음'으로 표시)
-    Object.assign(state, { profile: target, settings, people });
+    Object.assign(state, { profile: target, settings, people, history: normalizeHistory(o.history) });
     saveNow(); renderAll(); toast(t("'{name}' 프로필로 복원했습니다. ({n}명)", { name: target, n: people.length }));
   };
   rd.readAsText(f, 'utf-8');
