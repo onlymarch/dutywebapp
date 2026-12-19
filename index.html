@@ -106,7 +106,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.30.2",
+  "softwareVersion": "1.31.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -862,6 +862,13 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
 .ps-seg button{flex:1;padding:8px 4px;font-size:14px}
 .ps-grid button{padding:10px 0;font-size:16px}
 .ps-dowrow{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tm-dows{display:flex;align-items:center;gap:8px;margin-top:8px}
+.tm-dows>span:first-child{min-width:8.5em;font-size:14px}
+.tm-dows .dow{flex:1;gap:4px}
+.tm-dows .dow button{flex:1;min-height:40px;font-size:15px}
+.tm-dows .dow button.on.offDow{background:#5b6474;border-color:#5b6474}
+.tm-dows .dow button.on.wantDow{background:var(--ok);border-color:var(--ok)}
+@media (max-width:520px){.tm-dows{flex-direction:column;align-items:stretch;gap:4px}}
 .ps-dowrow>span:first-child{min-width:4.5em;font-size:12px;color:var(--sub)}
 .ps-dowrow .dow{flex:1;gap:4px}
 .ps-dowrow .dow button{flex:1;padding:8px 0;font-size:14px;min-width:0}
@@ -1891,7 +1898,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
  *   - <b> 등 강조 태그가 든 원문은 번역문에도 같은 태그를 둡니다(툴팁·정적 HTML 일부).
  *   - 다섯 언어 모두 같은 키를 같은 순서로 두며, 앱 구역(§) 순서로 묶었습니다.
  *   - 키가 없으면 화면에 한국어 원문이 그대로 표시됩니다.
- *   키 941개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
+ *   키 959개 × 5개 언어 (en·ja·zh·fr·es). 한국어(ko)는 원문을 그대로 쓰므로 사전이 없습니다.
  * ============================================================================= */
 const I18N = {
 /* ──────────────── en: English ──────────────── */
@@ -2819,7 +2826,7 @@ en: {
   "월 최대는 0~31 사이 정수입니다. 비우면 제한이 없습니다.": "Monthly max must be a whole number from 0 to 31. Leave blank for no limit.",
   "레벨·가중치·월 최대는 [신청을 명단에 반영]할 때 아래 근무자 명단의 같은 이름에 적용됩니다. 휴무·당직 신청 한도는 한 달에 신청할 수 있는 최대 일수입니다. 빈칸은 지정 안 함(한도는 제한 없음)이며, 칸을 고치면 바로 저장됩니다.": "Level, weight and monthly max are applied to the same names in the staff list below when you [Apply requests to roster]. Day-off and call request limits are the most days a person can request per month. Blank means not set (no limit), and changes save right away.",
   "추가할 이름을 쉼표(,)로 구분해 입력하십시오. 이름 뒤 [레벨,가중치,월최대]로 근무 조건도 정할 수 있습니다(앞에서부터 필요한 만큼). 예: 홍길동[1,1.2,8], 김철수[2], 이영희": "Enter names separated by commas. Add [level,weight,monthly max] after a name to set conditions (as many as you need, from the left). e.g. Alex Kim[1,1.2,8], Sam Lee[2], Jo Park",
-  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "Apply the {ym} requests to the current roster? The target month becomes {ym}; for people with matching roster names, unavailable dates become their day-off requests and preferred dates their call requests. Both fields are cleared for members who did not submit. Level, weight and monthly max set in the member list are applied too.",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "Apply the {ym} requests to the current roster? The target month becomes {ym}; for people with matching roster names, day-off requests become unavailable dates and weekdays, and call requests become preferred dates and weekdays. These fields are cleared for members who did not submit. Level, weight and monthly max set in the member list are applied too.",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Find a group to join",
   "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "You're not in a group yet. Open the invite link from your chief or use [Find a group to join]. If you're a chief, create a new group.",
@@ -2885,6 +2892,25 @@ en: {
   "다른 사람을 치프로 지정해야 구성원으로 바꿀 수 있습니다.": "Make someone else a chief first; then this chief can become a member.",
   "제출 메모": "Submitted note",
   "📝 메모": "📝 Note",
+  // ── v1.31: 요일 신청 · 요일 한도 ──
+  "매주 {d}": "every {d}",
+  "{n}개까지": "up to {n}",
+  "매주 같은 요일이면 달력 아래 요일을 누르십시오. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "For the same weekday every week, tap the weekdays below the calendar. Weekdays you can pick: day off {a} · call {b}",
+  "휴무 희망 요일": "Day-off weekdays",
+  "당직 희망 요일": "Call weekdays",
+  "휴무 요일 한도": "Day-off weekday limit",
+  "당직 요일 한도": "Call weekday limit",
+  "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "Day-off weekday limit for everyone (count). Blank = no limit",
+  "모든 구성원의 당직 요일 한도(개). 비우면 제한 없음": "Call weekday limit for everyone (count). Blank = no limit",
+  "휴무 희망 요일 {a}개": "Day-off weekdays {a}",
+  "당직 희망 요일 {a}개": "Call weekdays {a}",
+  "휴무 희망 요일 {a}/{max}개": "Day-off weekdays {a}/{max}",
+  "당직 희망 요일 {a}/{max}개": "Call weekdays {a}/{max}",
+  "휴무 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "You can pick up to {n} day-off weekdays.",
+  "당직 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "You can pick up to {n} call weekdays.",
+  "같은 요일을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "The same weekday cannot be both a day-off and a call request.",
+  "요일 형식이 올바르지 않습니다.": "Invalid weekday format.",
+  "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "Enter a weekday limit from 0 to 7. Blank = no limit.",
 },
 /* ──────────────── ja: 日本語 ──────────────── */
 ja: {
@@ -3811,7 +3837,7 @@ ja: {
   "월 최대는 0~31 사이 정수입니다. 비우면 제한이 없습니다.": "月最大は0〜31の整数です。空欄なら制限なし。",
   "레벨·가중치·월 최대는 [신청을 명단에 반영]할 때 아래 근무자 명단의 같은 이름에 적용됩니다. 휴무·당직 신청 한도는 한 달에 신청할 수 있는 최대 일수입니다. 빈칸은 지정 안 함(한도는 제한 없음)이며, 칸을 고치면 바로 저장됩니다.": "レベル・重み・月最大は[申請を名簿に反映]するとき、下の勤務者名簿の同じ名前に適用されます。休み・当直の申請上限は1か月に申請できる最大日数です。空欄は指定なし(上限は制限なし)で、欄を変えるとすぐ保存されます。",
   "추가할 이름을 쉼표(,)로 구분해 입력하십시오. 이름 뒤 [레벨,가중치,월최대]로 근무 조건도 정할 수 있습니다(앞에서부터 필요한 만큼). 예: 홍길동[1,1.2,8], 김철수[2], 이영희": "追加する名前をカンマ(,)で区切って入力してください。名前の後に[レベル,重み,月最大]で勤務条件も指定できます(左から必要な分だけ)。例: 山田太郎[1,1.2,8], 佐藤花子[2], 鈴木一郎",
-  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "{ym}の申請を現在の名簿に反映します。対象年月を{ym}にし、名簿の名前が同じ人の不可日を休み希望に、希望日を当直希望に置き換えます。未提出のメンバーは両方を空にします。メンバー名簿で決めたレベル・重み・月最大も適用します。続けますか?",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "{ym}の申請を現在の名簿に反映します。対象年月を{ym}にし、名簿の名前が同じ人の休み希望を不可日・不可曜日に、当直希望を希望日・希望曜日に置き換えます。未提出のメンバーはこれらを空にします。メンバー名簿で決めたレベル・重み・月最大も適用します。続けますか?",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "所属を探して加入",
   "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "まだ所属がありません。チーフから受け取った招待リンクを開くか、[所属を探して加入]で申請してください。チーフなら新しい所属を作成してください。",
@@ -3877,6 +3903,25 @@ ja: {
   "다른 사람을 치프로 지정해야 구성원으로 바꿀 수 있습니다.": "ほかの人をチーフに指定してから、メンバーに変更できます。",
   "제출 메모": "提出メモ",
   "📝 메모": "📝 メモ",
+  // ── v1.31: 요일 신청 · 요일 한도 ──
+  "매주 {d}": "毎週{d}",
+  "{n}개까지": "{n}つまで",
+  "매주 같은 요일이면 달력 아래 요일을 누르십시오. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "毎週同じ曜日なら、カレンダーの下の曜日を押してください。選べる曜日: 休み希望 {a} · 当直希望 {b}",
+  "휴무 희망 요일": "休み希望の曜日",
+  "당직 희망 요일": "当直希望の曜日",
+  "휴무 요일 한도": "休み曜日の上限",
+  "당직 요일 한도": "当直曜日の上限",
+  "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "全員の休み曜日の上限(個)。空欄なら制限なし",
+  "모든 구성원의 당직 요일 한도(개). 비우면 제한 없음": "全員の当直曜日の上限(個)。空欄なら制限なし",
+  "휴무 희망 요일 {a}개": "休み希望の曜日 {a}個",
+  "당직 희망 요일 {a}개": "当直希望の曜日 {a}個",
+  "휴무 희망 요일 {a}/{max}개": "休み希望の曜日 {a}/{max}個",
+  "당직 희망 요일 {a}/{max}개": "当直希望の曜日 {a}/{max}個",
+  "휴무 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "休み希望の曜日は{n}つまで選べます。",
+  "당직 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "当直希望の曜日は{n}つまで選べます。",
+  "같은 요일을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "同じ曜日を休み希望と当直希望の両方にはできません。",
+  "요일 형식이 올바르지 않습니다.": "曜日の形式が正しくありません。",
+  "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "曜日の上限は0〜7の数字で入力してください。空欄なら制限なし。",
 },
 /* ──────────────── zh: 中文(简体) ──────────────── */
 zh: {
@@ -4803,7 +4848,7 @@ zh: {
   "월 최대는 0~31 사이 정수입니다. 비우면 제한이 없습니다.": "每月上限须为0~31的整数。留空表示不限。",
   "레벨·가중치·월 최대는 [신청을 명단에 반영]할 때 아래 근무자 명단의 같은 이름에 적용됩니다. 휴무·당직 신청 한도는 한 달에 신청할 수 있는 최대 일수입니다. 빈칸은 지정 안 함(한도는 제한 없음)이며, 칸을 고치면 바로 저장됩니다.": "级别、权重、每月上限会在[将申请反映到名单]时应用到下方人员名单中的同名人员。休息/值班申请上限是每月可申请的最多天数。留空表示未指定(上限为不限)，修改后立即保存。",
   "추가할 이름을 쉼표(,)로 구분해 입력하십시오. 이름 뒤 [레벨,가중치,월최대]로 근무 조건도 정할 수 있습니다(앞에서부터 필요한 만큼). 예: 홍길동[1,1.2,8], 김철수[2], 이영희": "请用逗号(,)分隔输入要添加的姓名。可在姓名后用[级别,权重,每月上限]设置条件(从左起按需填写)。例: 张伟[1,1.2,8], 李娜[2], 王芳",
-  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "将{ym}的申请反映到当前名单。目标年月设为{ym}，同名人员的不可日期改为休息希望、希望日期改为值班希望。未提交的成员两项清空。成员名单中设置的级别、权重、每月上限也会应用。继续吗?",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "将{ym}的申请反映到当前名单。目标年月设为{ym}，同名人员的休息希望改为不可排日期和星期，值班希望改为希望日期和星期。未提交的成员这些项清空。成员名单中设置的级别、权重、每月上限也会应用。继续吗?",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "查找所属并加入",
   "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "您还没有所属。请打开总住院医发来的邀请链接，或用[查找所属并加入]申请。如果您是总住院医，请新建所属。",
@@ -4869,6 +4914,25 @@ zh: {
   "다른 사람을 치프로 지정해야 구성원으로 바꿀 수 있습니다.": "需先将其他人设为总住院医，才能改为成员。",
   "제출 메모": "提交的备注",
   "📝 메모": "📝 备注",
+  // ── v1.31: 요일 신청 · 요일 한도 ──
+  "매주 {d}": "每周{d}",
+  "{n}개까지": "最多{n}个",
+  "매주 같은 요일이면 달력 아래 요일을 누르십시오. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "如果每周同一星期，请点日历下方的星期。可选星期: 休息希望 {a} · 值班希望 {b}",
+  "휴무 희망 요일": "休息希望星期",
+  "당직 희망 요일": "值班希望星期",
+  "휴무 요일 한도": "休息星期上限",
+  "당직 요일 한도": "值班星期上限",
+  "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "所有成员的休息星期上限(个)。留空表示不限",
+  "모든 구성원의 당직 요일 한도(개). 비우면 제한 없음": "所有成员的值班星期上限(个)。留空表示不限",
+  "휴무 희망 요일 {a}개": "休息希望星期 {a}个",
+  "당직 희망 요일 {a}개": "值班希望星期 {a}个",
+  "휴무 희망 요일 {a}/{max}개": "休息希望星期 {a}/{max}个",
+  "당직 희망 요일 {a}/{max}개": "值班希望星期 {a}/{max}个",
+  "휴무 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "休息希望星期最多可选{n}个。",
+  "당직 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "值班希望星期最多可选{n}个。",
+  "같은 요일을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "同一星期不能同时选为休息和值班希望。",
+  "요일 형식이 올바르지 않습니다.": "星期格式不正确。",
+  "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "星期上限请输入0~7的数字。留空表示不限。",
 },
 /* ──────────────── fr: Français ──────────────── */
 fr: {
@@ -5795,7 +5859,7 @@ fr: {
   "월 최대는 0~31 사이 정수입니다. 비우면 제한이 없습니다.": "Le maximum mensuel doit être un entier de 0 à 31. Vide = sans limite.",
   "레벨·가중치·월 최대는 [신청을 명단에 반영]할 때 아래 근무자 명단의 같은 이름에 적용됩니다. 휴무·당직 신청 한도는 한 달에 신청할 수 있는 최대 일수입니다. 빈칸은 지정 안 함(한도는 제한 없음)이며, 칸을 고치면 바로 저장됩니다.": "Niveau, poids et maximum mensuel sont appliqués aux mêmes noms de la liste du personnel lors de [Appliquer les demandes]. Les limites de demandes de repos et de gardes sont le nombre maximal de jours demandés par mois. Vide = non défini (sans limite) ; les modifications sont enregistrées aussitôt.",
   "추가할 이름을 쉼표(,)로 구분해 입력하십시오. 이름 뒤 [레벨,가중치,월최대]로 근무 조건도 정할 수 있습니다(앞에서부터 필요한 만큼). 예: 홍길동[1,1.2,8], 김철수[2], 이영희": "Saisissez les noms séparés par des virgules. Ajoutez [niveau,poids,max mensuel] après un nom pour fixer les conditions (autant que nécessaire, depuis la gauche). ex. : Marie Dupont[1,1.2,8], Paul Martin[2], Léa Petit",
-  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "Appliquer les demandes de {ym} à la liste actuelle ? Le mois cible devient {ym} ; pour les noms correspondants, les jours indisponibles deviennent les repos demandés et les jours préférés les gardes souhaitées. Les deux champs sont vidés pour ceux qui n'ont rien envoyé. Le niveau, le poids et le maximum mensuel de la liste des membres sont aussi appliqués.",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "Appliquer les demandes de {ym} à la liste actuelle ? Le mois cible devient {ym} ; pour les noms correspondants, les repos demandés deviennent jours et jours de semaine indisponibles, et les gardes souhaitées deviennent jours et jours de semaine préférés. Ces champs sont vidés pour ceux qui n'ont rien envoyé. Le niveau, le poids et le maximum mensuel de la liste des membres sont aussi appliqués.",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Trouver un groupe",
   "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "Vous n'avez pas encore de groupe. Ouvrez le lien d'invitation du chef ou utilisez [Trouver un groupe]. Si vous êtes chef, créez un groupe.",
@@ -5861,6 +5925,25 @@ fr: {
   "다른 사람을 치프로 지정해야 구성원으로 바꿀 수 있습니다.": "Nommez d'abord une autre personne chef ; ensuite ce chef pourra redevenir membre.",
   "제출 메모": "Note envoyée",
   "📝 메모": "📝 Note",
+  // ── v1.31: 요일 신청 · 요일 한도 ──
+  "매주 {d}": "chaque {d}",
+  "{n}개까지": "jusqu'à {n}",
+  "매주 같은 요일이면 달력 아래 요일을 누르십시오. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "Pour le même jour chaque semaine, appuyez sur les jours sous le calendrier. Jours possibles : repos {a} · garde {b}",
+  "휴무 희망 요일": "Jours de repos souhaités",
+  "당직 희망 요일": "Jours de garde souhaités",
+  "휴무 요일 한도": "Limite jours de repos",
+  "당직 요일 한도": "Limite jours de garde",
+  "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "Limite de jours de repos pour tous (nombre). Vide = sans limite",
+  "모든 구성원의 당직 요일 한도(개). 비우면 제한 없음": "Limite de jours de garde pour tous (nombre). Vide = sans limite",
+  "휴무 희망 요일 {a}개": "Jours de repos {a}",
+  "당직 희망 요일 {a}개": "Jours de garde {a}",
+  "휴무 희망 요일 {a}/{max}개": "Jours de repos {a}/{max}",
+  "당직 희망 요일 {a}/{max}개": "Jours de garde {a}/{max}",
+  "휴무 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "Vous pouvez choisir jusqu'à {n} jours de repos.",
+  "당직 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "Vous pouvez choisir jusqu'à {n} jours de garde.",
+  "같은 요일을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "Un même jour ne peut pas être à la fois repos et garde souhaités.",
+  "요일 형식이 올바르지 않습니다.": "Format de jour invalide.",
+  "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "Saisissez une limite de 0 à 7. Vide = sans limite.",
 },
 /* ──────────────── es: Español ──────────────── */
 es: {
@@ -6787,7 +6870,7 @@ es: {
   "월 최대는 0~31 사이 정수입니다. 비우면 제한이 없습니다.": "El máximo mensual debe ser un entero de 0 a 31. En blanco = sin límite.",
   "레벨·가중치·월 최대는 [신청을 명단에 반영]할 때 아래 근무자 명단의 같은 이름에 적용됩니다. 휴무·당직 신청 한도는 한 달에 신청할 수 있는 최대 일수입니다. 빈칸은 지정 안 함(한도는 제한 없음)이며, 칸을 고치면 바로 저장됩니다.": "Nivel, peso y máximo mensual se aplican a los mismos nombres de la lista de personal al [Aplicar solicitudes]. Los límites de solicitudes de libres y guardias son el máximo de días que se pueden pedir al mes. En blanco = sin definir (sin límite); los cambios se guardan al instante.",
   "추가할 이름을 쉼표(,)로 구분해 입력하십시오. 이름 뒤 [레벨,가중치,월최대]로 근무 조건도 정할 수 있습니다(앞에서부터 필요한 만큼). 예: 홍길동[1,1.2,8], 김철수[2], 이영희": "Escriba los nombres separados por comas. Añada [nivel,peso,máximo mensual] tras un nombre para fijar condiciones (las que necesite, desde la izquierda). p. ej.: Ana García[1,1.2,8], Luis Pérez[2], Eva Ruiz",
-  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "¿Aplicar las solicitudes de {ym} a la lista actual? El mes objetivo pasa a {ym}; para los nombres coincidentes, las fechas no disponibles pasan a días libres solicitados y las preferidas a guardias deseadas. Ambos campos se vacían para quien no envió nada. También se aplican el nivel, el peso y el máximo mensual de la lista de miembros.",
+  "{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?": "¿Aplicar las solicitudes de {ym} a la lista actual? El mes objetivo pasa a {ym}; para los nombres coincidentes, los días libres solicitados pasan a fechas y días de la semana no disponibles, y las guardias deseadas a fechas y días preferidos. Estos campos se vacían para quien no envió nada. También se aplican el nivel, el peso y el máximo mensual de la lista de miembros.",
   // ── v1.29: 소속 찾아 가입 ──
   "소속 찾아 가입": "Buscar un grupo",
   "아직 소속이 없습니다. 치프에게 받은 초대 링크를 열거나 [소속 찾아 가입]으로 신청하십시오. 치프라면 새 소속을 만드십시오.": "Aún no pertenece a ningún grupo. Abra el enlace de invitación del jefe o use [Buscar un grupo]. Si es jefe, cree un grupo.",
@@ -6853,6 +6936,25 @@ es: {
   "다른 사람을 치프로 지정해야 구성원으로 바꿀 수 있습니다.": "Nombre antes a otra persona jefe; después este jefe podrá pasar a miembro.",
   "제출 메모": "Nota enviada",
   "📝 메모": "📝 Nota",
+  // ── v1.31: 요일 신청 · 요일 한도 ──
+  "매주 {d}": "cada {d}",
+  "{n}개까지": "hasta {n}",
+  "매주 같은 요일이면 달력 아래 요일을 누르십시오. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}": "Para el mismo día cada semana, pulse los días bajo el calendario. Días posibles: libre {a} · guardia {b}",
+  "휴무 희망 요일": "Días libres deseados",
+  "당직 희망 요일": "Días de guardia deseados",
+  "휴무 요일 한도": "Límite días libres",
+  "당직 요일 한도": "Límite días de guardia",
+  "모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음": "Límite de días libres para todos (número). En blanco = sin límite",
+  "모든 구성원의 당직 요일 한도(개). 비우면 제한 없음": "Límite de días de guardia para todos (número). En blanco = sin límite",
+  "휴무 희망 요일 {a}개": "Días libres {a}",
+  "당직 희망 요일 {a}개": "Días de guardia {a}",
+  "휴무 희망 요일 {a}/{max}개": "Días libres {a}/{max}",
+  "당직 희망 요일 {a}/{max}개": "Días de guardia {a}/{max}",
+  "휴무 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "Puede elegir hasta {n} días libres.",
+  "당직 희망 요일은 최대 {n}개까지 고를 수 있습니다.": "Puede elegir hasta {n} días de guardia.",
+  "같은 요일을 휴무와 당직 희망으로 함께 고를 수 없습니다.": "El mismo día no puede ser a la vez libre y guardia deseados.",
+  "요일 형식이 올바르지 않습니다.": "Formato de día no válido.",
+  "요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.": "Escriba un límite de 0 a 7. En blanco = sin límite.",
 }
 };
 </script>
@@ -6897,8 +6999,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.30.2', APP_BUILD = '2026-12-18';
+const APP_VERSION = '1.31.0', APP_BUILD = '2026-12-19';
 const CHANGELOG = [
+  '1.31.0 팀 모드: 신청 창에서 휴무 희망 요일·당직 희망 요일도 고름(같은 요일은 한쪽만), 치프가 사람별 요일 한도(휴무·당직, 0~7개)를 정함, [신청을 명단에 반영]하면 제외요일·희망요일로 들어감. 휴무·당직 한도를 "신청 한도"로 이름 바꿈, 유일한 치프는 구성원으로 바꿀 수 없음(다른 치프를 먼저 지정), 근무자 창과 목록에 구성원이 제출한 메모 표시',
   '1.30.2 팀 모드: 신청 받는 달이 여러 개면 달마다 큰 [희망일 신청하기] 버튼(마감일·제출 여부·고른 날 요약 포함, 누르면 바로 그 달 신청 창). 겹치던 정보 정리: 기간 제목 줄 삭제, 치프에게는 제출 현황을 표 하나로, 소속 이름·역할 중복 삭제, 마감된 달의 [내 신청 보기]는 작은 버튼으로',
   '1.30.1 팀 모드: 신청 받을 연월과 마감일을 2027-01-25뿐 아니라 2027-1-25(2027.1.25, 2027/1/25)처럼 입력해도 됨. 없는 날짜(2027-2-30)는 저장하지 않고 다시 입력하라고 알림',
   '1.30.0 화면을 새로 짬: ① 기간·규칙 ② 근무자 ③ 당직표 탭(한 화면에 모두 보기로 되돌릴 수 있음), 화면 아래에 고정된 [당직표 생성]·출력·공유 버튼, 근무자 명단을 목록으로(사람을 누르면 달력에서 희망일·제외일을 고르는 근무자 창, 표는 [표(빠른 입력)]로), 달력의 [↔ 맞바꾸기](두 날을 차례로 눌러 교체), 생성 과정 통계는 접어 둠, 팀 모드 구성원은 팀 카드만 보이고 확정되면 [내 당직]이 바로 보임, 글자 크기 4단계·휴대폰에서 누르는 대상 44px·창은 아래 시트',
@@ -10069,7 +10172,7 @@ async function teamLoadPeriod(){
   const base = `/orgs/${team.orgId}/periods/${p.id}`;
   [team.reqs, team.sched] = await Promise.all([api('GET', base + '/requests'), api('GET', base + '/schedule')]);
   const m = team.reqs.mine;
-  team.pick = { off: new Set(m ? m.off : []), want: new Set(m ? m.want : []), note: m ? m.note : '', dirty: false };
+  team.pick = { off: new Set(m ? m.off : []), want: new Set(m ? m.want : []), offDow: new Set(m ? m.offDow || [] : []), wantDow: new Set(m ? m.wantDow || [] : []), note: m ? m.note : '', dirty: false };
 }
 
 /* ---- 그리기 ---- */
@@ -10165,7 +10268,8 @@ function teamOrgHTML(){
 /** 큰 신청 버튼(누르면 그 달의 신청 창). 제출 여부와 고른 날 요약을 함께 보여 줌 */
 function teamReqBtnHTML(p){
   const mine = p.mine, days = a => a.length ? fmtDays(a) : '-';
-  const sub = mine ? `✔ ${t('제출 {time}', { time: fmtDateTime(new Date(mine.at)) })} · 🌙 ${days(mine.off)} · ⭐ ${days(mine.want)}`
+  const dw = a => a && a.length ? ' ' + t('매주 {d}', { d: fmtDows(a) }) : '';
+  const sub = mine ? `✔ ${t('제출 {time}', { time: fmtDateTime(new Date(mine.at)) })} · 🌙 ${days(mine.off)}${dw(mine.offDow)} · ⭐ ${days(mine.want)}${dw(mine.wantDow)}`
     : t('아직 제출하지 않음') + (p.deadline ? ' · ' + t('마감일 {d}', { d: p.deadline }) : '');
   const lab = mine ? t('{ym} 희망일 신청 고치기', { ym: tPeriod(p) }) : t('{ym} 희망일 신청하기', { ym: tPeriod(p) });
   return `<button type="button" class="tm-big primary ${mine ? 'sent' : ''}" data-tm="open-req" data-id="${p.id}"${p.id === team.periodId ? ' id="tmOpenReq"' : ''}>
@@ -10178,7 +10282,7 @@ function teamPeriodHTML(p, chief){
   if (S.version && (S.published || !chief)) h += teamMyDutyHTML(S) + `<div class="row tm-pub"><button type="button" class="primary" data-tm="view-sched">📅 ${esc(t('확정 당직표 보기'))}</button><span class="muted">${esc(t('버전 {v} · {time}', { v: S.version, time: fmtDateTime(new Date(S.at)) }))}</span></div>`;
   // 마감된 달은 여기서 내 신청 보기(신청 중인 달은 위의 큰 버튼)
   if (!p.editable && p.mine){ const days = a => a.length ? fmtDays(a) : '-';
-    h += `<div class="row tm-mine"><button type="button" class="tm-mini" data-tm="open-req" data-id="${p.id}" id="tmOpenReq">📝 ${esc(t('{ym} 내 신청 보기', { ym: tPeriod(p) }))}</button><span class="muted">🌙 ${esc(days(p.mine.off))} · ⭐ ${esc(days(p.mine.want))}</span></div>`; }
+    h += `<div class="row tm-mine"><button type="button" class="tm-mini" data-tm="open-req" data-id="${p.id}" id="tmOpenReq">📝 ${esc(t('{ym} 내 신청 보기', { ym: tPeriod(p) }))}</button><span class="muted">🌙 ${esc(days(p.mine.off))}${p.mine.offDow && p.mine.offDow.length ? ' ' + esc(t('매주 {d}', { d: fmtDows(p.mine.offDow) })) : ''} · ⭐ ${esc(days(p.mine.want))}${p.mine.wantDow && p.mine.wantDow.length ? ' ' + esc(t('매주 {d}', { d: fmtDows(p.mine.wantDow) })) : ''}</span></div>`; }
   // 제출 현황: 누가 냈는지만 (날짜는 치프만 봄). 치프는 아래 표에 같은 내용이 있으므로 생략
   const B = R.board || [];
   if (B.length && !chief) h += `<div class="tm-sub">${esc(tPeriod(p))} · ${esc(t('제출 현황 {a}/{b}명', { a: B.filter(x => x.done).length, b: B.length }))} <span class="muted" style="font-weight:400">${esc(t('희망일은 치프만 볼 수 있습니다.'))}</span></div>
@@ -10198,11 +10302,15 @@ function teamReqDlgHTML(){
     g += `<button type="button" class="tm-day ${cls} ${w === 0 ? 'sun' : w === 6 ? 'sat' : ''}" data-tm="day" data-d="${d}" ${ed ? '' : 'disabled'}>${d}</button>`;
   }
   const limTxt = k => lim[k] == null ? t('제한 없음') : t('{n}일까지', { n: lim[k] });
+  const dowLimTxt = k => lim[k] == null ? t('제한 없음') : t('{n}개까지', { n: lim[k] });
+  const dowRow = (k, lab) => `<div class="tm-dows"><span>${esc(lab)}</span><span class="dow" role="group" aria-label="${esc(lab)}">` + dowNames().map((d, w) =>
+    `<button type="button" class="${w === 0 ? 'sun' : w === 6 ? 'sat' : ''} ${pk[k].has(w) ? 'on ' + k : ''}" data-tm="dow" data-k="${k}" data-w="${w}" aria-pressed="${pk[k].has(w)}" ${ed ? '' : 'disabled'}>${esc(d)}</button>`).join('') + `</span></div>`;
   return `<h3>📝 ${esc(t('{ym} 희망일 신청', { ym: tPeriod(p) }))}${p.deadline ? ` <span class="muted" style="font-weight:400;font-size:13px">${esc(t('마감일 {d}', { d: p.deadline }))}</span>` : ''}</h3>
     ${p.note ? `<div class="muted">${esc(p.note)}</div>` : ''}
     ${ed ? `<ol class="tm-guide">
       <li>${esc(t('아래에서 [🌙 휴무 희망] 또는 [⭐ 당직 희망]을 고른 뒤 달력의 날짜를 누르십시오. 같은 날을 다시 누르면 지워집니다.'))}</li>
       <li>${esc(t('고를 수 있는 날: 휴무 희망 {a} · 당직 희망 {b}', { a: limTxt('off'), b: limTxt('want') }))}</li>
+      <li>${esc(t('매주 같은 요일이면 달력 아래 요일을 누르십시오. 고를 수 있는 요일: 휴무 희망 {a} · 당직 희망 {b}', { a: dowLimTxt('offDow'), b: dowLimTxt('wantDow') }))}</li>
       <li>${esc(t('사정이 있으면 메모에 적고 [제출]을 누르십시오. 마감 전까지 몇 번이든 고칠 수 있습니다.'))}</li></ol>
     <div class="row tm-modes">` + [['off', '🌙 ' + t('휴무 희망')], ['want', '⭐ ' + t('당직 희망')], ['clear', '⌫ ' + t('지우기')]].map(([k, l]) =>
       `<button type="button" class="tm-mode ${team.mode === k ? 'on' : ''}" data-tm="mode" data-m="${k}" aria-pressed="${team.mode === k}">${esc(l)}</button>`).join('') + `</div>`
@@ -10210,6 +10318,8 @@ function teamReqDlgHTML(){
     <div class="tm-legend"><span><i style="background:#5b6474"></i>${esc(t('휴무 희망'))}</span><span><i style="background:var(--ok)"></i>${esc(t('당직 희망'))}</span></div>
     <div class="tm-grid">${g}</div>
     <div class="muted" id="tmCount">${esc(teamCountText(pk, lim))}</div>
+    ${dowRow('offDow', '🌙 ' + t('휴무 희망 요일'))}${dowRow('wantDow', '⭐ ' + t('당직 희망 요일'))}
+    <div class="muted">${esc(teamDowCountText(pk, lim))}</div>
     ${ed ? `<label class="tm-sub" for="tmNote" style="display:block">${esc(t('메모(선택)'))}</label>
       <textarea id="tmNote" maxlength="300" placeholder="${esc(t('예: 학회 3~5일, 오전만 가능'))}">${esc(pk.note)}</textarea>` : ''}
     <div class="row" style="justify-content:flex-end;margin-top:10px">
@@ -10230,15 +10340,25 @@ function teamCountText(pk, lim){
   const one = (k, n) => lim[k] == null ? t(k === 'off' ? '휴무 희망 {a}일' : '당직 희망 {a}일', { a: n }) : t(k === 'off' ? '휴무 희망 {a}/{max}일' : '당직 희망 {a}/{max}일', { a: n, max: lim[k] });
   return one('off', pk.off.size) + ' · ' + one('want', pk.want.size);
 }
+/** [0,6] → "일·토" (빈 배열이면 '') */
+const fmtDows = a => (a || []).slice().sort((x, y) => x - y).map(k => dowNames()[k]).join('·');
+/** 요일 신청 개수와 한도: "휴무 희망 요일 1/1개 · 당직 희망 요일 0개" */
+function teamDowCountText(pk, lim){
+  lim = lim || {};
+  const one = (k, n) => lim[k] == null ? t(k === 'offDow' ? '휴무 희망 요일 {a}개' : '당직 희망 요일 {a}개', { a: n }) : t(k === 'offDow' ? '휴무 희망 요일 {a}/{max}개' : '당직 희망 요일 {a}/{max}개', { a: n, max: lim[k] });
+  return one('offDow', pk.offDow.size) + ' · ' + one('wantDow', pk.wantDow.size);
+}
+const tDowLimitMsg = (k, n) => t(k === 'offDow' ? '휴무 희망 요일은 최대 {n}개까지 고를 수 있습니다.' : '당직 희망 요일은 최대 {n}개까지 고를 수 있습니다.', { n });
 const tLimitMsg = (k, n) => t(k === 'off' ? '휴무 희망은 최대 {n}일까지 고를 수 있습니다.' : '당직 희망은 최대 {n}일까지 고를 수 있습니다.', { n });
 function teamChiefPeriodHTML(p){
   const all = team.reqs.all || [], done = all.filter(x => x.request).length, S = team.sched || {};
   const days = a => a.length ? fmtDays(a) : '-';
   const over = (a, max) => max != null && a.length > max ? ` <span class="tm-warn" title="${esc(t('한도({n}일)를 넘었습니다.', { n: max }))}">⚠</span>` : '';
+  const dw = (a, max) => a && a.length ? ` · ${esc(t('매주 {d}', { d: fmtDows(a) }))}` + (max != null && a.length > max ? ` <span class="tm-warn">⚠</span>` : '') : '';
   let h = `<div class="tm-chief"><div class="tm-sub">${esc(t('제출 현황 {a}/{b}명', { a: done, b: all.length }))}</div>
     <div class="table-wrap"><table class="tm-table"><thead><tr><th>${esc(t('이름'))}</th><th>${esc(t('명단 이름'))}</th><th>🌙 ${esc(t('휴무 희망'))}</th><th>⭐ ${esc(t('당직 희망'))}</th><th>${esc(t('메모'))}</th><th>${esc(t('치프 확인'))}</th></tr></thead><tbody>` +
     all.map(x => { const r = x.request; return `<tr class="${r ? '' : 'tm-none'}"><td>${esc(x.displayName)}</td><td>${esc(x.personName || '')}</td>
-      <td>${r ? esc(days(r.off)) + over(r.off, x.offMax) : esc(t('미제출'))}</td><td>${r ? esc(days(r.want)) + over(r.want, x.wantMax) : ''}</td><td>${r ? esc(r.note) : ''}</td>
+      <td>${r ? esc(days(r.off)) + over(r.off, x.offMax) + dw(r.offDow, x.offDowMax) : esc(t('미제출'))}</td><td>${r ? esc(days(r.want)) + over(r.want, x.wantMax) + dw(r.wantDow, x.wantDowMax) : ''}</td><td>${r ? esc(r.note) : ''}</td>
       <td>${r ? (r.checkedAt ? '✔' : `<button type="button" class="tm-mini" data-tm="check" data-id="${x.memberId}">${esc(t('확인 표시'))}</button>`) : ''}</td></tr>`; }).join('') +
     `</tbody></table></div>
     <div class="row">
@@ -10258,8 +10378,8 @@ function teamChiefHTML(){
   const link = location.origin + '/join/' + O.inviteCode, joined = ppl.filter(x => x.status === 'active').length;
   const appNames = state.people.map(p => p.name.trim()).filter(Boolean);
   const inApp = new Set(appNames.map(n => n.toLowerCase())), fromApp = teamFromApp();
-  const LBL = { offMax: t('휴무 신청 한도'), wantMax: t('당직 신청 한도'), weight: t('가중치'), maxDuty: t('월 최대') };
-  const lim = (x, k) => `<input type="number" class="tm-lim" ${k === 'weight' ? 'min="0.1" max="10" step="0.1" inputmode="decimal" placeholder="1"' : 'min="0" max="31" inputmode="numeric" placeholder="∞"'} data-pid="${x.id}" data-k="${k}" value="${x[k] == null ? '' : x[k]}" aria-label="${esc(LBL[k])} ${esc(x.name)}">`;
+  const LBL = { offMax: t('휴무 신청 한도'), wantMax: t('당직 신청 한도'), offDowMax: t('휴무 요일 한도'), wantDowMax: t('당직 요일 한도'), weight: t('가중치'), maxDuty: t('월 최대') };
+  const lim = (x, k) => `<input type="number" class="tm-lim" ${k === 'weight' ? 'min="0.1" max="10" step="0.1" inputmode="decimal" placeholder="1"' : (/Dow/.test(k) ? 'min="0" max="7"' : 'min="0" max="31"') + ' inputmode="numeric" placeholder="∞"'} data-pid="${x.id}" data-k="${k}" value="${x[k] == null ? '' : x[k]}" aria-label="${esc(LBL[k])} ${esc(x.name)}">`;
   // 구성원 관리: 가입 가능한 이름(명단)·사람별 신청 한도·가입 승인·역할을 한곳에서
   let h = `<details class="tm-box" ${pend.length || ppl.length <= 1 ? 'open' : ''}><summary>${esc(t('구성원 관리'))} · ${esc(t('가입 {a}/{b}명', { a: joined, b: ppl.length }))}${pend.length ? ` · <b class="tm-alert">${esc(t('승인 대기 {n}', { n: pend.length }))}</b>` : ''}</summary>
     <div class="row tm-invite"><span>${esc(t('초대 링크'))}</span><input type="text" readonly value="${esc(link)}" id="tmInvite" style="flex:1;min-width:220px">
@@ -10274,13 +10394,13 @@ function teamChiefHTML(){
       <button type="button" class="tm-mini" data-tm="bulk-limits">${esc(t('한도 일괄 지정'))}</button></div>
     <p class="muted">${esc(t('⠿ 손잡이를 끌어 순서를 바꿀 수 있습니다. 제출 현황과 치프의 신청 표도 이 순서로 보입니다.'))}</p>
     <p class="muted">${esc(t('레벨·가중치·월 최대는 [신청을 명단에 반영]할 때 아래 근무자 명단의 같은 이름에 적용됩니다. 휴무·당직 신청 한도는 한 달에 신청할 수 있는 최대 일수입니다. 빈칸은 지정 안 함(한도는 제한 없음)이며, 칸을 고치면 바로 저장됩니다.'))}</p>
-    <div class="table-wrap"><table class="tm-table" id="tmPeople"><thead><tr><th>${esc(t('이름'))}</th><th>${esc(t('레벨'))}</th><th>${esc(t('가중치'))}</th><th>${esc(t('월 최대'))}</th><th>${esc(t('가입'))}</th><th>🌙 ${esc(t('휴무 신청 한도'))}</th><th>⭐ ${esc(t('당직 신청 한도'))}</th><th>${esc(t('역할'))}</th><th></th></tr></thead><tbody>` +
+    <div class="table-wrap"><table class="tm-table" id="tmPeople"><thead><tr><th>${esc(t('이름'))}</th><th>${esc(t('레벨'))}</th><th>${esc(t('가중치'))}</th><th>${esc(t('월 최대'))}</th><th>${esc(t('가입'))}</th><th>🌙 ${esc(t('휴무 신청 한도'))}</th><th>⭐ ${esc(t('당직 신청 한도'))}</th><th>🌙 ${esc(t('휴무 요일 한도'))}</th><th>⭐ ${esc(t('당직 요일 한도'))}</th><th>${esc(t('역할'))}</th><th></th></tr></thead><tbody>` +
     ppl.map((x, i) => `<tr class="${x.status ? '' : 'tm-none'}"><td><span class="drag-h" data-drag="${i}" title="${esc(t('끌어서 순서 바꾸기'))}" aria-hidden="true">⠿</span>${esc(x.name)}${x.me ? ' ' + esc(t('(나)')) : ''}${inApp.size && !inApp.has(x.name.trim().toLowerCase()) ? ` <span class="tm-warn" title="${esc(t('지금 명단에 이 이름이 없습니다.'))}">⚠</span>` : ''}
         <button type="button" class="tm-mini" data-tm="rename-person" data-pid="${x.id}" title="${esc(t('이름 바꾸기'))}">✎</button></td>
       <td><select class="tm-lv" data-pid="${x.id}" aria-label="${esc(t('레벨'))} ${esc(x.name)}"><option value="">-</option>${[1, 2, 3, 4].map(l => `<option value="${l}" ${x.level === l ? 'selected' : ''}>${esc(levelLabel(l))}</option>`).join('')}</select></td>
       <td>${lim(x, 'weight')}</td><td>${lim(x, 'maxDuty')}</td>
       <td>${x.status === 'active' ? '✔ ' + esc(x.provider || '') : x.status === 'pending' ? esc(t('승인 대기')) : `<span class="muted">${esc(t('미가입'))}</span>`}</td>
-      <td>${lim(x, 'offMax')}</td><td>${lim(x, 'wantMax')}</td>
+      <td>${lim(x, 'offMax')}</td><td>${lim(x, 'wantMax')}</td><td>${lim(x, 'offDowMax')}</td><td>${lim(x, 'wantDowMax')}</td>
       <td>${x.status === 'active' ? `${esc(tRole(x.role))} ` + (x.role === 'chief' && nChief < 2 ? `<span class="muted" title="${esc(t('다른 사람을 치프로 지정해야 구성원으로 바꿀 수 있습니다.'))}">${esc(t('(유일한 치프)'))}</span>`
         : `<button type="button" class="tm-mini" data-tm="role" data-id="${x.memberId}" data-role="${x.role === 'chief' ? 'member' : 'chief'}">${esc(x.role === 'chief' ? t('구성원으로') : t('치프로'))}</button>`) : ''}</td>
       <td>${x.memberId ? (x.me || x.status !== 'active' ? '' : `<button type="button" class="tm-mini danger" data-tm="remove" data-id="${x.memberId}">${esc(t('내보내기'))}</button>`)
@@ -10364,10 +10484,12 @@ const tmPath = (x = '') => `/orgs/${team.orgId}${x}`;
 const tmPPath = (x = '') => tmPath(`/periods/${team.periodId}${x}`);
 async function teamRefresh(){ await teamDo(async () => { team.me = await api('GET', '/me'); await teamLoadOrg(); }); renderTeam(); }
 
+/** [0,6] → [true,false,…,true] (요일 7칸) */
+const dowFlags = a => [0, 1, 2, 3, 4, 5, 6].map(k => !!(a && a.includes(k)));
 async function teamApply(){
   const p = curPeriod(), all = (team.reqs && team.reqs.all) || [];
   if (!p) return;
-  if (!(await ask(t('{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 제외일을 휴무 희망으로, 희망일을 당직 희망으로 바꿉니다. 신청하지 않은 구성원은 두 칸을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?', { ym: tPeriod(p) }), { yes: t('반영') }))) return;
+  if (!(await ask(t('{ym} 신청을 지금 명단에 반영합니다. 대상 연월을 {ym}(으)로 맞추고, 명단 이름이 같은 사람의 휴무 희망을 제외일·제외요일로, 당직 희망을 희망일·희망요일로 바꿉니다. 신청하지 않은 구성원은 이 칸들을 비웁니다. 구성원 명단에 정한 레벨·가중치·월 최대도 적용합니다. 계속할까요?', { ym: tPeriod(p) }), { yes: t('반영') }))) return;
   flushSave();
   if (+state.settings.year !== p.year || +state.settings.month !== p.month){
     state.settings.year = p.year; state.settings.month = p.month; state.settings.holidays = builtinStr(p.year, p.month);
@@ -10377,10 +10499,11 @@ async function teamApply(){
   for (const x of all){
     const nm = x.personName || x.displayName, r = x.request, P = find(nm);
     if (!P){ if (r) missing.push({ nm, r, level: x.level }); continue; }
-    P.avoid = r ? r.off.join(', ') : ''; P.wish = r ? r.want.join(', ') : ''; n++;
+    P.avoid = r ? r.off.join(', ') : ''; P.wish = r ? r.want.join(', ') : '';
+    P.exDow = dowFlags(r && r.offDow); P.wishDow = dowFlags(r && r.wantDow); n++;
   }
   if (missing.length && await ask(t('명단에 없는 이름이 있습니다: {list}. 명단 끝에 추가할까요? 레벨은 구성원 명단의 레벨을 쓰고, 없으면 3입니다.', { list: missing.map(m => m.nm).join(', ') }), { yes: t('추가') })){
-    for (const m of missing){ const P = blankPerson(); P.name = m.nm; if (m.level) P.level = m.level; P.avoid = m.r.off.join(', '); P.wish = m.r.want.join(', '); state.people.push(P); n++; }
+    for (const m of missing){ const P = blankPerson(); P.name = m.nm; if (m.level) P.level = m.level; P.avoid = m.r.off.join(', '); P.wish = m.r.want.join(', '); P.exDow = dowFlags(m.r.offDow); P.wishDow = dowFlags(m.r.wantDow); state.people.push(P); n++; }
   }
   // 구성원 명단의 근무 조건(정한 것만): 레벨·가중치·월 최대
   for (const x of (team.org.people || [])){
@@ -10486,9 +10609,19 @@ const TEAM_ACTIONS = {
     if (team.mode !== 'clear' && !was) pk[team.mode].add(d);
     pk.note = ($('#tmNote') || {}).value ?? pk.note; pk.dirty = true; teamReqDlgRender();
   },
+  dow: el => {
+    const k = el.dataset.k, w = +el.dataset.w, pk = team.pick, other = k === 'offDow' ? 'wantDow' : 'offDow';
+    if (pk[k].has(w)) pk[k].delete(w);
+    else {
+      const lim = ((team.reqs && team.reqs.limits) || {})[k];
+      if (lim != null && pk[k].size >= lim){ toast(tDowLimitMsg(k, lim)); return; }
+      pk[other].delete(w); pk[k].add(w);
+    }
+    pk.note = ($('#tmNote') || {}).value ?? pk.note; pk.dirty = true; teamReqDlgRender();
+  },
   submit: async () => {
     const pk = team.pick, note = ($('#tmNote') || {}).value || '';
-    const ok = await teamDo(() => api('PUT', tmPPath('/requests/me'), { off: [...pk.off].sort((a, b) => a - b), want: [...pk.want].sort((a, b) => a - b), note }));
+    const ok = await teamDo(() => api('PUT', tmPPath('/requests/me'), { off: [...pk.off].sort((a, b) => a - b), want: [...pk.want].sort((a, b) => a - b), offDow: [...pk.offDow].sort(), wantDow: [...pk.wantDow].sort(), note }));
     if (ok){ $('#tmDlg').close(); toast(t('제출했습니다. 마감 전까지 고칠 수 있습니다.')); await teamRefresh(); }
   },
   'view-sched': () => teamViewSched(),
@@ -10551,9 +10684,11 @@ const TEAM_ACTIONS = {
   },
   'bulk-limits': async () => {
     const off = await ask(t('모든 구성원의 휴무 신청 한도(일). 비우면 제한 없음'), { input: true, value: '', yes: t('다음') }); if (off === null) return;
-    const want = await ask(t('모든 구성원의 당직 신청 한도(일). 비우면 제한 없음'), { input: true, value: '', yes: t('저장') }); if (want === null) return;
+    const want = await ask(t('모든 구성원의 당직 신청 한도(일). 비우면 제한 없음'), { input: true, value: '', yes: t('다음') }); if (want === null) return;
+    const offD = await ask(t('모든 구성원의 휴무 요일 한도(개). 비우면 제한 없음'), { input: true, value: '', yes: t('다음') }); if (offD === null) return;
+    const wantD = await ask(t('모든 구성원의 당직 요일 한도(개). 비우면 제한 없음'), { input: true, value: '', yes: t('저장') }); if (wantD === null) return;
     const val = x => x.trim() === '' ? null : Number(x.trim());
-    if (await teamDo(() => api('POST', tmPath('/people/limits'), { offMax: val(off), wantMax: val(want) }), t('한도를 저장했습니다.'))) await teamRefresh();
+    if (await teamDo(() => api('POST', tmPath('/people/limits'), { offMax: val(off), wantMax: val(want), offDowMax: val(offD), wantDowMax: val(wantD) }), t('한도를 저장했습니다.'))) await teamRefresh();
   },
   'rename-person': async el => {
     const P = (team.org.people || []).find(x => x.id === +el.dataset.pid); if (!P) return;

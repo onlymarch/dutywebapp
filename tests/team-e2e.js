@@ -8,6 +8,7 @@
  *   T4 치프: 승인(명단 이름) → 다음 달 열기
  *   T5 구성원: 휴무·당직 희망 고르고 제출
  *   T6 치프: 제출 현황·확인 표시 → 명단에 반영(없는 이름 추가) → 제외일·희망일 확인
+ *   T5d 요일 신청 → 반영하면 제외요일·희망요일
  *   T6b 근무자 창·목록에 제출 메모, 유일한 치프는 [구성원으로] 없음
  *   T7 치프: 생성 → 확정·공개 → 구성원: 확정 당직표 보기(공유 화면, 내 이름 강조), T7b 링크 복사
  *   T7d 신청 받는 달이 여러 개면 달마다 큰 버튼(중복 정보 없음)
@@ -132,8 +133,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await tm(mem, 'day', '[data-d="3"]'); await tm(mem, 'day', '[data-d="4"]');   // 한도 1일 → 4일은 안 들어감
     const limMsg = await mem.locator('#toast').textContent(), cnt1 = await mem.locator('#tmCount').textContent();
     await tm(mem, 'mode', '[data-m="want"]'); await tm(mem, 'day', '[data-d="10"]'); await tm(mem, 'day', '[data-d="4"]'); await tm(mem, 'day', '[data-d="11"]');   // 당직 한도 2일 → 11일은 안 들어감
+    // 요일: 토요일 휴무 희망 → 같은 토요일을 당직 희망으로 누르면 옮겨 감 → 다시 휴무로, 수요일 당직 희망
+    await tm(mem, 'dow', '[data-k="offDow"][data-w="6"]'); await tm(mem, 'dow', '[data-k="wantDow"][data-w="6"]'); await tm(mem, 'dow', '[data-k="offDow"][data-w="6"]'); await tm(mem, 'dow', '[data-k="wantDow"][data-w="3"]');
+    if (SHOTS) await mem.locator('#tmDlg').screenshot({ path: path.join(SHOTS, 'req-dialog-dow.png') });
+    const dowPick = await mem.evaluate(() => [[...team.pick.offDow], [...team.pick.wantDow]]);
     await mem.fill('#tmNote', '학회'); await tm(mem, 'submit'); await settle(mem);
     const mine = await mem.evaluate(() => team.reqs.mine);
+    log('T5d 요일 신청(휴무 토 · 당직 수, 같은 요일은 한쪽만)', JSON.stringify(dowPick) === '[[6],[3]]' && JSON.stringify(mine.offDow) === '[6]' && JSON.stringify(mine.wantDow) === '[3]' && /매주 토/.test(await mem.locator('#teamBody .tm-open').textContent()), JSON.stringify({ dowPick, offDow: mine.offDow, wantDow: mine.wantDow }));
     const dlgClosed = !(await mem.locator('#tmDlg[open]').count());
     if (SHOTS) await mem.locator('#teamBody .tm-period').screenshot({ path: path.join(SHOTS, 'period.png') });
     const board = await mem.locator('#teamBody .tm-board').textContent();
@@ -162,8 +168,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const checked = await chief.evaluate(() => team.reqs.all.find(x => x.displayName === '이레지').request.checkedAt);
     await tm(chief, 'apply'); await answer(chief); await answer(chief);   // 반영 확인 → 없는 이름 추가
     await settle(chief);
-    const t6 = await chief.evaluate(() => { const P = state.people.find(p => p.name === '이레지'); return { y: state.settings.year, m: state.settings.month, avoid: P && P.avoid, wish: P && P.wish, lv: P && [P.level, P.weight, P.max].join('/'), n: state.people.length }; });
-    log('T6 확인 표시 → 명단에 반영(없는 이름 추가)', !!checked && t6.y === nm.y && t6.m === nm.m && t6.avoid === '3' && t6.wish === '4, 10' && t6.lv === '2/1.5/7', JSON.stringify(t6));
+    const t6 = await chief.evaluate(() => { const P = state.people.find(p => p.name === '이레지'); return { dow: P && P.exDow.map(Number).join('') + '/' + P.wishDow.map(Number).join(''), y: state.settings.year, m: state.settings.month, avoid: P && P.avoid, wish: P && P.wish, lv: P && [P.level, P.weight, P.max].join('/'), n: state.people.length }; });
+    log('T6 확인 표시 → 명단에 반영(없는 이름 추가)', !!checked && t6.y === nm.y && t6.m === nm.m && t6.avoid === '3' && t6.wish === '4, 10' && t6.dow === '0000001/0001000' && t6.lv === '2/1.5/7', JSON.stringify(t6));
 
     // T6b 근무자 목록·근무자 창에 제출 메모 · 유일한 치프는 [구성원으로] 없음 · 신청 한도 이름
     const t6b = await chief.evaluate(() => { const i = state.people.findIndex(p => p.name === '이레지'); openPS(i);

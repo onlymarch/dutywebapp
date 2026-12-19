@@ -80,7 +80,7 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const o = await chief.get(`/api/orgs/${orgId}`), pid = o.body.people.find(x => x.memberId === memberId).id;
     assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${pid}`, { offMax: 40 })).status, 400);
     assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${pid}`, { offMax: 2, wantMax: 1 })).status, 200);
-    const lim = await mem.get(`/api/orgs/${orgId}/periods/${periodId}/requests`); assert.deepEqual(lim.body.limits, { off: 2, want: 1 });
+    const lim = await mem.get(`/api/orgs/${orgId}/periods/${periodId}/requests`); assert.deepEqual(lim.body.limits, { off: 2, want: 1, offDow: null, wantDow: null });
     const over = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [3, 1, 2], want: [10] }); assert.equal(over.body.code, 'limit'); assert.deepEqual(over.body.params, { n: 2 });
     const over2 = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [1], want: [10, 11] }); assert.equal(over2.body.msg, '당직 희망은 최대 {n}일까지 고를 수 있습니다.');
     // 일괄 지정: 휴무 한도 제한 없음으로
@@ -93,6 +93,18 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const all = await chief.get(`/api/orgs/${orgId}/periods/${periodId}/requests`);
     const row = all.body.all.find(x => x.memberId === memberId); assert.deepEqual(row.request.want, [10]); assert.equal(row.personName, '이전공A');
     assert.equal(row.offMax, null); assert.equal(row.wantMax, 1);
+    // 요일 신청과 요일 한도
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${pid}`, { offDowMax: 8 })).status, 400);
+    assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${pid}`, { offDowMax: 1, wantDowMax: 2 })).status, 200);
+    const dl = await mem.get(`/api/orgs/${orgId}/periods/${periodId}/requests`); assert.equal(dl.body.limits.offDow, 1); assert.equal(dl.body.limits.wantDow, 2);
+    const dOver = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [1], offDow: [0, 6] }); assert.equal(dOver.body.code, 'limit'); assert.deepEqual(dOver.body.params, { n: 1 });
+    const dBoth = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { offDow: [5], wantDow: [5] }); assert.equal(dBoth.status, 400);
+    const dBad = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { offDow: [7] }); assert.equal(dBad.status, 400);
+    const dOk = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [3, 1, 2], want: [10], offDow: [6], wantDow: [3, 1, 3], note: '학회' }); assert.equal(dOk.status, 200);
+    const dAll = (await chief.get(`/api/orgs/${orgId}/periods/${periodId}/requests`)).body.all.find(x => x.memberId === memberId);
+    assert.deepEqual([dAll.request.offDow, dAll.request.wantDow, dAll.offDowMax, dAll.wantDowMax], [[6], [1, 3], 1, 2]);
+    assert.deepEqual((await mem.get(`/api/orgs/${orgId}`)).body.periods.find(x => x.id === periodId).mine.wantDow, [1, 3]);
+    assert.equal((await chief.post(`/api/orgs/${orgId}/people/limits`, { offDowMax: null, wantDowMax: null })).status, 200);
     // 이름 바꾸기는 연결된 구성원에도 반영, 다른 이름으로 연결 바꾸기
     const o2 = await chief.get(`/api/orgs/${orgId}`), park = o2.body.people.find(x => x.name === '박레지');
     assert.equal((await chief.patch(`/api/orgs/${orgId}/people/${park.id}`, { name: '김치프' })).status, 400);

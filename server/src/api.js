@@ -38,6 +38,18 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const nextSort = orgId => (q('SELECT MAX(sort) m FROM org_people WHERE org_id = ?').get(orgId).m || 0) + 1;
   const peopleCount = orgId => q('SELECT COUNT(*) n FROM org_people WHERE org_id = ?').get(orgId).n;
   const releasePerson = memberId => q('UPDATE org_people SET member_id = NULL WHERE member_id = ?').run(memberId);
+  const dowLimitVal = v => {
+    if (v === null || v === '') return null;
+    const n = Number(v);
+    if (!Number.isInteger(n) || n < 0 || n > 7) throw new HttpError(400, '요일 한도는 0~7 사이 숫자로 입력하십시오. 비우면 제한이 없습니다.');
+    return n;
+  };
+  /** 요일 목록(0=일 … 6=토). 중복은 지우고 정렬 */
+  const dowList = v => {
+    if (v == null) return [];
+    if (!Array.isArray(v) || !v.every(d => Number.isInteger(d) && d >= 0 && d <= 6)) throw new HttpError(400, '요일 형식이 올바르지 않습니다.');
+    return [...new Set(v)].sort((a, b) => a - b);
+  };
   const limitVal = v => {
     if (v === null || v === '') return null;
     const n = Number(v);
@@ -82,7 +94,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     if (a.maxDuty !== undefined) q('UPDATE org_people SET max_duty = ? WHERE id = ?').run(maxVal(a.maxDuty), id);
   };
   const hasAttrs = a => a.level !== undefined || a.weight !== undefined || a.maxDuty !== undefined;
-  const personOut = x => ({ id: x.id, name: x.name, level: x.level, weight: x.weight, maxDuty: x.max_duty, offMax: x.off_max, wantMax: x.want_max, memberId: x.member_id,
+  const personOut = x => ({ id: x.id, name: x.name, level: x.level, weight: x.weight, maxDuty: x.max_duty, offMax: x.off_max, wantMax: x.want_max, offDowMax: x.off_dow_max, wantDowMax: x.want_dow_max, memberId: x.member_id,
     status: x.mstatus || null, role: x.mrole || null, provider: x.provider || null, me: !!x.isme });
   const dayList = (v, N, max) => {
     if (v == null) return [];
@@ -161,10 +173,10 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const out = { id: org.id, name: org.name, role: m.role, me: { displayName: m.display_name, personName: m.person_name } };
     out.periods = q('SELECT * FROM periods WHERE org_id = ? ORDER BY year DESC, month DESC LIMIT 24').all(org.id).map(periodOut);
     // 내 신청 요약(본인 것만): 신청 중인 달마다 큰 버튼에 제출 여부와 고른 날을 보여 주는 데 씀
-    const mineQ = q('SELECT updated_at, off, want FROM requests WHERE period_id = ? AND user_id = ?');
+    const mineQ = q('SELECT updated_at, off, want, off_dow, want_dow FROM requests WHERE period_id = ? AND user_id = ?');
     for (const p of out.periods) {
       const x = mineQ.get(p.id, req.user.id);
-      p.mine = x ? { at: x.updated_at, off: JSON.parse(x.off), want: JSON.parse(x.want) } : null;
+      p.mine = x ? { at: x.updated_at, off: JSON.parse(x.off), want: JSON.parse(x.want), offDow: JSON.parse(x.off_dow), wantDow: JSON.parse(x.want_dow) } : null;
     }
     if (m.role === 'chief') {
       out.inviteCode = org.invite_code; out.searchable = !!org.searchable;
@@ -371,9 +383,11 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const sets = [], vals = [];
     if (b.offMax !== undefined) { sets.push('off_max = ?'); vals.push(limitVal(b.offMax)); }
     if (b.wantMax !== undefined) { sets.push('want_max = ?'); vals.push(limitVal(b.wantMax)); }
+    if (b.offDowMax !== undefined) { sets.push('off_dow_max = ?'); vals.push(dowLimitVal(b.offDowMax)); }
+    if (b.wantDowMax !== undefined) { sets.push('want_dow_max = ?'); vals.push(dowLimitVal(b.wantDowMax)); }
     if (!sets.length) throw new HttpError(400, '바꿀 내용이 없습니다.');
     const n = q(`UPDATE org_people SET ${sets.join(', ')} WHERE org_id = ?`).run(...vals, org.id).changes;
-    audit(req, 'people.limits', { orgId: org.id, data: { offMax: b.offMax, wantMax: b.wantMax } });
+    audit(req, 'people.limits', { orgId: org.id, data: { offMax: b.offMax, wantMax: b.wantMax, offDowMax: b.offDowMax, wantDowMax: b.wantDowMax } });
     return { ok: true, changed: n };
   }));
   r.patch('/orgs/:orgId/people/:personId', auth.requireConsent, h(req => {
@@ -394,8 +408,10 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       setAttrs(P.id, b);
       if (b.offMax !== undefined) q('UPDATE org_people SET off_max = ? WHERE id = ?').run(limitVal(b.offMax), P.id);
       if (b.wantMax !== undefined) q('UPDATE org_people SET want_max = ? WHERE id = ?').run(limitVal(b.wantMax), P.id);
+      if (b.offDowMax !== undefined) q('UPDATE org_people SET off_dow_max = ? WHERE id = ?').run(dowLimitVal(b.offDowMax), P.id);
+      if (b.wantDowMax !== undefined) q('UPDATE org_people SET want_dow_max = ? WHERE id = ?').run(dowLimitVal(b.wantDowMax), P.id);
     })();
-    audit(req, 'people.update', { orgId: org.id, data: { name: P.name, to: b.name, level: b.level, weight: b.weight, maxDuty: b.maxDuty, offMax: b.offMax, wantMax: b.wantMax } });
+    audit(req, 'people.update', { orgId: org.id, data: { name: P.name, to: b.name, level: b.level, weight: b.weight, maxDuty: b.maxDuty, offMax: b.offMax, wantMax: b.wantMax, offDowMax: b.offDowMax, wantDowMax: b.wantDowMax } });
     return { ok: true };
   }));
   r.delete('/orgs/:orgId/people/:personId', auth.requireConsent, h(req => {
@@ -463,12 +479,12 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   }));
 
   // ---------- 신청 ----------
-  const reqOut = x => ({ off: JSON.parse(x.off), want: JSON.parse(x.want), note: x.note || '', updatedAt: x.updated_at, checkedAt: x.checked_at });
+  const reqOut = x => ({ off: JSON.parse(x.off), want: JSON.parse(x.want), offDow: JSON.parse(x.off_dow || '[]'), wantDow: JSON.parse(x.want_dow || '[]'), note: x.note || '', updatedAt: x.updated_at, checkedAt: x.checked_at });
   r.get('/orgs/:orgId/periods/:periodId/requests', auth.requireConsent, h(req => {
     const { org, m, p } = periodFor(req);
     const mine = q('SELECT * FROM requests WHERE period_id = ? AND user_id = ?').get(p.id, req.user.id);
     const P = personOf(m.id);
-    const out = { period: periodOut(p), mine: mine ? reqOut(mine) : null, limits: { off: P ? P.off_max : null, want: P ? P.want_max : null } };
+    const out = { period: periodOut(p), mine: mine ? reqOut(mine) : null, limits: { off: P ? P.off_max : null, want: P ? P.want_max : null, offDow: P ? P.off_dow_max : null, wantDow: P ? P.want_dow_max : null } };
     // 제출 현황: 모든 구성원이 누가 냈는지는 볼 수 있음(날짜·메모는 치프만)
     out.board = q(`SELECT COALESCE(m.person_name, m.display_name) name, (r.updated_at IS NOT NULL) done, (m.user_id = ?) me FROM memberships m
                    LEFT JOIN requests r ON r.user_id = m.user_id AND r.period_id = ?
@@ -476,11 +492,11 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
                    WHERE m.org_id = ? AND m.status = 'active' ORDER BY op.sort IS NULL, op.sort, name`).all(req.user.id, p.id, org.id)
       .map(x => ({ name: x.name, done: !!x.done, me: !!x.me }));
     if (m.role === 'chief') {
-      out.all = q(`SELECT m.id memberId, m.display_name, m.person_name, m.role, op.off_max, op.want_max, op.level, op.weight, op.max_duty, r.* FROM memberships m
+      out.all = q(`SELECT m.id memberId, m.display_name, m.person_name, m.role, op.off_max, op.want_max, op.off_dow_max, op.want_dow_max, op.level, op.weight, op.max_duty, r.* FROM memberships m
                    LEFT JOIN requests r ON r.user_id = m.user_id AND r.period_id = ?
                    LEFT JOIN org_people op ON op.member_id = m.id
                    WHERE m.org_id = ? AND m.status = 'active' ORDER BY op.sort IS NULL, op.sort, m.display_name`).all(p.id, org.id)
-        .map(x => ({ memberId: x.memberId, displayName: x.display_name, personName: x.person_name, role: x.role, level: x.level, weight: x.weight, maxDuty: x.max_duty, offMax: x.off_max, wantMax: x.want_max, request: x.updated_at ? reqOut(x) : null }));
+        .map(x => ({ memberId: x.memberId, displayName: x.display_name, personName: x.person_name, role: x.role, level: x.level, weight: x.weight, maxDuty: x.max_duty, offMax: x.off_max, wantMax: x.want_max, offDowMax: x.off_dow_max, wantDowMax: x.want_dow_max, request: x.updated_at ? reqOut(x) : null }));
     }
     return out;
   }));
@@ -494,10 +510,14 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const P = personOf(m.id);
     if (P && P.off_max != null && off.length > P.off_max) throw new HttpError(400, '휴무 희망은 최대 {n}일까지 고를 수 있습니다.', 'limit', { n: P.off_max });
     if (P && P.want_max != null && want.length > P.want_max) throw new HttpError(400, '당직 희망은 최대 {n}일까지 고를 수 있습니다.', 'limit', { n: P.want_max });
-    q(`INSERT INTO requests (period_id, user_id, off, want, note, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-       ON CONFLICT(period_id, user_id) DO UPDATE SET off = excluded.off, want = excluded.want, note = excluded.note, updated_at = excluded.updated_at, checked_at = NULL`)
-      .run(p.id, req.user.id, JSON.stringify(off), JSON.stringify(want), cleanText(b.note, L.noteChars), now());
-    audit(req, 'request.save', { orgId: org.id, data: { period: p.id, off: off.length, want: want.length } });
+    const offDow = dowList(b.offDow), wantDow = dowList(b.wantDow);
+    if (offDow.some(d => wantDow.includes(d))) throw new HttpError(400, '같은 요일을 휴무와 당직 희망으로 함께 고를 수 없습니다.');
+    if (P && P.off_dow_max != null && offDow.length > P.off_dow_max) throw new HttpError(400, '휴무 희망 요일은 최대 {n}개까지 고를 수 있습니다.', 'limit', { n: P.off_dow_max });
+    if (P && P.want_dow_max != null && wantDow.length > P.want_dow_max) throw new HttpError(400, '당직 희망 요일은 최대 {n}개까지 고를 수 있습니다.', 'limit', { n: P.want_dow_max });
+    q(`INSERT INTO requests (period_id, user_id, off, want, off_dow, want_dow, note, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(period_id, user_id) DO UPDATE SET off = excluded.off, want = excluded.want, off_dow = excluded.off_dow, want_dow = excluded.want_dow, note = excluded.note, updated_at = excluded.updated_at, checked_at = NULL`)
+      .run(p.id, req.user.id, JSON.stringify(off), JSON.stringify(want), JSON.stringify(offDow), JSON.stringify(wantDow), cleanText(b.note, L.noteChars), now());
+    audit(req, 'request.save', { orgId: org.id, data: { period: p.id, off: off.length, want: want.length, offDow: offDow.length, wantDow: wantDow.length } });
     return { ok: true };
   }));
   // 치프: 확인 표시

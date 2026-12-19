@@ -103,14 +103,14 @@ A separate address for chiefs and members working together: **https://duty.onlym
 
 1. The chief signs in with Kakao or Google, agrees to the privacy terms and creates a **group**.
 2. In **[Members]**, the chief adds members' names — several at once, separated by commas. Optional `[level,weight,monthly max]` after a name sets work conditions (e.g. `Alex Kim[1,1.2,8], Sam Lee[2], Jo Park`). Names can also be imported from the staff list and reordered by dragging the ⠿ handle.
-3. The chief sets per-person **limits** for day-off and call requests (max days per month; blank = no limit).
+3. The chief sets per-person **request limits** for day-off and call requests (max days per month) and **weekday limits** (how many weekdays each may pick, 0–7); blank = no limit. The only chief cannot be changed to a member until someone else is made chief.
 4. Members can ask to join in two ways:
    - **Invite link** from the chief: sign in and enter a name. It doesn't have to be on the list; it is added when the chief approves.
    - **[🔍 Find a group to join]** without a link: type part of the group name (2+ characters) and pick it. Here the name must already be on the chief's list. Chiefs can hide a group from search in group settings.
    - Either way, a name already taken by another account is refused.
 5. The chief **approves** each request (always required, whichever way they asked).
 6. The chief **opens a month** for requests (next month by default), with an optional deadline (write it as `2027-01-25` or `2027-1-25`).
-7. Members tap the big **[📝 Request days for …]** button; a window with a short guide and calendar lets them pick **day off** (🌙) and **want call** (⭐) within their limits, add a note and submit. They can change it until the deadline. When several months are open, each gets its own button showing the deadline and whether they have submitted.
+7. Members tap the big **[📝 Request days for …]** button; a window with a short guide and calendar lets them pick **day off** (🌙) and **want call** (⭐) dates and weekdays within their limits, add a note and submit. They can change it until the deadline. When several months are open, each gets its own button showing the deadline and whether they have submitted.
 8. Every member can see the **submission status** (who has submitted); only chiefs see the chosen days and notes.
 9. The chief marks requests as checked and presses **[Apply requests to roster]**: days off become unavailable dates, wanted calls become preferred dates, and level, weight and monthly max from the member list are applied.
 10. The chief runs the pre-check, generates and edits as usual, then presses **[Finalize and publish selected plan]**. Publishing again creates a new version.
