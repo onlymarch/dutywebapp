@@ -134,12 +134,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const limMsg = await mem.locator('#toast').textContent(), cnt1 = await mem.locator('#tmCount').textContent();
     await tm(mem, 'mode', '[data-m="want"]'); await tm(mem, 'day', '[data-d="10"]'); await tm(mem, 'day', '[data-d="4"]'); await tm(mem, 'day', '[data-d="11"]');   // 당직 한도 2일 → 11일은 안 들어감
     // 요일: 토요일 휴무 희망 → 같은 토요일을 당직 희망으로 누르면 옮겨 감 → 다시 휴무로, 수요일 당직 희망
-    await tm(mem, 'dow', '[data-k="offDow"][data-w="6"]'); await tm(mem, 'dow', '[data-k="wantDow"][data-w="6"]'); await tm(mem, 'dow', '[data-k="offDow"][data-w="6"]'); await tm(mem, 'dow', '[data-k="wantDow"][data-w="3"]');
+    const dowAbove = await mem.evaluate(() => { const b = [...document.querySelectorAll('#tmDlg .tm-grid .tm-dowb')], d1 = document.querySelector('#tmDlg .tm-day[data-d="1"]'); const first = new Date(team.reqs.period.year, team.reqs.period.month - 1, 1).getDay(); const x = e => Math.round(e.getBoundingClientRect().left); return b.length === 7 && x(b[first]) === x(d1); });
+    const dw = async (m, w) => { await tm(mem, 'mode', `[data-m="${m}"]`); await tm(mem, 'dow', `[data-w="${w}"]`); };
+    await dw('off', 6); await dw('want', 6); await dw('off', 6); await dw('want', 3); await dw('want', 1); await dw('clear', 1);
     if (SHOTS) await mem.locator('#tmDlg').screenshot({ path: path.join(SHOTS, 'req-dialog-dow.png') });
     const dowPick = await mem.evaluate(() => [[...team.pick.offDow], [...team.pick.wantDow]]);
     await mem.fill('#tmNote', '학회'); await tm(mem, 'submit'); await settle(mem);
     const mine = await mem.evaluate(() => team.reqs.mine);
-    log('T5d 요일 신청(휴무 토 · 당직 수, 같은 요일은 한쪽만)', JSON.stringify(dowPick) === '[[6],[3]]' && JSON.stringify(mine.offDow) === '[6]' && JSON.stringify(mine.wantDow) === '[3]' && /매주 토/.test(await mem.locator('#teamBody .tm-open').textContent()), JSON.stringify({ dowPick, offDow: mine.offDow, wantDow: mine.wantDow }));
+    log('T5d 요일 = 달력 머리줄(열 맞춤, 고른 항목대로) · 휴무 토 · 당직 수', dowAbove && JSON.stringify(dowPick) === '[[6],[3]]' && JSON.stringify(mine.offDow) === '[6]' && JSON.stringify(mine.wantDow) === '[3]' && /매주 토/.test(await mem.locator('#teamBody .tm-open').textContent()), JSON.stringify({ dowPick, offDow: mine.offDow, wantDow: mine.wantDow }));
     const dlgClosed = !(await mem.locator('#tmDlg[open]').count());
     if (SHOTS) await mem.locator('#teamBody .tm-period').screenshot({ path: path.join(SHOTS, 'period.png') });
     const board = await mem.locator('#teamBody .tm-board').textContent();
