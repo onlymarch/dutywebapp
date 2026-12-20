@@ -54,13 +54,20 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const activeChiefs = orgId => q("SELECT COUNT(*) n FROM memberships WHERE org_id = ? AND role = 'chief' AND status = 'active'").get(orgId).n;
   const periodOut = p => ({ id: p.id, year: p.year, month: p.month, status: p.status, deadline: p.deadline, note: p.note || '',
     editable: p.status === 'open' && (!p.deadline || todayKST() <= p.deadline) });
-  // 레벨별 신청 시작일: orgs.level_lead = [레벨1..4의 '대상 달 1일 며칠 전부터'], null = 제한 없음. 레벨을 정하지 않은 사람은 레벨 3으로 봅니다(앱 기본값과 같음).
-  const MAX_LEAD = 180;
-  const leadOf = org => { try { const a = JSON.parse(org.level_lead || 'null'); return Array.isArray(a) && a.length === 4 ? a.map(v => Number.isInteger(v) && v >= 0 && v <= MAX_LEAD ? v : null) : [null, null, null, null]; } catch (e) { return [null, null, null, null]; } };
+  // 레벨별 신청 시작일: orgs.level_lead = 레벨1..4마다 [개월, 일] = '대상 달 n개월 전 그 달 d일부터', null = 제한 없음.
+  //   예: [1, 3] → 4월 당직은 3월 3일부터, [3, 5] → 1월 5일부터. 그 달에 없는 날(2월 30일 등)은 그 달 마지막 날.
+  //   예전 형식(정수 = 대상 달 1일 며칠 전)은 다시 저장할 때까지 그대로 적용합니다.
+  // 레벨을 정하지 않은 사람은 레벨 3으로 봅니다(앱 기본값과 같음).
+  const okLead = v => v === null || (Array.isArray(v) && v.length === 2 && Number.isInteger(v[0]) && v[0] >= 1 && v[0] <= 12 && Number.isInteger(v[1]) && v[1] >= 1 && v[1] <= 31);
+  const okOldLead = v => Number.isInteger(v) && v >= 0 && v <= 180;
+  const leadOf = org => { try { const a = JSON.parse(org.level_lead || 'null'); return Array.isArray(a) && a.length === 4 ? a.map(v => okLead(v) || okOldLead(v) ? v : null) : [null, null, null, null]; } catch (e) { return [null, null, null, null]; } };
   const levelOfMember = memberId => { const P = personOf(memberId); return P && P.level >= 1 && P.level <= 4 ? P.level : 3; };
   const opensAt = (org, p, level) => {
-    const n = leadOf(org)[level - 1]; if (n == null) return null;
-    return new Date(Date.UTC(p.year, p.month - 1, 1) - n * 86400e3).toISOString().slice(0, 10);
+    const v = leadOf(org)[level - 1]; if (v == null) return null;
+    if (!Array.isArray(v)) return new Date(Date.UTC(p.year, p.month - 1, 1) - v * 86400e3).toISOString().slice(0, 10);
+    const first = new Date(Date.UTC(p.year, p.month - 1 - v[0], 1)), y = first.getUTCFullYear(), m = first.getUTCMonth();
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(y, m, Math.min(v[1], last))).toISOString().slice(0, 10);
   };
   /** 이 구성원에게 보이는 기간: 시작일 전이면 editable=false, notYet=true */
   const memberPeriodOut = (p, org, memberId) => {
@@ -233,8 +240,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const b = req.body || {};
     if (b.levelLead !== undefined) {
       const a = b.levelLead;
-      if (!Array.isArray(a) || a.length !== 4 || !a.every(v => v === null || (Number.isInteger(v) && v >= 0 && v <= MAX_LEAD)))
-        throw new HttpError(400, '신청 시작일은 0~{n}일 사이의 정수이거나 빈칸이어야 합니다.', 'lead', { n: MAX_LEAD });
+      if (!Array.isArray(a) || a.length !== 4 || !a.every(okLead))
+        throw new HttpError(400, '신청 시작일은 1~12개월 전, 1~31일이거나 빈칸이어야 합니다.', 'lead');
       q('UPDATE orgs SET level_lead = ? WHERE id = ?').run(a.every(v => v === null) ? null : JSON.stringify(a), org.id);
       audit(req, 'org.levelLead', { orgId: org.id, data: { lead: a } });
       if (b.name === undefined && b.searchable === undefined) return { ok: true };

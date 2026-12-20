@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.39.0",
+  "softwareVersion": "1.40.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -766,7 +766,7 @@ dialog.tm-dlg{max-width:min(560px,96vw);width:560px}
 .tm-vid{font-weight:600}.tm-vid .muted{font-weight:400;font-size:12px}
 .tm-big.wait{color:#556;border:2px dashed #99a}
 .tm-dlg .tm-day[aria-disabled="true"]{cursor:default;opacity:.75}
-.tm-lead td{padding:3px 6px}.tm-lead input{width:5em}
+.tm-lead td{padding:3px 6px}.tm-lead input{width:4.2em}
 body.member-home .badges,body.member-home #btnTeam{display:none!important}
 @media (pointer:coarse){#teamCard .tm-mini{min-height:40px;padding:6px 12px;font-size:14px}#teamCard{font-size:16px}}
 .tm-grid{display:grid;grid-template-columns:repeat(7,minmax(34px,48px));gap:3px;margin:6px 0}
@@ -2798,13 +2798,14 @@ en: {
   "{d}부터 신청 가능": "Opens {d}",
   "{d}부터 신청할 수 있습니다.": "Requests open {d}.",
   "레벨별 신청 시작일": "Request start by level",
-  "레벨마다 대상 달 1일 며칠 전부터 희망일을 신청할 수 있는지 정합니다. 빈칸은 제한 없음(달을 열면 바로 신청)입니다. 레벨을 정하지 않은 구성원은 Lv3로 봅니다. 시작일 전에는 버튼이 잠기고 다른 사람의 신청 인원만 보입니다.": "For each level, set how many days before the 1st of the month members can start entering requests. Blank means no limit (members can request as soon as you open the month). Members without a level count as Lv3. Before the start date the button is locked and members only see how many others have asked for each day.",
-  "대상 달 1일": "From",
-  "일 전부터": "days before the 1st",
+  "레벨마다 대상 달 몇 개월 전 며칠부터 희망일을 신청할 수 있는지 정합니다. 예: 1개월 전 3일 → 4월 당직은 3월 3일부터. 그 달에 없는 날(예: 2월 30일)은 그 달 마지막 날로 적용합니다. 개월이 빈칸이면 제한 없음(달을 열면 바로 신청)입니다. 레벨을 정하지 않은 구성원은 Lv3로 봅니다. 시작일 전에는 버튼이 잠기고 다른 사람의 신청 인원만 보입니다.": "For each level, set how many months before the target month, and from which day of that month, members can start entering requests. Example: 1 month before, day 3 → April requests open March 3. A day the month doesn't have (e.g. February 30) becomes that month's last day. A blank month means no limit (members can request as soon as you open the month). Members without a level count as Lv3. Before the start date the button is locked and members only see how many others have asked for each day.",
+  "개월 전": "month(s) before, day",
+  "일부터": "onward",
+  "예전 설정({n}일 전) — 다시 저장하십시오": "old setting ({n} days before) — save again",
   "{ym}은 {d}부터": "{ym}: opens {d}",
   "신청 시작일 저장": "Save start dates",
   "신청 시작일을 저장했습니다.": "Start dates saved.",
-  "신청 시작일은 0~{n}일 사이의 정수이거나 빈칸이어야 합니다.": "Start days must be a whole number from 0 to {n}, or blank.",
+  "신청 시작일은 1~12개월 전, 1~31일이거나 빈칸이어야 합니다.": "Start dates must be 1–12 months before and day 1–31, or blank.",
   "소속 이름 바꾸기": "Rename group",
   "소속 삭제(모든 신청·확정본 삭제)": "Delete group (all requests and schedules)",
   "반영": "Apply",
@@ -3129,8 +3130,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.39.0', APP_BUILD = '2026-12-20';
+const APP_VERSION = '1.40.0', APP_BUILD = '2026-12-20';
 const CHANGELOG = [
+  '1.40.0 팀 모드: 레벨별 신청 시작일을 [n]개월 전 [d]일부터로 지정(예: 1개월 전 3일 → 4월 당직은 3월 3일부터). 개월 1~12, 그 달에 없는 날은 마지막 날로. 예전 설정(1일 며칠 전)은 다시 저장할 때까지 그대로 적용',
   '1.39.0 팀 모드: 구성원 사용법 영상(세로, 약 1분) — 로그인 화면과 구성원 화면의 [▶ 구성원 사용법 영상] 버튼, 구성원 화면의 ? 버튼으로 엶. 아래쪽 링크는 그대로 30초 앱 사용법 영상',
   '1.38.1 팀 모드: 신청 시작일 전의 신청 달력에서 고른 날 요약·제출 안내를 숨기고 잠금 안내를 짧게 함',
   '1.38.0 팀 모드: 치프가 레벨별 신청 시작일(대상 달 1일 며칠 전부터)을 정함. 시작일 전에는 큰 버튼이 잠기고(🔒 …부터 신청 가능) 달력은 보기만 가능(다른 사람 신청 인원은 보임). 서버도 시작일 전 제출을 거절',
@@ -6761,15 +6763,23 @@ function teamChiefHTML(){
   return h;
 }
 
-/** 레벨별 신청 시작일: 대상 달 1일 n일 전부터 신청 가능. 빈칸 = 제한 없음. 레벨이 없는 구성원은 Lv3로 봄 */
+/** 레벨별 신청 시작일: [n]개월 전 [d]일부터(예: 1개월 전 3일 → 4월 당직은 3월 3일부터). 빈칸 = 제한 없음. 레벨이 없는 구성원은 Lv3로 봄.
+ *  그 달에 없는 날(2월 30일 등)은 그 달 마지막 날. 예전 형식(정수 = 1일 며칠 전)은 다시 저장할 때까지 서버가 그대로 적용 */
+function leadOpens(v, y, m){
+  if (v == null) return null;
+  const d = Array.isArray(v) ? new Date(y, m - 1 - v[0], Math.min(v[1], new Date(y, m - v[0], 0).getDate())) : new Date(y, m - 1, 1 - v);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+}
 function teamLeadHTML(){
   const L = team.org.levelLead || [null, null, null, null], p = curPeriod();
-  const ex = n => { if (n == null || !p) return ''; const d = new Date(p.year, p.month - 1, 1 - n); return t('{ym}은 {d}부터', { ym: tPeriod(p), d: fmtLeadDate(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`) }); };
+  const ex = v => v == null || !p ? '' : t('{ym}은 {d}부터', { ym: tPeriod(p), d: fmtLeadDate(leadOpens(v, p.year, p.month)) });
   return `<details class="tm-box" id="tmLeadBox"${L.some(v => v != null) ? ' open' : ''}><summary>${esc(t('레벨별 신청 시작일'))}</summary>
-    <p class="muted">${esc(t('레벨마다 대상 달 1일 며칠 전부터 희망일을 신청할 수 있는지 정합니다. 빈칸은 제한 없음(달을 열면 바로 신청)입니다. 레벨을 정하지 않은 구성원은 Lv3로 봅니다. 시작일 전에는 버튼이 잠기고 다른 사람의 신청 인원만 보입니다.'))}</p>
-    <table class="tm-lead"><tbody>${[1, 2, 3, 4].map(l => `<tr><td>${esc(levelLabel(l))}</td>
-      <td>${esc(t('대상 달 1일'))} <input type="number" class="tm-leadv" data-l="${l}" min="0" max="180" step="1" inputmode="numeric" value="${L[l - 1] ?? ''}" placeholder="-" aria-label="${esc(levelLabel(l))}"> ${esc(t('일 전부터'))}</td>
-      <td class="muted">${esc(ex(L[l - 1]))}</td></tr>`).join('')}</tbody></table>
+    <p class="muted">${esc(t('레벨마다 대상 달 몇 개월 전 며칠부터 희망일을 신청할 수 있는지 정합니다. 예: 1개월 전 3일 → 4월 당직은 3월 3일부터. 그 달에 없는 날(예: 2월 30일)은 그 달 마지막 날로 적용합니다. 개월이 빈칸이면 제한 없음(달을 열면 바로 신청)입니다. 레벨을 정하지 않은 구성원은 Lv3로 봅니다. 시작일 전에는 버튼이 잠기고 다른 사람의 신청 인원만 보입니다.'))}</p>
+    <table class="tm-lead"><tbody>${[1, 2, 3, 4].map(l => { const v = L[l - 1], A = Array.isArray(v) ? v : null;
+      return `<tr><td>${esc(levelLabel(l))}</td>
+      <td><input type="number" class="tm-leadm" data-l="${l}" min="1" max="12" step="1" inputmode="numeric" value="${A ? A[0] : ''}" placeholder="-" aria-label="${esc(levelLabel(l))} ${esc(t('개월 전'))}"> ${esc(t('개월 전'))}
+        <input type="number" class="tm-leadd" data-l="${l}" min="1" max="31" step="1" inputmode="numeric" value="${A ? A[1] : ''}" placeholder="1" aria-label="${esc(levelLabel(l))} ${esc(t('일부터'))}"> ${esc(t('일부터'))}</td>
+      <td class="muted">${esc(ex(v))}${v != null && !A ? ' · ' + esc(t('예전 설정({n}일 전) — 다시 저장하십시오', { n: v })) : ''}</td></tr>`; }).join('')}</tbody></table>
     <div class="row"><button type="button" class="tm-mini primary" data-tm="save-lead">${esc(t('신청 시작일 저장'))}</button></div></details>`;
 }
 /** 'YYYY-MM-DD' → 현지 형식 날짜(요일 포함) */
@@ -7124,8 +7134,10 @@ const TEAM_ACTIONS = {
     toast(t("'{name}' 프로필을 불러왔습니다.", { name }));
   },
   'save-lead': async () => {
-    const v = [...$$('#tmLeadBox .tm-leadv')].map(i => i.value.trim() === '' ? null : Number(i.value));
-    if (v.some(n => n != null && !(Number.isInteger(n) && n >= 0 && n <= 180))){ toast(t('신청 시작일은 0~{n}일 사이의 정수이거나 빈칸이어야 합니다.', { n: 180 })); return; }
+    const num = e => e.value.trim() === '' ? null : Number(e.value);
+    const v = [1, 2, 3, 4].map(l => { const m = num($(`#tmLeadBox .tm-leadm[data-l="${l}"]`)), d = num($(`#tmLeadBox .tm-leadd[data-l="${l}"]`));
+      return m == null ? (d == null ? null : [NaN, d]) : [m, d == null ? 1 : d]; });   // 일이 빈칸이면 1일
+    if (v.some(a => a && !(Number.isInteger(a[0]) && a[0] >= 1 && a[0] <= 12 && Number.isInteger(a[1]) && a[1] >= 1 && a[1] <= 31))){ toast(t('신청 시작일은 1~12개월 전, 1~31일이거나 빈칸이어야 합니다.')); return; }
     if (await teamDo(() => api('PATCH', tmPath(), { levelLead: v }), t('신청 시작일을 저장했습니다.'))){ team.org.levelLead = v; await teamRefresh(); }
   },
   'rename-org': async () => {

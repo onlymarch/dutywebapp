@@ -181,7 +181,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     log('T5j 구성원 사용법 영상 버튼 · ? 버튼 → 세로 구성원 영상', /member-guide-ko\.mp4$/.test(vid1.src) && vid1.lang && /구성원 사용법 영상/.test(vid1.title) && +vid1.ratio > 1.5 && /member-guide-ko/.test(vid2) && /guide-ko-30s/.test(vid0) && vidOk, JSON.stringify({ vid1, vid0, vid2, vidOk }));
     // T5i 레벨별 신청 시작일: 치프가 Lv2(이레지)를 '1일 0일 전부터'로 → 다음 달은 아직 시작 전 → 버튼 잠김, 달력은 보기만(인원은 보임)
     await chief.evaluate(() => { const d = document.querySelector('#tmLeadBox'); if (d) d.open = true; });
-    await chief.fill('#tmLeadBox .tm-leadv[data-l="2"]', '0'); await tm(chief, 'save-lead'); await settle(chief);
+    await chief.fill('#tmLeadBox .tm-leadm[data-l="2"]', '1'); await chief.fill('#tmLeadBox .tm-leadd[data-l="2"]', '31'); await tm(chief, 'save-lead'); await settle(chief);   // 1개월 전 31일 → 다음 달 신청은 이번 달 마지막 날부터(그달 마지막 날에 돌리면 이미 열려 실패)
     const leadSaved = await chief.evaluate(() => JSON.stringify(team.org.levelLead) + '|' + document.querySelector('#tmLeadBox').textContent);
     await tm(mem, 'reload'); await mem.waitForSelector('#tmOpenReq'); await settle(mem);
     const lockBtn = await mem.evaluate(() => { const e = document.querySelector('#tmOpenReq'); return { wait: e.classList.contains('wait'), txt: e.textContent }; });
@@ -193,10 +193,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const lockPut = await mem.evaluate(() => api('PUT', tmPPath('/requests/me'), { off: [3], want: [] }).then(() => 'ok', e => e.message));
     await tm(mem, 'close-req'); await settle(mem);
     if (SHOTS) await chief.locator('#tmLeadBox').screenshot({ path: path.join(SHOTS, 'lead-box.png') });
-    await chief.fill('#tmLeadBox .tm-leadv[data-l="2"]', ''); await tm(chief, 'save-lead'); await settle(chief);
+    await chief.fill('#tmLeadBox .tm-leadm[data-l="2"]', ''); await chief.fill('#tmLeadBox .tm-leadd[data-l="2"]', ''); await tm(chief, 'save-lead'); await settle(chief);
     await tm(mem, 'reload'); await mem.waitForSelector('#tmOpenReq'); await settle(mem);
     const unlocked = await mem.evaluate(() => !document.querySelector('#tmOpenReq').classList.contains('wait') && team.reqs.period.editable);
-    log('T5i 레벨별 신청 시작일 전: 버튼 잠김 · 달력 보기만(인원 보임) · 제출 거절 → 풀면 다시 신청', /\[null,0,null,null\]/.test(leadSaved) && /부터/.test(leadSaved) && lockBtn.wait && /신청 가능/.test(lockBtn.txt) && !lockDlg.guide && !lockDlg.submit && !lockDlg.count && /🔒/.test(lockDlg.now) && /휴무 희망 1명/.test(lockTip) && !offAfter && /신청할 수 있습니다/.test(lockPut) && unlocked, JSON.stringify({ leadSaved: leadSaved.slice(0, 40), lockBtn, lockDlg, lockTip, offBefore, offAfter, lockPut, unlocked }));
+    log('T5i 레벨별 신청 시작일 전: 버튼 잠김 · 달력 보기만(인원 보임) · 제출 거절 → 풀면 다시 신청', /\[null,\[1,31\],null,null\]/.test(leadSaved) && /월 [0-9]+일/.test(leadSaved) && lockBtn.wait && /신청 가능/.test(lockBtn.txt) && !lockDlg.guide && !lockDlg.submit && !lockDlg.count && /🔒/.test(lockDlg.now) && /휴무 희망 1명/.test(lockTip) && !offAfter && /신청할 수 있습니다/.test(lockPut) && unlocked, JSON.stringify({ leadSaved: leadSaved.slice(0, 40), lockBtn, lockDlg, lockTip, offBefore, offAfter, lockPut, unlocked }));
 
     // T6
     // 구성원 화면: 팀 카드만 보임(탭·하단 바·명단 없음). 치프는 탭으로 이동

@@ -33,7 +33,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await chief.waitForSelector('#tmOpenReq');
     const pid = await chief.evaluate(() => team.periodId), ym = await chief.evaluate(() => team.org.periods[0]);
     // 레벨 2는 시작일 전(잠김 화면 촬영용) — 나중에 풂
-    await chief.evaluate(() => api('PATCH', tmPath(), { levelLead: [null, 0, null, null] }));
+    await chief.evaluate(() => api('PATCH', tmPath(), { levelLead: [null, [1, 31], null, null] }));
     // ── 다른 구성원 3명: 초대 코드로 가입(명단 이름 → 바로 가입) 후 신청 → 날짜별 인원 말풍선용
     const others = [['m2', '박전공', { off: [8, 16], want: [23] }], ['m3', '최전공', { off: [8], want: [15, 23] }], ['m4', '정펠로', { off: [9, 31], want: [] }]];
     for (const [id, name, req] of others){

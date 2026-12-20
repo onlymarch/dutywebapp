@@ -112,16 +112,18 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const mc = (await mem.get(`/api/orgs/${orgId}/periods/${periodId}/requests`)).body.counts;
     assert.equal(mc.off.concat(mc.want).reduce((x, y) => x + y, 0), 0);
     assert.ok(!JSON.stringify(cc).includes('이전공'));
-    // 레벨별 신청 시작일(대상 달 1일 며칠 전부터): 2099년 5월은 늘 미래 → 레벨 2(이전공A)는 시작 전, 지정 안 한 레벨은 제한 없음
-    assert.equal((await mem.patch(`/api/orgs/${orgId}`, { levelLead: [30, 10, null, null] })).status, 403);
-    assert.equal((await chief.patch(`/api/orgs/${orgId}`, { levelLead: [30, 181, null, null] })).body.code, 'lead');
-    assert.equal((await chief.patch(`/api/orgs/${orgId}`, { levelLead: [30, 10, null, null] })).status, 200);
-    assert.deepEqual((await chief.get(`/api/orgs/${orgId}`)).body.levelLead, [30, 10, null, null]);
-    const fut = (await chief.post(`/api/orgs/${orgId}/periods`, { year: 2099, month: 5 })).body.id;
+    // 레벨별 신청 시작일([개월, 일] = 대상 달 n개월 전 d일부터): 2099년 3월은 늘 미래 → 레벨 2(이전공A)는 시작 전.
+    // [1, 31] → 2월에는 31일이 없으므로 2월 마지막 날(2099-02-28). 지정 안 한 레벨은 제한 없음
+    assert.equal((await mem.patch(`/api/orgs/${orgId}`, { levelLead: [[3, 5], [1, 31], null, null] })).status, 403);
+    for (const bad of [[[0, 3], null, null, null], [[13, 1], null, null, null], [[1, 32], null, null, null], [30, null, null, null], [[1], null, null, null]])
+      assert.equal((await chief.patch(`/api/orgs/${orgId}`, { levelLead: bad })).body.code, 'lead', JSON.stringify(bad));
+    assert.equal((await chief.patch(`/api/orgs/${orgId}`, { levelLead: [[3, 5], [1, 31], null, null] })).status, 200);
+    assert.deepEqual((await chief.get(`/api/orgs/${orgId}`)).body.levelLead, [[3, 5], [1, 31], null, null]);
+    const fut = (await chief.post(`/api/orgs/${orgId}/periods`, { year: 2099, month: 3 })).body.id;
     const fp = (await mem.get(`/api/orgs/${orgId}`)).body.periods.find(x => x.id === fut);
-    assert.deepEqual([fp.opensAt, fp.editable, fp.notYet], ['2099-04-21', false, true]);
+    assert.deepEqual([fp.opensAt, fp.editable, fp.notYet], ['2099-02-28', false, true]);
     const early = await mem.put(`/api/orgs/${orgId}/periods/${fut}/requests/me`, { off: [1] });
-    assert.equal(early.body.code, 'notyet'); assert.deepEqual(early.body.params, { d: '2099-04-21' });
+    assert.equal(early.body.code, 'notyet'); assert.deepEqual(early.body.params, { d: '2099-02-28' });
     assert.equal((await mem.get(`/api/orgs/${orgId}/periods/${fut}/requests`)).body.period.notYet, true);
     assert.equal((await chief.patch(`/api/orgs/${orgId}`, { levelLead: [null, null, null, null] })).status, 200);
     assert.equal((await mem.put(`/api/orgs/${orgId}/periods/${fut}/requests/me`, { off: [1] })).status, 200);
