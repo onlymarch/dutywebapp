@@ -54,6 +54,20 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   const activeChiefs = orgId => q("SELECT COUNT(*) n FROM memberships WHERE org_id = ? AND role = 'chief' AND status = 'active'").get(orgId).n;
   const periodOut = p => ({ id: p.id, year: p.year, month: p.month, status: p.status, deadline: p.deadline, note: p.note || '',
     editable: p.status === 'open' && (!p.deadline || todayKST() <= p.deadline) });
+  // 레벨별 신청 시작일: orgs.level_lead = [레벨1..4의 '대상 달 1일 며칠 전부터'], null = 제한 없음. 레벨을 정하지 않은 사람은 레벨 3으로 봅니다(앱 기본값과 같음).
+  const MAX_LEAD = 180;
+  const leadOf = org => { try { const a = JSON.parse(org.level_lead || 'null'); return Array.isArray(a) && a.length === 4 ? a.map(v => Number.isInteger(v) && v >= 0 && v <= MAX_LEAD ? v : null) : [null, null, null, null]; } catch (e) { return [null, null, null, null]; } };
+  const levelOfMember = memberId => { const P = personOf(memberId); return P && P.level >= 1 && P.level <= 4 ? P.level : 3; };
+  const opensAt = (org, p, level) => {
+    const n = leadOf(org)[level - 1]; if (n == null) return null;
+    return new Date(Date.UTC(p.year, p.month - 1, 1) - n * 86400e3).toISOString().slice(0, 10);
+  };
+  /** 이 구성원에게 보이는 기간: 시작일 전이면 editable=false, notYet=true */
+  const memberPeriodOut = (p, org, memberId) => {
+    const o = periodOut(p), at = opensAt(org, p, levelOfMember(memberId));
+    if (at) { o.opensAt = at; if (o.editable && todayKST() < at) { o.editable = false; o.notYet = true; } }
+    return o;
+  };
   // 치프가 등록한 구성원 명단(가입 가능한 이름)과 사람별 신청 한도
   const personOf = memberId => q('SELECT * FROM org_people WHERE member_id = ?').get(memberId);
   const nextSort = orgId => (q('SELECT MAX(sort) m FROM org_people WHERE org_id = ?').get(orgId).m || 0) + 1;
@@ -193,7 +207,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   r.get('/orgs/:orgId', auth.requireConsent, h(req => {
     const { org, m } = orgFor(req);
     const out = { id: org.id, name: org.name, role: m.role, me: { displayName: m.display_name, personName: m.person_name } };
-    out.periods = q('SELECT * FROM periods WHERE org_id = ? ORDER BY year DESC, month DESC LIMIT 24').all(org.id).map(periodOut);
+    out.periods = q('SELECT * FROM periods WHERE org_id = ? ORDER BY year DESC, month DESC LIMIT 24').all(org.id).map(p => memberPeriodOut(p, org, m.id));
     // 내 신청 요약(본인 것만): 신청 중인 달마다 큰 버튼에 제출 여부와 고른 날을 보여 주는 데 씀
     const mineQ = q('SELECT updated_at, off, want, off_dow, want_dow FROM requests WHERE period_id = ? AND user_id = ?');
     for (const p of out.periods) {
@@ -201,7 +215,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       p.mine = x ? { at: x.updated_at, off: JSON.parse(x.off), want: JSON.parse(x.want), offDow: JSON.parse(x.off_dow), wantDow: JSON.parse(x.want_dow) } : null;
     }
     if (m.role === 'chief') {
-      out.inviteCode = org.invite_code.startsWith('~') ? null : org.invite_code; out.inviteExpiresAt = org.invite_expires_at; out.searchable = !!org.searchable;
+      out.inviteCode = org.invite_code.startsWith('~') ? null : org.invite_code; out.inviteExpiresAt = org.invite_expires_at; out.searchable = !!org.searchable; out.levelLead = leadOf(org);
       out.members = q(`SELECT m.id, m.role, m.status, m.display_name, m.person_name, m.note, m.created_at, u.provider, u.id uid
                        FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.org_id = ? AND m.status IN ('active', 'pending')
                        ORDER BY m.status DESC, m.role, m.display_name`).all(org.id)
@@ -217,6 +231,14 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   r.patch('/orgs/:orgId', auth.requireConsent, h(req => {
     const { org } = orgFor(req, { chief: true });
     const b = req.body || {};
+    if (b.levelLead !== undefined) {
+      const a = b.levelLead;
+      if (!Array.isArray(a) || a.length !== 4 || !a.every(v => v === null || (Number.isInteger(v) && v >= 0 && v <= MAX_LEAD)))
+        throw new HttpError(400, '신청 시작일은 0~{n}일 사이의 정수이거나 빈칸이어야 합니다.', 'lead', { n: MAX_LEAD });
+      q('UPDATE orgs SET level_lead = ? WHERE id = ?').run(a.every(v => v === null) ? null : JSON.stringify(a), org.id);
+      audit(req, 'org.levelLead', { orgId: org.id, data: { lead: a } });
+      if (b.name === undefined && b.searchable === undefined) return { ok: true };
+    }
     if (b.searchable !== undefined) {
       q('UPDATE orgs SET searchable = ? WHERE id = ?').run(b.searchable ? 1 : 0, org.id);
       audit(req, 'org.searchable', { orgId: org.id, data: { on: !!b.searchable } });
@@ -505,7 +527,7 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const { org, m, p } = periodFor(req);
     const mine = q('SELECT * FROM requests WHERE period_id = ? AND user_id = ?').get(p.id, req.user.id);
     const P = personOf(m.id);
-    const out = { period: periodOut(p), mine: mine ? reqOut(mine) : null, limits: { off: P ? P.off_max : null, want: P ? P.want_max : null, offDow: P ? P.off_dow_max : null, wantDow: P ? P.want_dow_max : null } };
+    const out = { period: memberPeriodOut(p, org, m.id), mine: mine ? reqOut(mine) : null, limits: { off: P ? P.off_max : null, want: P ? P.want_max : null, offDow: P ? P.off_dow_max : null, wantDow: P ? P.want_dow_max : null } };
     // 제출 현황: 모든 구성원이 누가 냈는지는 볼 수 있음(날짜·메모는 치프만)
     out.board = q(`SELECT COALESCE(m.person_name, m.display_name) name, (r.updated_at IS NOT NULL) done, (m.user_id = ?) me FROM memberships m
                    LEFT JOIN requests r ON r.user_id = m.user_id AND r.period_id = ?
@@ -542,6 +564,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     const { org, m, p } = periodFor(req);
     if (p.status !== 'open') throw new HttpError(400, '신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.', 'closed');
     if (p.deadline && todayKST() > p.deadline) throw new HttpError(400, '마감일({d})이 지났습니다. 치프에게 알리십시오.', 'deadline', { d: p.deadline });
+    const at = opensAt(org, p, levelOfMember(m.id));
+    if (at && todayKST() < at) throw new HttpError(400, '{d}부터 신청할 수 있습니다.', 'notyet', { d: at });
     const N = daysInMonth(p.year, p.month), b = req.body || {};
     const off = dayList(b.off, N, N), want = dayList(b.want, N, N);
     if (off.some(d => want.includes(d))) throw new HttpError(400, '같은 날을 휴무와 당직 희망으로 함께 고를 수 없습니다.');

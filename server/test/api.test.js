@@ -112,6 +112,20 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const mc = (await mem.get(`/api/orgs/${orgId}/periods/${periodId}/requests`)).body.counts;
     assert.equal(mc.off.concat(mc.want).reduce((x, y) => x + y, 0), 0);
     assert.ok(!JSON.stringify(cc).includes('이전공'));
+    // 레벨별 신청 시작일(대상 달 1일 며칠 전부터): 2099년 5월은 늘 미래 → 레벨 2(이전공A)는 시작 전, 지정 안 한 레벨은 제한 없음
+    assert.equal((await mem.patch(`/api/orgs/${orgId}`, { levelLead: [30, 10, null, null] })).status, 403);
+    assert.equal((await chief.patch(`/api/orgs/${orgId}`, { levelLead: [30, 181, null, null] })).body.code, 'lead');
+    assert.equal((await chief.patch(`/api/orgs/${orgId}`, { levelLead: [30, 10, null, null] })).status, 200);
+    assert.deepEqual((await chief.get(`/api/orgs/${orgId}`)).body.levelLead, [30, 10, null, null]);
+    const fut = (await chief.post(`/api/orgs/${orgId}/periods`, { year: 2099, month: 5 })).body.id;
+    const fp = (await mem.get(`/api/orgs/${orgId}`)).body.periods.find(x => x.id === fut);
+    assert.deepEqual([fp.opensAt, fp.editable, fp.notYet], ['2099-04-21', false, true]);
+    const early = await mem.put(`/api/orgs/${orgId}/periods/${fut}/requests/me`, { off: [1] });
+    assert.equal(early.body.code, 'notyet'); assert.deepEqual(early.body.params, { d: '2099-04-21' });
+    assert.equal((await mem.get(`/api/orgs/${orgId}/periods/${fut}/requests`)).body.period.notYet, true);
+    assert.equal((await chief.patch(`/api/orgs/${orgId}`, { levelLead: [null, null, null, null] })).status, 200);
+    assert.equal((await mem.put(`/api/orgs/${orgId}/periods/${fut}/requests/me`, { off: [1] })).status, 200);
+    assert.equal((await chief.del(`/api/orgs/${orgId}/periods/${fut}`)).status, 200);
     assert.deepEqual((await mem.get(`/api/orgs/${orgId}`)).body.periods.find(x => x.id === periodId).mine.wantDow, [1, 3]);
     assert.equal((await chief.post(`/api/orgs/${orgId}/people/limits`, { offDowMax: null, wantDowMax: null })).status, 200);
     // 이름 바꾸기는 연결된 구성원에도 반영, 다른 이름으로 연결 바꾸기

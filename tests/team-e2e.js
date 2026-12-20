@@ -7,6 +7,7 @@
  *   T3 구성원: /join/코드 → 로그인 → 동의 → 가입 신청(대기)
  *   T4 치프: 승인(명단 이름) → 다음 달 열기
  *   T5 구성원: 휴무·당직 희망 고르고 제출
+ *   T5i 레벨별 신청 시작일 전: 버튼 잠김 · 달력 보기만 · 제출 거절
  *   T6 치프: 제출 현황·확인 표시 → 명단에 반영(없는 이름 추가) → 제외일·희망일 확인
  *   T5d 요일 신청 → 반영하면 제외요일·희망요일
  *   T6b 근무자 창·목록에 제출 메모, 유일한 치프는 [구성원으로] 없음
@@ -168,6 +169,26 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await tm(mem, 'close-req'); await settle(mem);
     log('T5h 휴대폰 길게 누르기 → 인원 표시 · 선택 안 바뀜', /당직 희망 1명/.test(lp) && !lpSel, JSON.stringify({ lp, lpSel }));
     log('T5g 날짜에 마우스 → 다른 사람 신청 인원(이름 없음)', /휴무 희망 1명 · 당직 희망 0명/.test(tip3) && /휴무 희망 0명 · 당직 희망 1명/.test(tip5) && /아직 다른 사람 신청 없음/.test(tip12) && !/김치프/.test(tip3) && sel3, JSON.stringify({ tip3, tip5, tip12 }));
+    if (await mem.locator('#askDialog[open]').count()) await answer(mem);   // [닫기] 확인 창이 떠 있으면 닫기
+    if (await mem.locator('#tmDlg[open]').count()) await mem.evaluate(() => document.querySelector('#tmDlg').close());
+    // T5i 레벨별 신청 시작일: 치프가 Lv2(이레지)를 '1일 0일 전부터'로 → 다음 달은 아직 시작 전 → 버튼 잠김, 달력은 보기만(인원은 보임)
+    await chief.evaluate(() => { const d = document.querySelector('#tmLeadBox'); if (d) d.open = true; });
+    await chief.fill('#tmLeadBox .tm-leadv[data-l="2"]', '0'); await tm(chief, 'save-lead'); await settle(chief);
+    const leadSaved = await chief.evaluate(() => JSON.stringify(team.org.levelLead) + '|' + document.querySelector('#tmLeadBox').textContent);
+    await tm(mem, 'reload'); await mem.waitForSelector('#tmOpenReq'); await settle(mem);
+    const lockBtn = await mem.evaluate(() => { const e = document.querySelector('#tmOpenReq'); return { wait: e.classList.contains('wait'), txt: e.textContent }; });
+    await tm(mem, 'open-req'); await mem.waitForSelector('#tmDlg[open] .tm-grid');
+    const lockDlg = await mem.evaluate(() => ({ guide: !!document.querySelector('#tmDlg .tm-guide'), submit: !!document.querySelector('#tmDlg [data-tm="submit"]'), now: (document.querySelector('#tmDlg .tm-now') || {}).textContent || '' }));
+    await mem.hover('#tmDlg .tm-day[data-d="3"]'); await mem.waitForTimeout(100); const lockTip = await mem.locator('#tmCtip').textContent();
+    const offBefore = await mem.evaluate(() => [...team.pick.off].join());
+    await mem.click('#tmDlg .tm-day[data-d="20"]', { force: true }); const offAfter = await mem.evaluate(() => [...team.pick.off, ...team.pick.want].includes(20));
+    const lockPut = await mem.evaluate(() => api('PUT', tmPPath('/requests/me'), { off: [3], want: [] }).then(() => 'ok', e => e.message));
+    await tm(mem, 'close-req'); await settle(mem);
+    if (SHOTS) await chief.locator('#tmLeadBox').screenshot({ path: path.join(SHOTS, 'lead-box.png') });
+    await chief.fill('#tmLeadBox .tm-leadv[data-l="2"]', ''); await tm(chief, 'save-lead'); await settle(chief);
+    await tm(mem, 'reload'); await mem.waitForSelector('#tmOpenReq'); await settle(mem);
+    const unlocked = await mem.evaluate(() => !document.querySelector('#tmOpenReq').classList.contains('wait') && team.reqs.period.editable);
+    log('T5i 레벨별 신청 시작일 전: 버튼 잠김 · 달력 보기만(인원 보임) · 제출 거절 → 풀면 다시 신청', /\[null,0,null,null\]/.test(leadSaved) && /부터/.test(leadSaved) && lockBtn.wait && /신청 가능/.test(lockBtn.txt) && !lockDlg.guide && !lockDlg.submit && /🔒/.test(lockDlg.now) && /휴무 희망 1명/.test(lockTip) && !offAfter && /신청할 수 있습니다/.test(lockPut) && unlocked, JSON.stringify({ leadSaved: leadSaved.slice(0, 40), lockBtn, lockDlg, lockTip, offBefore, offAfter, lockPut, unlocked }));
 
     // T6
     // 구성원 화면: 팀 카드만 보임(탭·하단 바·명단 없음). 치프는 탭으로 이동
@@ -295,7 +316,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     for (const [n, p] of [['chief', chief], ['member', mem]]) log('E ' + n + ' JS 오류 없음', p.errs.length === 0, p.errs.slice(0, 3).join(' | '));
   } catch(e){
-    log('X 예외', false, e.stack.split('\n').slice(0, 3).join(' '));
+    log('X 예외', false, e.stack.split('\n').slice(0, 3).join(' ') + ' BODY ' + (await mem.locator('#teamBody').innerText().catch(()=>'')).slice(0, 300).replace(/\n/g, ' ') + ' DLG ' + (await mem.locator('#tmDlg[open]').count()) + ' ERRS ' + chief.errs.concat(mem.errs).slice(0, 4).join(' / '));
     console.log(srvLog.slice(-2000));
   }
   await b.close(); srv.kill(); fs.rmSync(dataDir, { recursive: true, force: true });
