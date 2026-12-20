@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.38.0",
+  "softwareVersion": "1.38.1",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -2791,7 +2791,6 @@ en: {
   "소속 설정": "Group settings",
   "신청 시작 전": "Not open yet",
   "{d}부터 신청 가능": "Opens {d}",
-  "{d}부터 신청할 수 있습니다. 지금은 날짜별로 다른 사람이 신청한 인원만 볼 수 있습니다.": "Requests open {d}. For now you can only see how many others have asked for each day.",
   "{d}부터 신청할 수 있습니다.": "Requests open {d}.",
   "레벨별 신청 시작일": "Request start by level",
   "레벨마다 대상 달 1일 며칠 전부터 희망일을 신청할 수 있는지 정합니다. 빈칸은 제한 없음(달을 열면 바로 신청)입니다. 레벨을 정하지 않은 구성원은 Lv3로 봅니다. 시작일 전에는 버튼이 잠기고 다른 사람의 신청 인원만 보입니다.": "For each level, set how many days before the 1st of the month members can start entering requests. Blank means no limit (members can request as soon as you open the month). Members without a level count as Lv3. Before the start date the button is locked and members only see how many others have asked for each day.",
@@ -3125,8 +3124,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.38.0', APP_BUILD = '2026-12-20';
+const APP_VERSION = '1.38.1', APP_BUILD = '2026-12-20';
 const CHANGELOG = [
+  '1.38.1 팀 모드: 신청 시작일 전의 신청 달력에서 고른 날 요약·제출 안내를 숨기고 잠금 안내를 짧게 함',
   '1.38.0 팀 모드: 치프가 레벨별 신청 시작일(대상 달 1일 며칠 전부터)을 정함. 시작일 전에는 큰 버튼이 잠기고(🔒 …부터 신청 가능) 달력은 보기만 가능(다른 사람 신청 인원은 보임). 서버도 시작일 전 제출을 거절',
   '1.37.0 팀 모드 신청 달력: 날짜에 마우스를 올리거나(휴대폰은 길게 누르기) 다른 사람이 그날 휴무 희망·당직 희망으로 신청한 인원수 표시(이름 없음, 매주 요일 신청 포함). 길게 누른 뒤에는 선택이 바뀌지 않음',
   '1.36.1 팀 모드: 기간 칩을 신청 버튼과 같은 순서(이른 달 → 늦은 달)로 표시',
@@ -6594,12 +6594,12 @@ function teamReqDlgHTML(){
       <li>${esc(t('사정이 있으면 메모에 적고 [제출]을 누르십시오. 마감 전까지 몇 번이든 고칠 수 있습니다.'))}</li></ol>
     <div class="row tm-modes">` + [['off', '🌙 ' + t('휴무 희망')], ['want', '⭐ ' + t('당직 희망')], ['clear', '⌫ ' + t('지우기')]].map(([k, l]) =>
       `<button type="button" class="tm-mode m-${k} ${team.mode === k ? 'on' : ''}" data-tm="mode" data-m="${k}" aria-pressed="${team.mode === k}">${esc(l)}</button>`).join('') + `</div>`
-    : p.notYet ? `<p class="tm-now">🔒 ${esc(t('{d}부터 신청할 수 있습니다. 지금은 날짜별로 다른 사람이 신청한 인원만 볼 수 있습니다.', { d: fmtLeadDate(p.opensAt) }))}</p>`
+    : p.notYet ? `<p class="tm-now">🔒 ${esc(t('{d}부터 신청할 수 있습니다.', { d: fmtLeadDate(p.opensAt) }))}</p>`
     : `<p class="muted">${esc(t('신청이 마감되었습니다. 바꿀 내용이 있으면 치프에게 알리십시오.'))}</p>`}
     ${ed ? `<div class="tm-dowcap">${esc(t('맨 윗줄 요일을 누르면 매주 그 요일로 신청됩니다.'))}</div>` : ''}
     ${R.counts ? `<div class="tm-dowcap">👥 ${esc(t('날짜에 마우스를 올리면(휴대폰은 길게 누르면) 다른 사람이 그날 신청한 인원이 보입니다.'))}</div>` : ''}
     <div class="tm-grid">${g}</div><div class="tm-ctip hidden" id="tmCtip" role="status"></div>
-    <div class="tm-count" id="tmCount">${esc(teamPickSummary(pk, lim))}</div>
+    ${p.notYet ? '' : `<div class="tm-count" id="tmCount">${esc(teamPickSummary(pk, lim))}</div>`}
     ${ed ? `<label class="tm-sub" for="tmNote" style="display:block">${esc(t('메모(선택)'))}</label>
       <textarea id="tmNote" maxlength="300" placeholder="${esc(t('예: 학회 3~5일, 오전만 가능'))}">${esc(pk.note)}</textarea>` : ''}
     <div class="row tm-dlgfoot">
