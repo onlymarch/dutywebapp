@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.36.0",
+  "softwareVersion": "1.36.1",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -3105,8 +3105,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.36.0', APP_BUILD = '2026-12-19';
+const APP_VERSION = '1.36.1', APP_BUILD = '2026-12-19';
 const CHANGELOG = [
+  '1.36.1 팀 모드: 기간 칩을 신청 버튼과 같은 순서(이른 달 → 늦은 달)로 표시',
   '1.36.0 여러 달 공정성: 확정한 달을 [이 달 기록 저장]으로 프로필에 기록하면, 다음 달 배정에서 이전 6개월 동안 몫보다 덜·더 선 차이(근무 최대 ±2회, 휴일 ±1회)와 못 들어준 희망일을 보정. 설정의 [이전 달 기록 반영]으로 끄고 켜며, [기록 보기]에서 사람별 누적과 달별 기록 삭제. JSON 백업에 포함',
   '1.35.0 공정성 점수(DFI) 개선: 연속 주말(M2)·당직-휴식-당직(M4)을 감점하고, 선호 반영(M3)은 사람별 반영률의 평균과 최저를 반씩 반영해 한 사람만 손해 보는 안의 점수를 낮춤. 배정 엔진도 두 패턴을 조금 피함. 원인과 개선 방법에 연속 주말·짧은 간격·희망 반영이 가장 낮은 사람 표시',
   '1.34.0 팀 모드 가입 QR코드(찍으면 가입 화면, 소속 이름·코드·기한을 담은 이미지 저장). 화면 언어를 한국어·영어만 남기고 일본어·중국어·프랑스어·스페인어는 보류(사전은 i18n-held/ 보관, 페이지 크기 약 1.05MB → 0.6MB)',
@@ -6504,7 +6505,8 @@ function teamOrgHTML(){
   const open = O.periods.filter(x => x.editable).sort((a, b) => a.year - b.year || a.month - b.month);
   if (open.length) h += `<div class="tm-open">` + open.map(x => teamReqBtnHTML(x)).join('') + `</div>`;
   // 기간 고르기: 구성원은 신청 중인 달을 위의 큰 버튼으로 고르므로, 칩은 마감·확정된 달만
-  const chips = chief ? O.periods : O.periods.filter(x => !x.editable);
+  // 위 큰 버튼과 같은 순서(이른 달 → 늦은 달)로 보여 줍니다
+  const chips = (chief ? O.periods : O.periods.filter(x => !x.editable)).slice().sort((a, b) => a.year - b.year || a.month - b.month);
   if (chips.length || chief) h += `<div class="row tm-periods">` + chips.map(x =>
     `<button type="button" class="tm-chip ${x.id === team.periodId ? 'on' : ''}" data-tm="period" data-id="${x.id}">${esc(tPeriod(x))} · ${esc(tStatus(x))}</button>`).join('') +
     (chief ? `<button type="button" class="tm-mini" data-tm="new-period">＋ ${esc(t('신청 받을 달 열기'))}</button>` : '') + `</div>`;
