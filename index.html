@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.38.1",
+  "softwareVersion": "1.39.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -633,6 +633,8 @@ dialog.video-dlg::backdrop{background:rgba(8,10,14,.82)}
 .video-dlg .vd-lang button[aria-pressed="true"]{background:#2b5cd6;border-color:#2b5cd6;color:#fff}
 .video-dlg .vd-close{background:transparent;border:none;color:#fff;font-size:20px;line-height:1;padding:2px 8px}
 .video-dlg video{display:block;width:100%;aspect-ratio:16/9;max-height:calc(100vh - 90px);background:#000}
+dialog.video-dlg[data-kind=member]{width:min(96vw,calc((100vh - 90px) * 9 / 16))}
+.video-dlg[data-kind=member] video{aspect-ratio:9/16}
 .video-dlg .vd-err{padding:10px 16px;font-size:14px;color:#ffb4b4}
 dialog h3{margin:0 0 10px;font-size:16px}
 dialog ul{padding-left:18px;margin:6px 0}
@@ -761,6 +763,7 @@ dialog.tm-dlg{max-width:min(560px,96vw);width:560px}
 .tm-table td.tm-nm{white-space:nowrap;font-weight:600}
 #tmPeople td:first-child{white-space:nowrap}
 .tm-big:not(.primary){background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.tm-vid{font-weight:600}.tm-vid .muted{font-weight:400;font-size:12px}
 .tm-big.wait{color:#556;border:2px dashed #99a}
 .tm-dlg .tm-day[aria-disabled="true"]{cursor:default;opacity:.75}
 .tm-lead td{padding:3px 6px}.tm-lead input{width:5em}
@@ -2789,6 +2792,8 @@ en: {
   "서버 명단 불러오기": "Load roster from server",
   "서버 저장 {time} · {who}": "Saved on server {time} · {who}",
   "소속 설정": "Group settings",
+  "구성원 사용법 영상": "Member how-to video",
+  "1분 · 휴대폰": "1 min · Korean",
   "신청 시작 전": "Not open yet",
   "{d}부터 신청 가능": "Opens {d}",
   "{d}부터 신청할 수 있습니다.": "Requests open {d}.",
@@ -3124,8 +3129,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.38.1', APP_BUILD = '2026-12-20';
+const APP_VERSION = '1.39.0', APP_BUILD = '2026-12-20';
 const CHANGELOG = [
+  '1.39.0 팀 모드: 구성원 사용법 영상(세로, 약 1분) — 로그인 화면과 구성원 화면의 [▶ 구성원 사용법 영상] 버튼, 구성원 화면의 ? 버튼으로 엶. 아래쪽 링크는 그대로 30초 앱 사용법 영상',
   '1.38.1 팀 모드: 신청 시작일 전의 신청 달력에서 고른 날 요약·제출 안내를 숨기고 잠금 안내를 짧게 함',
   '1.38.0 팀 모드: 치프가 레벨별 신청 시작일(대상 달 1일 며칠 전부터)을 정함. 시작일 전에는 큰 버튼이 잠기고(🔒 …부터 신청 가능) 달력은 보기만 가능(다른 사람 신청 인원은 보임). 서버도 시작일 전 제출을 거절',
   '1.37.0 팀 모드 신청 달력: 날짜에 마우스를 올리거나(휴대폰은 길게 누르기) 다른 사람이 그날 휴무 희망·당직 희망으로 신청한 인원수 표시(이름 없음, 매주 요일 신청 포함). 길게 누른 뒤에는 선택이 바뀌지 않음',
@@ -3403,8 +3409,10 @@ $('#langSelect').addEventListener('change', e => setLang(e.target.value));
  * 영상은 한국어·영어 두 가지입니다. 화면 언어가 한국어면 한국어, 그 밖의 언어는 영어 영상을 먼저 보여 줍니다.
  * 같은 폴더의 assets/ 를 상대 경로로 읽으므로 GitHub Pages와 내려받은 저장소 모두에서 재생됩니다.
  * index.html만 따로 내려받아 쓰는 경우를 위해, 불러오기에 실패하면 공개 사이트 주소로 한 번 더 시도합니다. */
-const GUIDE_LOCAL = l => `assets/guide-${l}-30s.mp4`;
-const GUIDE_REMOTE = l => `https://onlymarch.net/app/duty/assets/guide-${l}-30s.mp4`;
+// 구성원용 영상(세로, 한국어 1개): 팀 모드의 구성원 화면·로그인 화면에서 [▶ 구성원 사용법 영상] 또는 ? 버튼으로 엽니다.
+const GUIDE_FILE = l => $('#guideDialog').dataset.kind === 'member' ? 'member-guide-ko.mp4' : `guide-${l}-30s.mp4`;
+const GUIDE_LOCAL = l => 'assets/' + GUIDE_FILE(l);
+const GUIDE_REMOTE = l => 'https://onlymarch.net/app/duty/assets/' + GUIDE_FILE(l);
 function setGuideLang(l, autoplay){
   const v = $('#guideVideo');
   v.dataset.lang = l; v.dataset.remote = '';
@@ -3421,15 +3429,19 @@ $('#guideVideo').addEventListener('error', () => {
 });
 // 공개 사이트 → 팀 주소(duty.onlymarch.net): 지금 언어를 넘기고, 누른 횟수만 셉니다(명단은 넘어가지 않음)
 $('#teamLink').addEventListener('click', e => { track('team-link'); e.currentTarget.href = 'https://duty.onlymarch.net/' + (LANG !== 'ko' ? '?lang=' + LANG : ''); });
-function openGuide(){
-  track('guide-video');
+/** kind: 'member' = 구성원용 세로 영상, 없으면 팀 모드의 구성원 화면(또는 로그인 전 팀 화면)에서는 구성원용, 그 밖에는 앱 사용법 */
+function openGuide(kind){
+  if (kind !== 'member' && kind !== 'app') kind = TEAM && (document.body.classList.contains('member-home') || !(team.me && team.me.user)) ? 'member' : 'app';
+  track(kind === 'member' ? 'member-video' : 'guide-video');
   hideTip(); closeDP(); welcomeDone();   // 영상을 한 번 열면 첫 방문 안내는 더 보이지 않음
-  const d = $('#guideDialog');
+  const d = $('#guideDialog'); d.dataset.kind = kind;
+  $('#guideTitle').textContent = kind === 'member' ? t('구성원 사용법 영상') : t('사용법 영상');
+  d.querySelector('.vd-lang').classList.toggle('hidden', kind === 'member');
   try { d.showModal(); } catch(e){ d.setAttribute('open', ''); }
   setGuideLang(LANG === 'ko' ? 'ko' : 'en', true);
 }
-$('#btnGuide').addEventListener('click', openGuide);
-$('#btnHelp').addEventListener('click', openGuide);
+$('#btnGuide').addEventListener('click', () => openGuide('app'));   // 아래쪽 링크는 '30초' 앱 사용법 영상(구성원 영상은 팀 카드의 버튼과 ? 버튼)
+$('#btnHelp').addEventListener('click', () => openGuide());
 
 /* ── 첫 방문 안내 띠 ──
  * 보이는 조건: 저장된 프로필(명단)이 하나도 없고, 아직 안내를 끝내지 않았을 때.
@@ -3441,7 +3453,7 @@ function welcomeDone(){
   $('#welcome').classList.add('hidden');
   try { localStorage.setItem(WELCOME_KEY, '1'); } catch(e){}
 }
-$('#wGuide').addEventListener('click', openGuide);
+$('#wGuide').addEventListener('click', () => openGuide('app'));
 $('#wClose').addEventListener('click', () => { welcomeDone(); toast(t('사용법 영상은 머리글의 ? 버튼으로 언제든 볼 수 있습니다.')); });
 $('#wSample').addEventListener('click', () => $('#btnSample').click());   // 안내는 유지(생성하면 사라짐)
 $('#guideDialog').addEventListener('click', e => {
@@ -6481,6 +6493,7 @@ function teamLoginHTML(me){
       <a class="tm-btn tm-google" href="/auth/google">${esc(t('구글로 로그인'))}</a>
     </div>
     ${me.devLogin ? `<div class="row tm-dev"><input id="tmDevId" value="dev1" aria-label="dev id" size="8"><input id="tmDevName" value="" placeholder="${esc(t('이름'))}" aria-label="dev name" size="10"><button type="button" data-tm="devlogin">DEV login</button></div>` : ''}
+    <div class="row"><button type="button" class="tm-mini tm-vid" data-tm="member-video">▶ ${esc(t('구성원 사용법 영상'))} <span class="muted">${esc(t('1분 · 휴대폰'))}</span></button></div>
     <p class="muted">${esc(t('로그인하지 않아도 아래 앱은 지금처럼 이 브라우저에서 쓸 수 있습니다.'))} <a href="/privacy" target="_blank" rel="noopener">${esc(t('개인정보 처리방침'))}</a></p>`;
 }
 function teamConsentHTML(me){
@@ -6526,6 +6539,7 @@ function teamOrgHTML(){
   // 신청 받는 달: 달마다 큰 버튼(누르면 바로 신청 창)
   const open = O.periods.filter(x => x.editable || x.notYet).sort((a, b) => a.year - b.year || a.month - b.month);
   if (open.length) h += `<div class="tm-open">` + open.map(x => teamReqBtnHTML(x)).join('') + `</div>`;
+  if (!chief) h += `<div class="row"><button type="button" class="tm-mini tm-vid" data-tm="member-video">▶ ${esc(t('구성원 사용법 영상'))} <span class="muted">${esc(t('1분 · 휴대폰'))}</span></button></div>`;
   // 기간 고르기: 구성원은 신청 중인 달을 위의 큰 버튼으로 고르므로, 칩은 마감·확정된 달만
   // 위 큰 버튼과 같은 순서(이른 달 → 늦은 달)로 보여 줍니다
   const chips = (chief ? O.periods : O.periods.filter(x => !x.editable && !x.notYet)).slice().sort((a, b) => a.year - b.year || a.month - b.month);
@@ -6895,6 +6909,7 @@ async function teamJoin(code){
 }
 const TEAM_ACTIONS = {
   reload: () => teamLoad(),
+  'member-video': () => openGuide('member'),
   devlogin: () => { location.href = `/auth/dev-login?id=${encodeURIComponent($('#tmDevId').value)}&name=${encodeURIComponent($('#tmDevName').value || $('#tmDevId').value)}`; },
   logout: async () => { await teamDo(() => fetch('/auth/logout', { method: 'POST', credentials: 'same-origin' })); team.me = null; team.org = null; await teamLoad(); },
   consent: async () => {

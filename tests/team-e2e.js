@@ -171,6 +171,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     log('T5g 날짜에 마우스 → 다른 사람 신청 인원(이름 없음)', /휴무 희망 1명 · 당직 희망 0명/.test(tip3) && /휴무 희망 0명 · 당직 희망 1명/.test(tip5) && /아직 다른 사람 신청 없음/.test(tip12) && !/김치프/.test(tip3) && sel3, JSON.stringify({ tip3, tip5, tip12 }));
     if (await mem.locator('#askDialog[open]').count()) await answer(mem);   // [닫기] 확인 창이 떠 있으면 닫기
     if (await mem.locator('#tmDlg[open]').count()) await mem.evaluate(() => document.querySelector('#tmDlg').close());
+    // T5j 구성원 사용법 영상 버튼 → 세로 영상(언어 버튼 없음), ? 버튼도 구성원 영상
+    await tm(mem, 'member-video'); await mem.waitForSelector('#guideDialog[open]');
+    const vid1 = await mem.evaluate(() => ({ src: document.querySelector('#guideVideo').getAttribute('src'), lang: document.querySelector('#guideDialog .vd-lang').classList.contains('hidden'), title: document.querySelector('#guideTitle').textContent,
+      ratio: (r => (r.height / r.width).toFixed(2))(document.querySelector('#guideVideo').getBoundingClientRect()) }));
+    await mem.click('#guideClose'); await mem.waitForTimeout(200); await mem.evaluate(() => document.querySelector('#btnGuide').click()); await mem.waitForSelector('#guideDialog[open]'); const vid0 = await mem.evaluate(() => document.querySelector('#guideVideo').getAttribute('src')); await mem.click('#guideClose'); await mem.waitForTimeout(200); await mem.click('#btnHelp'); await mem.waitForSelector('#guideDialog[open]');
+    const vid2 = await mem.evaluate(() => document.querySelector('#guideVideo').getAttribute('src')); await mem.click('#guideClose'); await mem.waitForTimeout(200);
+    const vidOk = await mem.evaluate(src => fetch(src, { redirect: 'manual' }).then(r => r.type === 'opaqueredirect' || r.ok), vid1.src);
+    log('T5j 구성원 사용법 영상 버튼 · ? 버튼 → 세로 구성원 영상', /member-guide-ko\.mp4$/.test(vid1.src) && vid1.lang && /구성원 사용법 영상/.test(vid1.title) && +vid1.ratio > 1.5 && /member-guide-ko/.test(vid2) && /guide-ko-30s/.test(vid0) && vidOk, JSON.stringify({ vid1, vid0, vid2, vidOk }));
     // T5i 레벨별 신청 시작일: 치프가 Lv2(이레지)를 '1일 0일 전부터'로 → 다음 달은 아직 시작 전 → 버튼 잠김, 달력은 보기만(인원은 보임)
     await chief.evaluate(() => { const d = document.querySelector('#tmLeadBox'); if (d) d.open = true; });
     await chief.fill('#tmLeadBox .tm-leadv[data-l="2"]', '0'); await tm(chief, 'save-lead'); await settle(chief);
@@ -220,6 +228,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     log('T5b 근무자 명단 끌어서 순서 바꾸기', JSON.stringify(after) === JSON.stringify([before[1], before[2], before[0], before[3]]), JSON.stringify({ before, after }));
     await chief.click('#tabs [data-tab="team"]');
     await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="check"]');
+    await chief.waitForFunction(() => team.reqs && team.reqs.all && team.reqs.all.some(x => x.displayName === '이레지'));
     const leeId = await chief.evaluate(() => team.reqs.all.find(x => x.displayName === '이레지').memberId);   // 치프도 신청했으므로(T5g) 이레지 줄을 골라 누름
     await tm(chief, 'check', `[data-id="${leeId}"]`); await settle(chief);
     const checked = await chief.evaluate(() => team.reqs.all.find(x => x.displayName === '이레지').request.checkedAt);
