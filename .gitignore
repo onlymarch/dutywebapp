@@ -7,3 +7,6 @@ promo/*.txt
 promo/guide/
 promo/narration/silent-*.mp4
 promo/narration/mix-*.wav
+promo/member/
+promo/narration/member/tmp/
+promo/narration/member/silent.mp4

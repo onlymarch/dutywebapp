@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<!--
+  구성원용 사용법 영상(세로 1080×1920, 한국어). 렌더러가 window.MANIFEST(캡처 좌표)와 window.TIMING(장면 시간표)을 넣어 줌.
+  화면: member-capture.js가 찍은 휴대폰 화면(780×1560)을 가운데 휴대폰 틀에 넣고, 위에 자막, 화면 위에 탭 표시·강조 테두리.
+  모든 움직임은 전체 길이 하나짜리 Web Animation(offset = 초 ÷ 전체)이라 렌더러가 프레임마다 currentTime만 맞추면 됨.
+-->
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0b1022;font-family:"Noto Sans CJK KR","Noto Sans KR",sans-serif;color:#fff}
+#bg{position:absolute;inset:0;background:radial-gradient(900px 900px at 80% 10%,#1b2a66 0%,#0b1022 55%,#05070f 100%)}
+#phone{position:absolute;left:132px;top:318px;width:816px;height:1596px;border-radius:64px;background:#111;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 3px #2b3350}
+#screen{position:absolute;left:18px;top:18px;width:780px;height:1560px;border-radius:48px;overflow:hidden;background:#f6f7f9}
+.shot{position:absolute;left:0;top:0;width:780px;height:1560px;opacity:0}
+.ring{position:absolute;border:6px solid #ff7a1a;border-radius:18px;box-shadow:0 0 0 7px rgba(255,122,26,.28);opacity:0}
+.tap{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(47,91,234,.35);border:5px solid #2f5bea;opacity:0}
+.press{position:absolute;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:7px solid #ff7a1a;background:rgba(255,122,26,.18);opacity:0}
+#cap{position:absolute;left:60px;right:60px;top:70px;height:230px}
+.cap{position:absolute;left:0;right:0;top:0;opacity:0}
+.cap .n{display:inline-block;font-size:28px;font-weight:800;color:#38d9ff;letter-spacing:1px;margin-bottom:8px}
+.cap .t{font-size:60px;font-weight:900;letter-spacing:-1.5px;line-height:1.18}
+.cap .s{font-size:34px;color:#c9d3f2;margin-top:12px;line-height:1.3}
+#dots{position:absolute;left:0;right:0;top:296px;display:flex;justify-content:center;gap:10px}
+#dots i{width:12px;height:12px;border-radius:6px;background:rgba(255,255,255,.18)}
+.card{position:absolute;inset:0;opacity:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 80px;
+  background:radial-gradient(1000px 1000px at 70% 25%,#1b2a66 0%,#0a0f22 60%,#05070f 100%)}
+.card .k{font-size:40px;color:#38d9ff;font-weight:800;letter-spacing:2px}
+.card h1{font-size:112px;font-weight:900;letter-spacing:-3px;margin:24px 0 18px;line-height:1.1}
+.card .m{font-size:46px;color:#c9d3f2;line-height:1.4}
+.card ol{list-style:none;padding:0;margin-top:70px;display:flex;flex-direction:column;gap:22px;align-items:stretch;width:760px}
+.card ol li{font-size:42px;font-weight:700;padding:22px 34px;border-radius:999px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.22);text-align:left}
+.card ol li b{color:#38d9ff;margin-right:14px}
+.card .url{font-size:58px;font-weight:900;margin-top:40px}
+.card .url::after{content:"";display:block;height:8px;margin-top:16px;border-radius:8px;background:linear-gradient(90deg,#4d74ff,#38d9ff)}
+</style></head><body>
+<div id="bg"></div>
+<div id="phone"><div id="screen"></div></div>
+<div id="dots"></div>
+<div id="cap"></div>
+<div id="cards"></div>
+<script>
+const M = window.MANIFEST.shots, T = window.TIMING, S = T.scenes, D = T.total;
+const $ = s => document.querySelector(s);
+const mk = (parent, tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; parent.appendChild(e); return e; };
+// 절대 시각(초) 키프레임 → 전체 길이 하나짜리 애니메이션
+function anim(el, frames){
+  frames = frames.slice().sort((a, b) => a[0] - b[0]);
+  const first = frames[0][1], last = frames[frames.length - 1][1];
+  const kf = [{ offset: 0, ...first }].concat(frames.map(([t, p]) => ({ offset: Math.min(1, Math.max(0, t / D)), ...p }))).concat([{ offset: 1, ...last }]);
+  el.animate(kf, { duration: D * 1000, fill: 'both', easing: 'linear' });
+}
+const fade = (el, a, b, f = .25) => anim(el, [[a - f, { opacity: 0 }], [a, { opacity: 1 }], [b, { opacity: 1 }], [b + f, { opacity: 0 }]]);
+const scr = document.getElementById('screen');
+// 장면 = 휴대폰 화면 순서: [[화면, 장면 시작 뒤 초], ...]
+const SC = {
+  login: [['login', 0]], consent: [['consent', 0]], joinname: [['joinname', 0]], home: [['home', 0]], lock: [['lock', 0]],
+  off: [['dlg', 0], ['off', 1.5]], want: [['off', 0], ['want', 1.0]], dow: [['want', 0], ['dow', 1.0]], tip: [['tip', 0]],
+  memo: [['memo', 0]], done: [['done', 0]], mine: [['mine', 0]], sched: [['sched', 0], ['sched2', 2.2]]
+};
+const shots = {};
+const shotEl = k => shots[k] || (shots[k] = Object.assign(mk(scr, 'img', 'shot'), { src: `member/ko/${k}.png` }));
+const runs = [];   // [화면, 시작, 끝]
+Object.entries(SC).forEach(([k, list]) => { const s = S[k]; list.forEach(([sh, o], i) => runs.push([sh, s.start + o, i + 1 < list.length ? s.start + list[i + 1][1] : s.start + s.dur])); });
+// 같은 화면이 이어지면 합치기, 화면 사이는 0.2초 겹쳐 바꿈
+const merged = []; runs.forEach(r => { const p = merged[merged.length - 1]; if (p && p[0] === r[0] && Math.abs(p[2] - r[1]) < .01) p[2] = r[2]; else merged.push(r.slice()); });
+const byShot = {}; merged.forEach(r => (byShot[r[0]] = byShot[r[0]] || []).push(r));
+Object.entries(byShot).forEach(([sh, rs]) => { const fr = []; rs.forEach(([, a, b]) => fr.push([a - .2, { opacity: 0 }], [a, { opacity: 1 }], [b, { opacity: 1 }], [b + .2, { opacity: 0 }])); anim(shotEl(sh), [[0, { opacity: 0 }], ...fr]); });
+// 휴대폰 화면은 처음 카드 뒤에 보이고 끝 카드 앞에서 사라짐(카드가 덮음)
+// 강조 테두리·탭
+const box = (sh, k) => M[sh][k];
+function ring(sh, k, a, b){ const [x, y, w, h] = box(sh, k), e = mk(scr, 'div', 'ring'); Object.assign(e.style, { left: x - 8 + 'px', top: y - 8 + 'px', width: w + 16 + 'px', height: h + 16 + 'px' }); fade(e, a, b, .2); }
+function tap(sh, k, t){ const [x, y, w, h] = box(sh, k), e = mk(scr, 'div', 'tap'); Object.assign(e.style, { left: x + w / 2 + 'px', top: y + h / 2 + 'px' });
+  anim(e, [[t - .05, { opacity: 0, transform: 'scale(.4)' }], [t, { opacity: 1, transform: 'scale(.6)' }], [t + .35, { opacity: .9, transform: 'scale(1)' }], [t + .6, { opacity: 0, transform: 'scale(1.5)' }]]); }
+function press(sh, k, a, b){ const [x, y, w, h] = box(sh, k), e = mk(scr, 'div', 'press'); Object.assign(e.style, { left: x + w / 2 + 'px', top: y + h / 2 + 'px' });
+  anim(e, [[a - .05, { opacity: 0, transform: 'scale(.5)' }], [a, { opacity: 1, transform: 'scale(.5)' }], [a + .6, { opacity: 1, transform: 'scale(1)' }], [b, { opacity: 1, transform: 'scale(1)' }], [b + .2, { opacity: 0, transform: 'scale(1)' }]]); }
+const st = k => S[k].start, en = k => S[k].start + S[k].dur;
+ring('login', 'kakao', st('login') + .5, en('login') - .9); ring('login', 'google', st('login') + 1.6, en('login') - .9); tap('login', 'kakao', en('login') - .6);
+ring('consent', 'agree', st('consent') + .3, en('consent') - .8); tap('consent', 'btn', en('consent') - .55);
+ring('joinname', 'input', st('joinname') + .4, en('joinname') - .8); tap('joinname', 'yes', en('joinname') - .55);
+ring('home', 'btn', st('home') + .5, en('home') - .7); tap('home', 'btn', en('home') - .5);
+ring('lock', 'btn', st('lock') + .4, en('lock') - .3);
+tap('dlg', 'off', st('off') + .9); ring('off', 'off', st('off') + 1.5, en('off') - .2); tap('off', 'd8', st('off') + 2.1); tap('off', 'd9', st('off') + 2.6);
+tap('want', 'want', st('want') + .5); ring('want', 'want', st('want') + 1.0, en('want') - .2); tap('want', 'd15', st('want') + 1.6); tap('want', 'd22', st('want') + 2.1);
+tap('dow', 'off', st('dow') + .2); tap('dow', 'tue', st('dow') + .7); ring('dow', 'tue', st('dow') + 1.0, en('dow') - .2);
+press('tip', 'd23', st('tip') + .3, st('tip') + 1.6); ring('tip', 'tip', st('tip') + 1.0, en('tip') - .2);
+ring('memo', 'note', st('memo') + .3, en('memo') - 1.0); tap('memo', 'submit', en('memo') - .6);
+ring('done', 'btn', st('done') + .3, st('done') + 2.0); ring('done', 'board', st('done') + 2.0, en('done') - .2);
+ring('mine', 'my', st('mine') + .3, en('mine') - 1.0); tap('mine', 'view', en('mine') - .6);
+// 자막(위): 장면마다 제목 한 줄 + 보충 설명
+const CAP = {
+  login: ['초대 링크 열고 로그인', '카카오 또는 구글 계정으로'], consent: ['처음 한 번만 동의', '이메일·전화번호는 받지 않습니다'],
+  joinname: ['명단 이름 그대로 입력', '치프 명단에 있으면 바로 가입'], home: ['큰 버튼 = 신청 창', '신청이 열린 달마다 하나씩'],
+  lock: ['🔒 시작일 전에는 잠김', '치프가 레벨별로 정한 날부터 신청'], off: ['🌙 휴무 희망 → 쉬고 싶은 날', '반영되면 그날은 배정되지 않습니다'],
+  want: ['⭐ 당직 희망 → 서고 싶은 날', '최대한 반영하지만 보장되지는 않습니다'], dow: ['매주 같은 요일은 맨 윗줄', '다시 누르면 지워집니다'],
+  tip: ['길게 누르면 신청 인원', '이름은 보이지 않습니다'], memo: ['메모 적고 [제출]', '학회·휴가 같은 사정을 적어 두세요'],
+  done: ['마감 전까지 몇 번이든 수정', '제출 현황에서 누가 냈는지 보입니다'], mine: ['확정되면 내 당직일', '[확정 당직표 보기]로 전체 확인'],
+  sched: ['전체 당직표에서 내 이름 강조', '인쇄·달력 추가도 여기서']
+};
+const keys = Object.keys(CAP), dots = document.getElementById('dots');
+keys.forEach((k, i) => {
+  const c = mk($('#cap'), 'div', 'cap', `<div class="n">${i + 1} / ${keys.length}</div><div class="t">${CAP[k][0]}</div><div class="s">${CAP[k][1]}</div>`);
+  anim(c, [[st(k) - .05, { opacity: 0, transform: 'translateY(16px)' }], [st(k) + .25, { opacity: 1, transform: 'translateY(0)' }], [en(k) - .15, { opacity: 1, transform: 'translateY(0)' }], [en(k) + .05, { opacity: 0, transform: 'translateY(0)' }]]);
+  const d = mk(dots, 'i'); anim(d, [[st(k) - .1, { background: 'rgba(255,255,255,.18)', width: '12px' }], [st(k) + .1, { background: '#38d9ff', width: '36px' }], [en(k) - .1, { background: '#38d9ff', width: '36px' }], [en(k) + .1, { background: 'rgba(255,255,255,.35)', width: '12px' }]]);
+});
+// 처음·끝 카드
+const c0 = mk($('#cards'), 'div', 'card', `<div class="k">당직배정 웹앱 · 팀 모드</div><h1>구성원<br>사용법</h1><div class="m">휴대폰으로 당직 희망일 신청</div>
+  <ol><li><b>1</b>초대 링크로 가입</li><li><b>2</b>🌙 휴무 · ⭐ 당직 희망 신청</li><li><b>3</b>확정 당직표 확인</li></ol>`);
+anim(c0, [[0, { opacity: 1 }], [en('00') - .1, { opacity: 1 }], [en('00') + .25, { opacity: 0 }]]);
+const cz = mk($('#cards'), 'div', 'card', `<div class="k">궁금한 점은</div><h1>치프에게<br>물어보세요</h1><div class="m">신청은 마감 전까지 언제든 고칠 수 있습니다</div><div class="url">duty.onlymarch.net</div>`);
+anim(cz, [[st('zz') - .3, { opacity: 0 }], [st('zz'), { opacity: 1 }], [D, { opacity: 1 }]]);
+</script></body></html>
