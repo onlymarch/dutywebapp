@@ -47,6 +47,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     }
     // ── 구성원(휴대폰)
     const ctx = await b.newContext({ ...ctxOpts, viewport: { width: 390, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await ctx.addInitScript(() => { try { localStorage.setItem('dfiDuty:welcomeDone', '1'); } catch (e) {} });   // 첫 방문 30초 영상 안내는 영상에 넣지 않음
     const mem = await ctx.newPage();
     const shot = async (key, targets = {}) => {
       await mem.addStyleTag({ content: HIDE });
