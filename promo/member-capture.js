@@ -64,13 +64,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await mem.goto(`${BASE}/join/${code}`); await mem.waitForSelector('#teamBody .tm-kakao'); await mem.evaluate(() => scrollTo(0, 0));
     await shot('login', { kakao: '#teamBody .tm-kakao', google: '#teamBody .tm-google' });
     await mem.goto(`${BASE}/auth/dev-login?id=mem1&name=${encodeURIComponent('이레지')}`); await mem.waitForSelector('#tmAgree');
-    await mem.goto(`${BASE}/?team=1&join=${code}`); await mem.waitForSelector('#tmAgree');   // 실제 카카오·구글 로그인은 초대 코드를 유지함
+    await mem.goto(`${BASE}/?team=1`); await mem.waitForSelector('#tmAgree');   // 초대 링크 없이 들어온 경우: [소속 찾아 가입]으로 가입
     await mem.check('#tmAgree');
     await mem.locator('[data-tm="consent"]').scrollIntoViewIfNeeded();
     await shot('consent', { agree: '#teamBody .tm-check', btn: '#teamBody [data-tm="consent"]' });
-    await tm(mem, 'consent'); await mem.waitForSelector('#askDialog[open]');
+    await tm(mem, 'consent'); await mem.waitForSelector('#teamBody [data-tm="find-org"]'); await settle(mem);
+    if (await mem.locator('#askDialog[open]').count()) await answer(mem, undefined, false);
+    await mem.evaluate(() => scrollTo(0, 0));
+    await shot('find', { find: '#teamBody .tm-open [data-tm="find-org"]' });
+    // 소속 찾기: 이름 일부(2자 이상) 입력 → 목록에서 고르기
+    await tm(mem, 'find-org'); await mem.waitForSelector('#tmDlg[open] #tmOrgQ');
+    await mem.type('#tmOrgQ', '한빛', { delay: 60 }); await mem.waitForSelector('#tmOrgList [data-tm="pick-org"]'); await settle(mem);
+    await shot('findq', { q: '#tmOrgQ', pick: '#tmOrgList [data-tm="pick-org"]' });
+    await tm(mem, 'pick-org'); await mem.waitForSelector('#askDialog[open]');
     await shot('joinname', { input: '#askInput', yes: '#askYes' });
     await mem.click('#askYes'); await answer(mem, ''); await settle(mem);
+    // 치프가 승인(찾아 가입은 승인 필요, 초대 링크는 명단 이름이면 바로 가입)
+    await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="approve"]'); await tm(chief, 'approve'); await settle(chief);
+    await tm(mem, 'reload');
     await mem.waitForSelector('#tmOpenReq'); await mem.evaluate(() => scrollTo(0, 0));
     await shot('lock', { btn: '#tmOpenReq' });
     // 잠금 풀기 → 정펠로도 신청
@@ -110,6 +121,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       renderRoster(); scheduleSave(); });
     await settle(chief); await chief.click('#tabs [data-tab="team"]');
     await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="check"]');
+    await chief.waitForFunction(() => team.reqs && team.reqs.all && team.reqs.all.filter(x => x.request).length >= 4);
     for (const id of await chief.evaluate(() => team.reqs.all.filter(x => x.request).map(x => x.memberId))) { await tm(chief, 'check', `[data-id="${id}"]`); await settle(chief); }
     await tm(chief, 'apply'); while (await chief.locator('#askDialog[open]').count()) await answer(chief);
     await settle(chief); await chief.click('#abGen');

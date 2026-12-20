@@ -53,7 +53,7 @@ const fade = (el, a, b, f = .25) => anim(el, [[a - f, { opacity: 0 }], [a, { opa
 const scr = document.getElementById('screen');
 // 장면 = 휴대폰 화면 순서: [[화면, 장면 시작 뒤 초], ...]
 const SC = {
-  login: [['login', 0]], consent: [['consent', 0]], joinname: [['joinname', 0]], home: [['home', 0]], lock: [['lock', 0]],
+  login: [['login', 0]], consent: [['consent', 0]], find: [['find', 0]], findq: [['findq', 0]], joinname: [['joinname', 0]], home: [['home', 0]], lock: [['lock', 0]],
   off: [['dlg', 0], ['off', 1.5]], want: [['off', 0], ['want', 1.0]], dow: [['want', 0], ['dow', 1.0]], tip: [['tip', 0]],
   memo: [['memo', 0]], done: [['done', 0]], mine: [['mine', 0]], sched: [['sched', 0], ['sched2', 2.2]]
 };
@@ -76,6 +76,8 @@ function press(sh, k, a, b){ const [x, y, w, h] = box(sh, k), e = mk(scr, 'div',
 const st = k => S[k].start, en = k => S[k].start + S[k].dur;
 ring('login', 'kakao', st('login') + .5, en('login') - .9); ring('login', 'google', st('login') + 1.6, en('login') - .9); tap('login', 'kakao', en('login') - .6);
 ring('consent', 'agree', st('consent') + .3, en('consent') - .8); tap('consent', 'btn', en('consent') - .55);
+ring('find', 'find', st('find') + .4, en('find') - .8); tap('find', 'find', en('find') - .55);
+ring('findq', 'q', st('findq') + .3, st('findq') + 2.0); ring('findq', 'pick', st('findq') + 2.0, en('findq') - .8); tap('findq', 'pick', en('findq') - .55);
 ring('joinname', 'input', st('joinname') + .4, en('joinname') - .8); tap('joinname', 'yes', en('joinname') - .55);
 ring('home', 'btn', st('home') + .5, en('home') - .7); tap('home', 'btn', en('home') - .5);
 ring('lock', 'btn', st('lock') + .4, en('lock') - .3);
@@ -89,7 +91,8 @@ ring('mine', 'my', st('mine') + .3, en('mine') - 1.0); tap('mine', 'view', en('m
 // 자막(위): 장면마다 제목 한 줄 + 보충 설명
 const CAP = {
   login: ['초대 링크 열고 로그인', '카카오 또는 구글 계정으로'], consent: ['처음 한 번만 동의', '이메일·전화번호는 받지 않습니다'],
-  joinname: ['명단 이름 그대로 입력', '치프 명단에 있으면 바로 가입'], home: ['큰 버튼 = 신청 창', '신청이 열린 달마다 하나씩'],
+  find: ['🔍 소속 찾아 가입', '초대 링크가 있으면 이 단계는 건너뜁니다'], findq: ['소속 이름 일부 입력 → 선택', '2자 이상 입력하면 바로 찾아 줍니다'],
+  joinname: ['명단 이름 그대로 입력', '찾아 가입은 치프 승인 뒤 · 초대 링크는 바로 가입'], home: ['큰 버튼 = 신청 창', '신청이 열린 달마다 하나씩'],
   lock: ['🔒 시작일 전에는 잠김', '치프가 레벨별로 정한 날부터 신청'], off: ['🌙 휴무 희망 → 쉬고 싶은 날', '반영되면 그날은 배정되지 않습니다'],
   want: ['⭐ 당직 희망 → 서고 싶은 날', '최대한 반영하지만 보장되지는 않습니다'], dow: ['매주 같은 요일은 맨 윗줄', '다시 누르면 지워집니다'],
   tip: ['길게 누르면 신청 인원', '이름은 보이지 않습니다'], memo: ['메모 적고 [제출]', '학회·휴가 같은 사정을 적어 두세요'],
@@ -104,7 +107,7 @@ keys.forEach((k, i) => {
 });
 // 처음·끝 카드
 const c0 = mk($('#cards'), 'div', 'card', `<div class="k">당직배정 웹앱 · 팀 모드</div><h1>구성원<br>사용법</h1><div class="m">휴대폰으로 당직 희망일 신청</div>
-  <ol><li><b>1</b>초대 링크로 가입</li><li><b>2</b>🌙 휴무 · ⭐ 당직 희망 신청</li><li><b>3</b>확정 당직표 확인</li></ol>`);
+  <ol><li><b>1</b>초대 링크·소속 찾기로 가입</li><li><b>2</b>🌙 휴무 · ⭐ 당직 희망 신청</li><li><b>3</b>확정 당직표 확인</li></ol>`);
 anim(c0, [[0, { opacity: 1 }], [en('00') - .1, { opacity: 1 }], [en('00') + .25, { opacity: 0 }]]);
 const cz = mk($('#cards'), 'div', 'card', `<div class="k">궁금한 점은</div><h1>치프에게<br>물어보세요</h1><div class="m">신청은 마감 전까지 언제든 고칠 수 있습니다</div><div class="url">duty.onlymarch.net</div>`);
 anim(cz, [[st('zz') - .3, { opacity: 0 }], [st('zz'), { opacity: 1 }], [D, { opacity: 1 }]]);

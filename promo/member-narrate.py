@@ -13,9 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 D = os.path.join(ROOT, 'promo', 'narration', 'member'); TMP = os.path.join(D, 'tmp'); os.makedirs(TMP, exist_ok=True)
 TIMING = os.path.join(ROOT, 'promo', 'member', 'timing.json')
 VIDEO = os.path.join(ROOT, 'assets', 'member-guide-ko.mp4')
-KEYS = ['00', 'login', 'consent', 'joinname', 'home', 'lock', 'off', 'want', 'dow', 'tip', 'memo', 'done', 'mine', 'sched', 'zz']
+KEYS = ['00', 'login', 'consent', 'find', 'findq', 'joinname', 'home', 'lock', 'off', 'want', 'dow', 'tip', 'memo', 'done', 'mine', 'sched', 'zz']
 LEAD, TAIL, MIN = 0.45, 0.6, 2.6   # 장면 시작 뒤 말 시작, 말 끝난 뒤 여유, 장면 최소 길이(초)
-EXTRA = {'off': 0.8, 'want': 0.5, 'dow': 0.4, 'sched': 0.9, 'zz': 1.4}   # 탭 동작·화면 전환에 더 필요한 시간
+EXTRA = {'findq': 0.6, 'off': 0.8, 'want': 0.5, 'dow': 0.4, 'sched': 0.9, 'zz': 1.4}   # 탭 동작·화면 전환에 더 필요한 시간
 SR = 48000
 
 def run(a): return subprocess.run(a, check=True, capture_output=True, text=True)

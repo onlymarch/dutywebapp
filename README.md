@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.40.2** (2026-12-20)
+Current version: **v1.40.3** (2026-12-20)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -117,7 +117,7 @@ A separate address for chiefs and members working together: **https://duty.onlym
 7. Members tap the big **[📝 Request days for …]** button; a window with a short guide and calendar lets them pick **day off** (🌙) and **want call** (⭐) dates and weekdays within their limits, add a note and submit. Chosen days show both a color and a 🌙/⭐ mark, and the [Submit] button stays at the bottom of the screen. They can change it until the deadline. When several months are open, each gets its own button showing the deadline and whether they have submitted.
 8. Every member can see the **submission status** (who has submitted); only chiefs see the chosen days and notes. Hovering over a date in the request calendar (long-press on a phone) shows **how many** others asked for it off or on call — no names, weekly weekday requests included — so members can avoid clashes early. In **[Request start by level]** the chief sets, per level, from **[n] months before, day [d]** members can start requesting (e.g. 1 month before, day 3 → April requests open March 3; 3 months before, day 5 → January 5; 1–12 months; a day the month lacks becomes its last day; a blank month = no limit; members without a level count as Lv3). Before that date the request button is locked (🔒 Opens …), the calendar is view-only with counts, and the server rejects submissions.
 
-   Members can watch a **member how-to video** (vertical, about 1 minute, Korean) from the team login screen and the member screen: joining, requesting days and viewing the published schedule. On the member screen the header ? button opens it too.
+   Members can watch a **member how-to video** (vertical, about 1.5 minutes, Korean) from the team login screen and the member screen: joining, requesting days and viewing the published schedule. On the member screen the header ? button opens it too.
 9. The chief marks requests as checked and presses **[Apply requests to roster]**: days off become unavailable dates and weekdays (never scheduled), wanted calls become preferred dates and weekdays (favored, not guaranteed), and level, weight and monthly max from the member list are applied.
 10. The chief runs the pre-check, generates and edits as usual, then presses **[Finalize and publish selected plan]**. Publishing again creates a new version.
 11. Members see only the team card, built around the big request button; rarely used actions (joining another group, leaving, building a schedule yourself) are folded under [Account & more]. Chiefs see a **👉 Next step** line with a button (add names → open a month → send the invite link → wait for submissions → apply and generate → publish).

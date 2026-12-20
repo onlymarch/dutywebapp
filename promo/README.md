@@ -63,7 +63,7 @@ python3 promo/narrate.py ko
 
 ## Member guide video (Korean, vertical)
 
-`assets/member-guide-ko.mp4` — 1080×1920, 30 fps, about 76 s, for team members on a phone: join with the invite link, consent, the big request button, the lock before the per-level start date, 🌙 day-off and ⭐ on-call requests, weekly weekdays, long-press counts, memo and submit, then the published schedule. Narration: ElevenLabs `eleven_v4`, voice "Hani" (`Ldr6pbPAWs2LIP4OPHYn`), one clip per scene in `narration/member/ko-<key>.mp3`; background music is `narration/bgm.mp3` played twice with a 3 s crossfade and ducked under the voice.
+`assets/member-guide-ko.mp4` — 1080×1920, 30 fps, about 87 s, for team members on a phone: open the invite link and log in, consent, join by searching the group name (name part → pick → chief approval; the invite link joins at once), the big request button, the lock before the per-level start date, 🌙 day-off and ⭐ on-call requests, weekly weekdays, long-press counts, memo and submit, then the published schedule. Narration: ElevenLabs `eleven_v4`, voice "Hani" (`Ldr6pbPAWs2LIP4OPHYn`), one clip per scene in `narration/member/ko-<key>.mp3`; background music is `narration/bgm.mp3` played twice with a 3 s crossfade and ducked under the voice.
 
 - `member-capture.js` — starts the team server with a temporary database and `DEV_LOGIN=1`, prepares a chief and three other members, then captures a 390×780 phone (2×) as the member: `member/ko/<key>.png` plus target boxes in `manifest.json`. The dev login row and toasts are hidden in the shots.
 - `member-narrate.py plan` — trims each clip and writes the scene timeline (`member/timing.json`): each scene lasts its line plus a little room for the taps.

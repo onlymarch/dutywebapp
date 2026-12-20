@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.40.2",
+  "softwareVersion": "1.40.3",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -2795,7 +2795,7 @@ en: {
   "서버 저장 {time} · {who}": "Saved on server {time} · {who}",
   "소속 설정": "Group settings",
   "구성원 사용법 영상": "Member how-to video",
-  "1분 · 휴대폰": "1 min · Korean",
+  "1분 30초 · 휴대폰": "1.5 min · Korean",
   "신청 시작 전": "Not open yet",
   "{d}부터 신청 가능": "Opens {d}",
   "{d}부터 신청할 수 있습니다.": "Requests open {d}.",
@@ -3132,8 +3132,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.40.2', APP_BUILD = '2026-12-20';
+const APP_VERSION = '1.40.3', APP_BUILD = '2026-12-20';
 const CHANGELOG = [
+  '1.40.3 구성원 사용법 영상: 소속 찾아 가입(이름 일부 입력 → 선택 → 치프 승인) 장면 추가, 약 1분 30초',
   '1.40.2 팀 모드 휴대폰: 큰 신청 버튼 제목이 낱말 중간에서 줄바꿈되지 않게(좁으면 글자 조금 작게), 제출 요약은 항목별로 함께 줄바꿈',
   '1.40.1 팀 모드: 큰 신청 버튼을 같은 너비 칸에 배치(마지막 줄 버튼도 위 줄과 같은 크기)',
   '1.40.0 팀 모드: 레벨별 신청 시작일을 [n]개월 전 [d]일부터로 지정(예: 1개월 전 3일 → 4월 당직은 3월 3일부터). 개월 1~12, 그 달에 없는 날은 마지막 날로. 예전 설정(1일 며칠 전)은 다시 저장할 때까지 그대로 적용',
@@ -6499,7 +6500,7 @@ function teamLoginHTML(me){
       <a class="tm-btn tm-google" href="/auth/google">${esc(t('구글로 로그인'))}</a>
     </div>
     ${me.devLogin ? `<div class="row tm-dev"><input id="tmDevId" value="dev1" aria-label="dev id" size="8"><input id="tmDevName" value="" placeholder="${esc(t('이름'))}" aria-label="dev name" size="10"><button type="button" data-tm="devlogin">DEV login</button></div>` : ''}
-    <div class="row"><button type="button" class="tm-mini tm-vid" data-tm="member-video">▶ ${esc(t('구성원 사용법 영상'))} <span class="muted">${esc(t('1분 · 휴대폰'))}</span></button></div>
+    <div class="row"><button type="button" class="tm-mini tm-vid" data-tm="member-video">▶ ${esc(t('구성원 사용법 영상'))} <span class="muted">${esc(t('1분 30초 · 휴대폰'))}</span></button></div>
     <p class="muted">${esc(t('로그인하지 않아도 아래 앱은 지금처럼 이 브라우저에서 쓸 수 있습니다.'))} <a href="/privacy" target="_blank" rel="noopener">${esc(t('개인정보 처리방침'))}</a></p>`;
 }
 function teamConsentHTML(me){
@@ -6545,7 +6546,7 @@ function teamOrgHTML(){
   // 신청 받는 달: 달마다 큰 버튼(누르면 바로 신청 창)
   const open = O.periods.filter(x => x.editable || x.notYet).sort((a, b) => a.year - b.year || a.month - b.month);
   if (open.length) h += `<div class="tm-open">` + open.map(x => teamReqBtnHTML(x)).join('') + `</div>`;
-  if (!chief) h += `<div class="row"><button type="button" class="tm-mini tm-vid" data-tm="member-video">▶ ${esc(t('구성원 사용법 영상'))} <span class="muted">${esc(t('1분 · 휴대폰'))}</span></button></div>`;
+  if (!chief) h += `<div class="row"><button type="button" class="tm-mini tm-vid" data-tm="member-video">▶ ${esc(t('구성원 사용법 영상'))} <span class="muted">${esc(t('1분 30초 · 휴대폰'))}</span></button></div>`;
   // 기간 고르기: 구성원은 신청 중인 달을 위의 큰 버튼으로 고르므로, 칩은 마감·확정된 달만
   // 위 큰 버튼과 같은 순서(이른 달 → 늦은 달)로 보여 줍니다
   const chips = (chief ? O.periods : O.periods.filter(x => !x.editable && !x.notYet)).slice().sort((a, b) => a.year - b.year || a.month - b.month);
