@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.40.1",
+  "softwareVersion": "1.40.2",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -727,7 +727,9 @@ tr.drop-after{box-shadow:0 3px 0 var(--accent)}
 #teamBody .tm-lim{width:4.6em;padding:3px 4px}
 #teamBody select.tm-lv{width:auto;min-width:0;max-width:9em;padding:3px 4px}
 .tm-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:420px;padding:14px 18px;font-size:20px;font-weight:700;border-radius:12px;margin:8px 0}
-.tm-big small{font-size:14px;font-weight:500;opacity:.9}
+.tm-big small{font-size:14px;font-weight:500;opacity:.9;word-break:keep-all}
+.tm-big>span{word-break:keep-all;font-size:clamp(17px,4.8vw,20px)}
+.tm-big small .seg{display:inline-block;font-style:normal;line-height:1.35;vertical-align:top}   /* 휴대폰: 낱말 중간에서 줄이 바뀌지 않게(예: '고치/기'), 좁으면 글자를 조금 줄임 */
 .tm-open{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px;margin:4px 0 10px}.tm-open .tm-big{margin:0;max-width:none}   /* 같은 너비 칸: 마지막 줄 버튼도 위 줄과 같은 크기 */
 .tm-big.primary.sent{background:#fff;color:var(--accent);border:2px solid var(--accent)}
 .tm-orglist{list-style:none;padding:0;margin:8px 0;max-height:50vh;overflow:auto}
@@ -3130,8 +3132,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.40.1', APP_BUILD = '2026-12-20';
+const APP_VERSION = '1.40.2', APP_BUILD = '2026-12-20';
 const CHANGELOG = [
+  '1.40.2 팀 모드 휴대폰: 큰 신청 버튼 제목이 낱말 중간에서 줄바꿈되지 않게(좁으면 글자 조금 작게), 제출 요약은 항목별로 함께 줄바꿈',
   '1.40.1 팀 모드: 큰 신청 버튼을 같은 너비 칸에 배치(마지막 줄 버튼도 위 줄과 같은 크기)',
   '1.40.0 팀 모드: 레벨별 신청 시작일을 [n]개월 전 [d]일부터로 지정(예: 1개월 전 3일 → 4월 당직은 3월 3일부터). 개월 1~12, 그 달에 없는 날은 마지막 날로. 예전 설정(1일 며칠 전)은 다시 저장할 때까지 그대로 적용',
   '1.39.0 팀 모드: 구성원 사용법 영상(세로, 약 1분) — 로그인 화면과 구성원 화면의 [▶ 구성원 사용법 영상] 버튼, 구성원 화면의 ? 버튼으로 엶. 아래쪽 링크는 그대로 30초 앱 사용법 영상',
@@ -6559,15 +6562,17 @@ function teamOrgHTML(){
 function teamReqBtnHTML(p){
   const mine = p.mine, days = a => a.length ? fmtDays(a) : '-';
   const dw = a => a && a.length ? ' ' + t('매주 {d}', { d: fmtDows(a) }) : '';
-  const sub = mine ? `✔ ${t('제출 {time}', { time: fmtShortDT(new Date(mine.at)) })} · 🌙 ${days(mine.off)}${dw(mine.offDow)} · ⭐ ${days(mine.want)}${dw(mine.wantDow)}`
-    : t('아직 제출하지 않음') + (p.deadline ? ' · ' + t('마감일 {d}', { d: p.deadline }) : '');
+  // 요약은 항목(제출 시각 · 🌙 … · ⭐ …)마다 한 덩어리로: 좁은 화면에서 '⭐'와 날짜가 다른 줄로 갈라지지 않게
+  const segs = mine ? [`✔ ${t('제출 {time}', { time: fmtShortDT(new Date(mine.at)) })}`, `🌙 ${days(mine.off)}${dw(mine.offDow)}`, `⭐ ${days(mine.want)}${dw(mine.wantDow)}`]
+    : [t('아직 제출하지 않음')].concat(p.deadline ? [t('마감일 {d}', { d: p.deadline })] : []);
+  const sub = segs.map(x => `<em class="seg">${esc(x)}</em>`).join(' · ');
   if (p.notYet){   // 레벨별 신청 시작일 전: 버튼은 보이되 달력은 잠김(다른 사람 신청 인원은 볼 수 있음)
     return `<button type="button" class="tm-big wait" data-tm="open-req" data-id="${p.id}"${p.id === team.periodId ? ' id="tmOpenReq"' : ''}>
     <span>🔒 ${esc(t('{ym} 희망일 신청', { ym: tPeriod(p) }))}</span><small>${esc(t('{d}부터 신청 가능', { d: fmtLeadDate(p.opensAt) }))}</small></button>`;
   }
   const lab = mine ? t('{ym} 희망일 신청 고치기', { ym: tPeriod(p) }) : t('{ym} 희망일 신청하기', { ym: tPeriod(p) });
   return `<button type="button" class="tm-big primary ${mine ? 'sent' : ''}" data-tm="open-req" data-id="${p.id}"${p.id === team.periodId ? ' id="tmOpenReq"' : ''}>
-    <span>📝 ${esc(lab)}</span><small>${esc(sub)}</small></button>`;
+    <span>📝 ${esc(lab)}</span><small>${sub}</small></button>`;
 }
 function teamPeriodHTML(p, chief){
   const S = team.sched || {}, R = team.reqs;
