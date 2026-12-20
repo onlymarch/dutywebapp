@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.40.0",
+  "softwareVersion": "1.40.1",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -728,7 +728,7 @@ tr.drop-after{box-shadow:0 3px 0 var(--accent)}
 #teamBody select.tm-lv{width:auto;min-width:0;max-width:9em;padding:3px 4px}
 .tm-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:420px;padding:14px 18px;font-size:20px;font-weight:700;border-radius:12px;margin:8px 0}
 .tm-big small{font-size:14px;font-weight:500;opacity:.9}
-.tm-open{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.tm-open .tm-big{margin:0;flex:1 1 280px}
+.tm-open{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px;margin:4px 0 10px}.tm-open .tm-big{margin:0;max-width:none}   /* 같은 너비 칸: 마지막 줄 버튼도 위 줄과 같은 크기 */
 .tm-big.primary.sent{background:#fff;color:var(--accent);border:2px solid var(--accent)}
 .tm-orglist{list-style:none;padding:0;margin:8px 0;max-height:50vh;overflow:auto}
 .tm-orglist li{margin:4px 0}
@@ -3130,8 +3130,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.40.0', APP_BUILD = '2026-12-20';
+const APP_VERSION = '1.40.1', APP_BUILD = '2026-12-20';
 const CHANGELOG = [
+  '1.40.1 팀 모드: 큰 신청 버튼을 같은 너비 칸에 배치(마지막 줄 버튼도 위 줄과 같은 크기)',
   '1.40.0 팀 모드: 레벨별 신청 시작일을 [n]개월 전 [d]일부터로 지정(예: 1개월 전 3일 → 4월 당직은 3월 3일부터). 개월 1~12, 그 달에 없는 날은 마지막 날로. 예전 설정(1일 며칠 전)은 다시 저장할 때까지 그대로 적용',
   '1.39.0 팀 모드: 구성원 사용법 영상(세로, 약 1분) — 로그인 화면과 구성원 화면의 [▶ 구성원 사용법 영상] 버튼, 구성원 화면의 ? 버튼으로 엶. 아래쪽 링크는 그대로 30초 앱 사용법 영상',
   '1.38.1 팀 모드: 신청 시작일 전의 신청 달력에서 고른 날 요약·제출 안내를 숨기고 잠금 안내를 짧게 함',
