@@ -512,6 +512,23 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
                    LEFT JOIN org_people op ON op.member_id = m.id
                    WHERE m.org_id = ? AND m.status = 'active' ORDER BY op.sort IS NULL, op.sort, name`).all(req.user.id, p.id, org.id)
       .map(x => ({ name: x.name, done: !!x.done, me: !!x.me }));
+    // 날짜별 신청 인원: 다른 구성원(나 제외)이 그날을 휴무 희망·당직 희망으로 고른 사람 수. 이름은 주지 않음.
+    // 요일 신청(매주 그 요일)도 그 요일의 날짜마다 셉니다. 한 사람은 하루에 한 번만 셉니다.
+    {
+      const N = daysInMonth(p.year, p.month), first = new Date(Date.UTC(p.year, p.month - 1, 1)).getUTCDay();
+      const off = new Array(N + 1).fill(0), want = new Array(N + 1).fill(0);
+      const js = v => { try { const a = JSON.parse(v || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+      q(`SELECT r.off, r.want, r.off_dow, r.want_dow FROM requests r JOIN memberships m ON m.user_id = r.user_id AND m.org_id = ? AND m.status = 'active'
+         WHERE r.period_id = ? AND r.user_id != ?`).all(org.id, p.id, req.user.id).forEach(x => {
+        const o = new Set(js(x.off)), w = new Set(js(x.want)), od = new Set(js(x.off_dow)), wd = new Set(js(x.want_dow));
+        for (let d = 1; d <= N; d++) {
+          const dw = (first + d - 1) % 7;
+          if (o.has(d) || od.has(dw)) off[d]++;
+          else if (w.has(d) || wd.has(dw)) want[d]++;
+        }
+      });
+      out.counts = { off, want };
+    }
     if (m.role === 'chief') {
       out.all = q(`SELECT m.id memberId, m.display_name, m.person_name, m.role, op.off_max, op.want_max, op.off_dow_max, op.want_dow_max, op.level, op.weight, op.max_duty, r.* FROM memberships m
                    LEFT JOIN requests r ON r.user_id = m.user_id AND r.period_id = ?

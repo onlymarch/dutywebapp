@@ -104,6 +104,14 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const dOk = await mem.put(`/api/orgs/${orgId}/periods/${periodId}/requests/me`, { off: [3, 1, 2], want: [10], offDow: [6], wantDow: [3, 1, 3], note: '학회' }); assert.equal(dOk.status, 200);
     const dAll = (await chief.get(`/api/orgs/${orgId}/periods/${periodId}/requests`)).body.all.find(x => x.memberId === memberId);
     assert.deepEqual([dAll.request.offDow, dAll.request.wantDow, dAll.offDowMax, dAll.wantDowMax], [[6], [1, 3], 1, 2]);
+    // 날짜별 다른 사람 신청 인원: 이름 없이 숫자만, 나는 빼고, 요일 신청은 그 요일 날짜마다 (2027-01-01 = 금요일)
+    const cc = (await chief.get(`/api/orgs/${orgId}/periods/${periodId}/requests`)).body.counts;
+    const days = a => a.map((v, d) => v ? d : 0).filter(Boolean);
+    assert.deepEqual(days(cc.off), [1, 2, 3, 9, 16, 23, 30]);
+    assert.deepEqual(days(cc.want), [4, 6, 10, 11, 13, 18, 20, 25, 27]);
+    const mc = (await mem.get(`/api/orgs/${orgId}/periods/${periodId}/requests`)).body.counts;
+    assert.equal(mc.off.concat(mc.want).reduce((x, y) => x + y, 0), 0);
+    assert.ok(!JSON.stringify(cc).includes('이전공'));
     assert.deepEqual((await mem.get(`/api/orgs/${orgId}`)).body.periods.find(x => x.id === periodId).mine.wantDow, [1, 3]);
     assert.equal((await chief.post(`/api/orgs/${orgId}/people/limits`, { offDowMax: null, wantDowMax: null })).status, 200);
     // 이름 바꾸기는 연결된 구성원에도 반영, 다른 이름으로 연결 바꾸기

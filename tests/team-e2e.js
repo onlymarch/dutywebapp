@@ -149,6 +149,25 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const board = await mem.locator('#teamBody .tm-board').textContent();
     const memSees = await mem.evaluate(() => JSON.stringify(team.reqs.board) + (team.reqs.all ? 'ALL' : ''));
     log('T5 신청 창(안내·달력·메모)에서 한도 안 제출 → 제출 현황(날짜는 비공개)', /휴무 희망 1일까지/.test(guide) && dlgClosed && /✔ 이레지/.test(board) && /김치프/.test(board) && !/ALL|"off"/.test(memSees) && /최대 1일/.test(limMsg) && /1\/1/.test(cnt1) && mine && JSON.stringify(mine.off) === '[3]' && JSON.stringify(mine.want) === '[4,10]' && mine.note === '학회', JSON.stringify({ mine, limMsg, cnt1, board, guide }));
+    // T5g 날짜별 다른 사람 신청 인원: 치프가 3일 휴무·5일 당직 희망 → 구성원 달력에 마우스를 올리면 인원(이름 없음)
+    await chief.evaluate(() => api('PUT', tmPPath('/requests/me'), { off: [3], want: [5] }));
+    await tm(mem, 'reload'); await mem.waitForSelector('#tmOpenReq'); await tm(mem, 'open-req'); await mem.waitForSelector('#tmDlg[open] .tm-guide');
+    await mem.hover('#tmDlg .tm-day[data-d="3"]'); await mem.waitForTimeout(100);
+    const tip3 = await mem.evaluate(() => { const e = document.querySelector('#tmCtip'); return e && !e.classList.contains('hidden') ? e.textContent : ''; });
+    await mem.hover('#tmDlg .tm-day[data-d="5"]'); await mem.waitForTimeout(100); const tip5 = await mem.locator('#tmCtip').textContent();
+    await mem.hover('#tmDlg .tm-day[data-d="12"]'); await mem.waitForTimeout(100); const tip12 = await mem.locator('#tmCtip').textContent();
+    const sel3 = await mem.evaluate(() => team.pick.off.has(3));
+    // 휴대폰: 길게 누르면 인원이 보이고, 그 뒤의 클릭은 선택을 바꾸지 않음
+    await mem.mouse.move(0, 0); await mem.waitForTimeout(50);
+    const touch = type => mem.evaluate(type => { const e = document.querySelector('#tmDlg .tm-day[data-d="5"]'), r = e.getBoundingClientRect();
+      e.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: r.x + 5, clientY: r.y + 5 })); }, type);
+    await touch('pointerdown'); await mem.waitForTimeout(600);
+    const lp = await mem.evaluate(() => { const e = document.querySelector('#tmCtip'); return e.classList.contains('hidden') ? '' : e.textContent; });
+    await touch('pointerup'); await tm(mem, 'day', '[data-d="5"]'); const lpSel = await mem.evaluate(() => team.pick.off.has(5) || team.pick.want.has(5));
+    if (SHOTS) await mem.locator('#tmDlg').screenshot({ path: path.join(SHOTS, 'req-count-tip.png') });
+    await tm(mem, 'close-req'); await settle(mem);
+    log('T5h 휴대폰 길게 누르기 → 인원 표시 · 선택 안 바뀜', /당직 희망 1명/.test(lp) && !lpSel, JSON.stringify({ lp, lpSel }));
+    log('T5g 날짜에 마우스 → 다른 사람 신청 인원(이름 없음)', /휴무 희망 1명 · 당직 희망 0명/.test(tip3) && /휴무 희망 0명 · 당직 희망 1명/.test(tip5) && /아직 다른 사람 신청 없음/.test(tip12) && !/김치프/.test(tip3) && sel3, JSON.stringify({ tip3, tip5, tip12 }));
 
     // T6
     // 구성원 화면: 팀 카드만 보임(탭·하단 바·명단 없음). 치프는 탭으로 이동
@@ -180,7 +199,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     log('T5b 근무자 명단 끌어서 순서 바꾸기', JSON.stringify(after) === JSON.stringify([before[1], before[2], before[0], before[3]]), JSON.stringify({ before, after }));
     await chief.click('#tabs [data-tab="team"]');
     await tm(chief, 'reload'); await chief.waitForSelector('#teamBody [data-tm="check"]');
-    await tm(chief, 'check'); await settle(chief);
+    const leeId = await chief.evaluate(() => team.reqs.all.find(x => x.displayName === '이레지').memberId);   // 치프도 신청했으므로(T5g) 이레지 줄을 골라 누름
+    await tm(chief, 'check', `[data-id="${leeId}"]`); await settle(chief);
     const checked = await chief.evaluate(() => team.reqs.all.find(x => x.displayName === '이레지').request.checkedAt);
     await tm(chief, 'apply'); await answer(chief); await answer(chief);   // 반영 확인 → 없는 이름 추가
     await settle(chief);
