@@ -167,6 +167,41 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const v = await mem.get(`/api/orgs/${orgId}/periods/${periodId}/schedule`); assert.equal(v.body.version, 2); assert.equal(v.body.share, fakeShare(2027, 1));
     const o = await mem.get(`/api/orgs/${orgId}`); assert.equal(o.body.periods[0].status, 'published');
   });
+  await t.test('사전 공개: 구성원이 초안을 보고 의견·이의 없음을 남김', async () => {
+    const base = `/api/orgs/${orgId}/periods/${periodId}`;
+    assert.equal((await mem.post(base + '/comments', { body: '안녕' })).body.code, 'nopreview');
+    assert.equal((await mem.post(base + '/schedule', { share: fakeShare(2027, 1), preview: true })).status, 403);
+    const pv = await chief.post(base + '/schedule', { share: fakeShare(2027, 1), preview: true }); assert.equal(pv.body.preview, true);
+    const s = (await mem.get(base + '/schedule')).body;
+    assert.equal(s.version, 2); assert.equal(s.preview.version, pv.body.version); assert.equal(s.preview.share, fakeShare(2027, 1));
+    assert.equal((await mem.post(base + '/comments', { body: '' })).status, 400);
+    assert.equal((await mem.post(base + '/comments', { body: 'x', day: 40 })).status, 400);
+    const c1 = await mem.post(base + '/comments', { body: '12일 바꿀 수 있을까요?', day: 12 }); assert.equal(c1.status, 200);
+    const c2 = await mem.post(base + '/comments', { body: '개인 사정', private: true }); assert.equal(c2.status, 200);
+    assert.equal((await chief.post(base + '/comments', { body: '확인했습니다' })).status, 200);
+    const cm = (await chief.get(base + '/comments')).body;
+    assert.equal(cm.open, true); assert.equal(cm.comments.length, 3); assert.equal(cm.comments[0].day, 12); assert.equal(cm.comments[2].chief, true);
+    assert.equal((await mem.post(base + '/ack', {})).status, 200);
+    const mm = (await mem.get(base + '/comments')).body;
+    assert.equal(mm.acks.me, true); assert.equal(mm.acks.count, 1); assert.equal(mm.acks.names, undefined);
+    assert.deepEqual((await chief.get(base + '/comments')).body.acks.names.length, 1);
+    // 새 초안을 사전 공개하면 이의 없음은 다시 눌러야 함
+    await chief.post(base + '/schedule', { share: fakeShare(2027, 1), preview: true });
+    assert.equal((await mem.get(base + '/comments')).body.acks.me, false);
+    assert.equal((await chief.del(`${base}/comments/${c2.body.id}`)).status, 200);
+    const mine = (await mem.get(base + '/comments')).body.comments; assert.equal(mine.length, 2);
+    assert.equal((await mem.del(`${base}/comments/${mine[1].id}`)).status, 403);   // 치프 의견은 못 지움
+    // 확정하면 사전 공개는 끝나고 의견은 남음
+    await chief.post(base + '/schedule', { share: fakeShare(2027, 1), publish: true });
+    const after = (await mem.get(base + '/schedule')).body; assert.equal(after.preview, null); assert.equal(after.published, true);
+    const ac = (await mem.get(base + '/comments')).body; assert.equal(ac.open, false); assert.equal(ac.comments.length, 2);
+    assert.equal((await mem.post(base + '/comments', { body: '늦은 의견' })).body.code, 'nopreview');
+    // 사전 공개 끝내기
+    await chief.post(base + '/schedule', { share: fakeShare(2027, 1), preview: true });
+    assert.ok((await mem.get(base + '/schedule')).body.preview);
+    assert.equal((await chief.del(base + '/schedule/preview')).status, 200);
+    assert.equal((await mem.get(base + '/schedule')).body.preview, null);
+  });
   await t.test('마지막 치프 보호와 역할 변경', async () => {
     const o = await chief.get(`/api/orgs/${orgId}`), me = o.body.members.find(x => x.me);
     assert.equal((await chief.post(`/api/orgs/${orgId}/members/${me.id}`, { action: 'role', role: 'member' })).status, 400);

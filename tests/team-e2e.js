@@ -11,6 +11,7 @@
  *   T6 치프: 제출 현황·확인 표시 → 명단에 반영(없는 이름 추가) → 제외일·희망일 확인
  *   T5d 요일 신청 → 반영하면 제외요일·희망요일
  *   T6b 근무자 창·목록에 제출 메모, 유일한 치프는 [구성원으로] 없음
+ *   T7p 사전 공개 → 구성원 의견·이의 없음 → 치프 현황
  *   T7 치프: 생성 → 확정·공개 → 구성원: 확정 당직표 보기(공유 화면, 내 이름 강조), T7b 링크 복사
  *   T7d 신청 받는 달이 여러 개면 달마다 큰 버튼(중복 정보 없음)
  *   T8 다른 달 결과는 공개 거절 · 마감 뒤 구성원 제출 불가
@@ -251,6 +252,24 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await chief.waitForFunction(() => state.result && !document.querySelector('#btnGenerate').disabled, null, { timeout: 120000 });
     const genTab = await chief.evaluate(() => document.body.dataset.tab);
     await chief.click('#tabs [data-tab="team"]');
+    // T7p 사전 공개 → 구성원: 내 당직(초안)·초안 보기·의견(치프에게만)·이의 없음 → 치프: 의견·현황
+    await tm(chief, 'preview', '>> nth=0'); await answer(chief); await settle(chief);
+    await chief.waitForFunction(() => team.sched && team.sched.preview);
+    await tm(mem, 'reload'); await mem.waitForSelector('#tmPreview [data-tm="view-preview"]');
+    const pv1 = await mem.evaluate(() => ({ my: (document.querySelector('#tmPreview .tm-my-h') || {}).textContent || '', pub: !!document.querySelector('#teamBody [data-tm="view-sched"]') }));
+    await mem.fill('#tmCmt', '3일은 꼭 비워 주세요'); await mem.selectOption('#tmCmtDay', '3'); await tm(mem, 'cmt-add');
+    await mem.waitForFunction(() => document.querySelectorAll('#tmPreview .tm-cms li').length === 1);
+    await mem.fill('#tmCmt', '개인 사정 메모'); await mem.check('#tmCmtPriv'); await tm(mem, 'cmt-add');
+    await mem.waitForFunction(() => document.querySelectorAll('#tmPreview .tm-cms li').length === 2);
+    await tm(mem, 'ack'); await mem.waitForSelector('#tmPreview .tm-ack-on');
+    const pv2 = await mem.evaluate(() => ({ day: (document.querySelector('#tmPreview .tm-cm-day') || {}).textContent || '', priv: !!document.querySelector('#tmPreview .tm-cm-priv'), ack: team.cmts.acks }));
+    await chief.evaluate(async () => { await teamRefresh(); });
+    const pv3 = await chief.evaluate(() => ({ n: document.querySelectorAll('#tmPreview .tm-cms li').length, names: team.cmts.acks.names, next: (document.querySelector('#teamBody .tm-steps') || {}).textContent || '', priv: !!document.querySelector('#tmCmtPriv') }));
+    await tm(mem, 'view-preview'); await mem.waitForSelector('body.shared-mode', { timeout: 10000 });
+    const pvTitle = await mem.locator('#shTitle').innerText();
+    await mem.click('#shExit'); await mem.waitForSelector('#tmPreview');
+    log('T7p 사전 공개 → 구성원 의견(날짜·치프에게만)·이의 없음 → 치프 현황', /초안/.test(pv1.my) && !pv1.pub && /3일/.test(pv2.day) && pv2.priv && pv2.ack.me && pv2.ack.count === 1 && pv3.n === 2 && pv3.names.includes('이레지') && /사전 공개 중: 버전/.test(pv3.next) && !pv3.priv && /확정 전 초안/.test(pvTitle),
+      JSON.stringify({ pv1, pv2, pv3, pvTitle }));
     await tm(chief, 'publish'); if (await chief.locator('#askDialog[open]').count()) await answer(chief);
     if (await chief.locator('#askDialog[open]').count()) await answer(chief);
     await settle(chief);
@@ -261,7 +280,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await tm(mem, 'view-sched'); await mem.waitForSelector('body.shared-mode', { timeout: 10000 });
     const t7 = await mem.evaluate(() => ({ hl: state.shHl, name: state.shared.cfg.people[state.shHl] && state.shared.cfg.people[state.shHl].name, team: getComputedStyle(document.querySelector('#teamCard')).display }));
     const memDuty = await mem.evaluate(() => { const i = state.shHl, R = state.shared; return R.duty.map((d, k) => (k > 0 && (Array.isArray(d) ? d.includes(i) : d === i)) ? k : 0).filter(Boolean); });
-    log('T7 생성 → 확정·공개 → 구성원 보기(내 이름 강조, 휴무일 배정 없음)', sched && sched.published && sched.version === 1 && t7.name === '이레지' && t7.team === 'none' && !memDuty.includes(3), JSON.stringify({ t7, memDuty }));
+    log('T7 생성 → 확정·공개 → 구성원 보기(내 이름 강조, 휴무일 배정 없음)', sched && sched.published && sched.version === 2 && !sched.preview && !(await mem.locator('#tmPreview [data-tm="cmt-add"]').count()) && t7.name === '이레지' && t7.team === 'none' && !memDuty.includes(3), JSON.stringify({ t7, memDuty }));
     // T7b 공유받은 당직표 [🔗 링크 복사] → 주소의 #s=… 그대로, 공유 화면으로 다시 열림
     await mem.evaluate(() => { window.__cp = ''; navigator.clipboard.writeText = v => { window.__cp = v; return Promise.resolve(); }; });
     await mem.click('#shCopy'); await mem.waitForFunction(() => window.__cp, null, { timeout: 5000 });
@@ -298,7 +317,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
     // T9 영어
     await mem.selectOption('#langSelect', 'en'); await settle(mem);
-    const jaTxt = await mem.evaluate(() => document.querySelector('#teamCard').innerText + ' ' + [...document.querySelectorAll('#teamCard [title],#teamCard [placeholder],#btnTeam')].map(e => (e.title || '') + (e.placeholder || '') + e.textContent).join(' '));
+    const jaTxt = await mem.evaluate(() => (document.querySelectorAll('#teamCard .tm-cm-b').forEach(e => { e.style.display = 'none'; }), document.querySelector('#teamCard').innerText) + ' ' + [...document.querySelectorAll('#teamCard [title],#teamCard [placeholder],#btnTeam')].map(e => (e.title || '') + (e.placeholder || '') + e.textContent).join(' '));
     const hangul = (jaTxt.match(/[가-힣]+/g) || []).filter(w => !/이레지|테스트병원|내과|김치프|학회/.test(w));
     await mem.evaluate(() => { document.querySelector('#teamBody .tm-acct').open = true; });   // 소속 나가기는 [계정·기타] 안
     await tm(mem, 'leave'); await answer(mem);   // 구성원은 나갈 수 있음

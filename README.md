@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.40.3** (2026-12-20)
+Current version: **v1.41.0** (2026-12-21)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -120,6 +120,8 @@ A separate address for chiefs and members working together: **https://duty.onlym
    Members can watch a **member how-to video** (vertical, about 1.5 minutes, Korean) from the team login screen and the member screen: joining, requesting days and viewing the published schedule. On the member screen the header ? button opens it too.
 9. The chief marks requests as checked and presses **[Apply requests to roster]**: days off become unavailable dates and weekdays (never scheduled), wanted calls become preferred dates and weekdays (favored, not guaranteed), and level, weight and monthly max from the member list are applied.
 10. The chief runs the pre-check, generates and edits as usual, then presses **[Finalize and publish selected plan]**. Publishing again creates a new version.
+
+    Before finalizing, the chief can optionally press **[📢 Preview selected plan]** to show members a draft and collect feedback. Members see **[My calls (draft)]**, [View draft schedule], **[👍 No objection]** and a comment box. A comment can name a date, and personal matters can be sent with **[🔒 Show to chief only]** (other comments are visible to all group members; 50 per person per month, 500 characters each). The chief sees the comments and who has marked no objection, can reply, **preview a revised plan again** (no-objection marks reset for the new draft), or finalize. Finalizing ends the preview and keeps the comments. Comments can be deleted by their author or a chief, and leaving the group deletes that person's comments.
 11. Members see only the team card, built around the big request button; rarely used actions (joining another group, leaving, building a schedule yourself) are folded under [Account & more]. Chiefs see a **👉 Next step** line with a button (add names → open a month → send the invite link → wait for submissions → apply and generate → publish).
 12. Members open **[View final schedule]** — the shared view with their own name highlighted, plus printing and calendar (.ics) export.
 

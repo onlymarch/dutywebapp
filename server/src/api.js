@@ -359,6 +359,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     } else if (act === 'remove') {
       if (isLastChief) throw new HttpError(400, '마지막 치프는 내보낼 수 없습니다.');
       q('DELETE FROM requests WHERE user_id = ? AND period_id IN (SELECT id FROM periods WHERE org_id = ?)').run(t.user_id, org.id);
+      q('DELETE FROM schedule_comments WHERE user_id = ? AND period_id IN (SELECT id FROM periods WHERE org_id = ?)').run(t.user_id, org.id);
+      q('DELETE FROM schedule_acks WHERE user_id = ? AND period_id IN (SELECT id FROM periods WHERE org_id = ?)').run(t.user_id, org.id);
       q('DELETE FROM memberships WHERE id = ?').run(t.id);
     } else if (act === 'role') {
       const role = b.role === 'chief' ? 'chief' : 'member';
@@ -386,6 +388,8 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
       throw new HttpError(400, '유일한 치프는 나갈 수 없습니다. 다른 구성원을 치프로 지정하십시오.', 'last-chief');
     db.transaction(() => {
       q('DELETE FROM requests WHERE user_id = ? AND period_id IN (SELECT id FROM periods WHERE org_id = ?)').run(req.user.id, orgId);
+      q('DELETE FROM schedule_comments WHERE user_id = ? AND period_id IN (SELECT id FROM periods WHERE org_id = ?)').run(req.user.id, orgId);
+      q('DELETE FROM schedule_acks WHERE user_id = ? AND period_id IN (SELECT id FROM periods WHERE org_id = ?)').run(req.user.id, orgId);
       q('DELETE FROM memberships WHERE id = ?').run(m.id);
       if (m.role === 'chief' && !others) q('DELETE FROM orgs WHERE id = ?').run(orgId);
       else audit(req, 'member.leave', { orgId, data: { member: m.display_name } });
@@ -600,12 +604,20 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
   }));
 
   // ---------- 확정본 ----------
+  // 사전 공개본: 마지막 확정본보다 새 버전이면서 preview = 1 인 것(없으면 null)
+  const previewOf = p => {
+    const pub = q('SELECT MAX(version) v FROM schedules WHERE period_id = ? AND published = 1').get(p.id).v || 0;
+    return q('SELECT s.*, u.name author FROM schedules s LEFT JOIN users u ON u.id = s.created_by WHERE period_id = ? AND preview = 1 AND version > ? ORDER BY version DESC LIMIT 1').get(p.id, pub) || null;
+  };
   r.get('/orgs/:orgId/periods/:periodId/schedule', auth.requireConsent, h(req => {
     const { m, p } = periodFor(req);
     const row = m.role === 'chief'
       ? q('SELECT s.*, u.name author FROM schedules s LEFT JOIN users u ON u.id = s.created_by WHERE period_id = ? ORDER BY version DESC LIMIT 1').get(p.id)
       : q('SELECT s.*, u.name author FROM schedules s LEFT JOIN users u ON u.id = s.created_by WHERE period_id = ? AND published = 1 ORDER BY version DESC LIMIT 1').get(p.id);
-    return row ? { version: row.version, share: row.share, published: !!row.published, at: row.created_at, author: row.author || '' } : { version: 0 };
+    const pv = previewOf(p);
+    const out = row ? { version: row.version, share: row.share, published: !!row.published, at: row.created_at, author: row.author || '' } : { version: 0 };
+    out.preview = pv ? { version: pv.version, share: pv.share, at: pv.created_at, author: pv.author || '' } : null;
+    return out;
   }));
   r.post('/orgs/:orgId/periods/:periodId/schedule', auth.requireConsent, h(req => {
     const { org, p } = periodFor(req, { chief: true });
@@ -615,15 +627,78 @@ module.exports = function makeApi({ db, config, auth, audit, limiter }) {
     let f;
     try { f = Buffer.from(share, 'base64url').toString('utf8').split('~'); } catch { f = []; }
     if (!['1', '2'].includes(f[0]) || Number(f[1]) !== p.year || Number(f[2]) !== p.month) throw new HttpError(400, '{y}년 {m}월 당직표가 아닙니다.', 'month', { y: p.year, m: p.month });
-    const publish = !!(req.body && req.body.publish);
+    const publish = !!(req.body && req.body.publish), preview = !publish && !!(req.body && req.body.preview);
     const v = (q('SELECT MAX(version) v FROM schedules WHERE period_id = ?').get(p.id).v || 0) + 1;
     db.transaction(() => {
-      q('INSERT INTO schedules (period_id, version, share, published, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?)').run(p.id, v, share, publish ? 1 : 0, now(), req.user.id);
+      q('INSERT INTO schedules (period_id, version, share, published, preview, created_at, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)').run(p.id, v, share, publish ? 1 : 0, preview ? 1 : 0, now(), req.user.id);
       if (publish) q("UPDATE periods SET status = 'published' WHERE id = ?").run(p.id);
       q('DELETE FROM schedules WHERE period_id = ? AND version <= ? AND published = 0').run(p.id, v - 10); // 오래된 초안 정리
     })();
-    audit(req, publish ? 'schedule.publish' : 'schedule.draft', { orgId: org.id, data: { period: p.id, version: v } });
-    return { version: v, published: publish };
+    audit(req, publish ? 'schedule.publish' : preview ? 'schedule.preview' : 'schedule.draft', { orgId: org.id, data: { period: p.id, version: v } });
+    return { version: v, published: publish, preview };
+  }));
+  // 치프: 사전 공개 끝내기(구성원 화면에서 초안을 내림. 의견은 남음)
+  r.delete('/orgs/:orgId/periods/:periodId/schedule/preview', auth.requireConsent, h(req => {
+    const { org, p } = periodFor(req, { chief: true });
+    q('UPDATE schedules SET preview = 0 WHERE period_id = ? AND published = 0').run(p.id);
+    audit(req, 'schedule.unpreview', { orgId: org.id, data: { period: p.id } });
+    return { ok: true };
+  }));
+
+  // ---------- 사전 공개 의견 ----------
+  // 공개 의견은 소속 구성원 모두가, 비공개(치프에게만) 의견은 쓴 사람과 치프만 봅니다.
+  const COMMENT_MAX = 500, COMMENTS_PER_USER = 50;
+  r.get('/orgs/:orgId/periods/:periodId/comments', auth.requireConsent, h(req => {
+    const { org, m, p } = periodFor(req), chief = m.role === 'chief', pv = previewOf(p);
+    const list = q(`SELECT c.*, COALESCE(mm.person_name, mm.display_name, u.name) name, mm.role FROM schedule_comments c
+                    LEFT JOIN users u ON u.id = c.user_id
+                    LEFT JOIN memberships mm ON mm.user_id = c.user_id AND mm.org_id = ?
+                    WHERE c.period_id = ? AND (c.private = 0 OR c.user_id = ? OR ?) ORDER BY c.id`).all(org.id, p.id, req.user.id, chief ? 1 : 0)
+      .map(x => ({ id: x.id, name: x.name || '', chief: x.role === 'chief', mine: x.user_id === req.user.id, version: x.version, day: x.day, body: x.body, private: !!x.private, at: x.created_at }));
+    const out = { comments: list, open: !!pv, version: pv ? pv.version : 0 };
+    if (pv) {
+      const acks = q(`SELECT COALESCE(mm.person_name, mm.display_name) name, a.user_id FROM schedule_acks a
+                      JOIN memberships mm ON mm.user_id = a.user_id AND mm.org_id = ? AND mm.status = 'active'
+                      WHERE a.period_id = ? AND a.version = ?`).all(org.id, p.id, pv.version);
+      const total = q("SELECT COUNT(*) n FROM memberships WHERE org_id = ? AND status = 'active' AND role != 'chief'").get(org.id).n;
+      out.acks = { count: acks.length, total, me: acks.some(a => a.user_id === req.user.id) };
+      if (chief) out.acks.names = acks.map(a => a.name);
+    }
+    return out;
+  }));
+  r.post('/orgs/:orgId/periods/:periodId/comments', auth.requireConsent, h(req => {
+    const { org, p } = periodFor(req), pv = previewOf(p), b = req.body || {};
+    if (!pv) throw new HttpError(400, '사전 공개 중인 당직표가 없어 의견을 남길 수 없습니다.', 'nopreview');
+    const body = cleanText(b.body, COMMENT_MAX);
+    if (!body) throw new HttpError(400, '의견 내용을 입력하십시오.');
+    let day = null;
+    if (b.day != null && b.day !== '') {
+      day = Number(b.day);
+      if (!Number.isInteger(day) || day < 1 || day > daysInMonth(p.year, p.month)) throw new HttpError(400, '날짜가 올바르지 않습니다.');
+    }
+    if (q('SELECT COUNT(*) n FROM schedule_comments WHERE period_id = ? AND user_id = ?').get(p.id, req.user.id).n >= COMMENTS_PER_USER)
+      throw new HttpError(400, '한 달에 남길 수 있는 의견은 {n}개까지입니다.', 'commentmax', { n: COMMENTS_PER_USER });
+    const id = q('INSERT INTO schedule_comments (period_id, user_id, version, day, body, private, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+      .run(p.id, req.user.id, pv.version, day, body, b.private ? 1 : 0, now()).lastInsertRowid;
+    audit(req, 'comment.add', { orgId: org.id, data: { period: p.id, version: pv.version, private: !!b.private } });
+    return { id };
+  }));
+  r.delete('/orgs/:orgId/periods/:periodId/comments/:commentId', auth.requireConsent, h(req => {
+    const { m, p } = periodFor(req);
+    const c = q('SELECT * FROM schedule_comments WHERE id = ? AND period_id = ?').get(intParam(req.params.commentId), p.id);
+    if (!c) throw new HttpError(404, '의견을 찾을 수 없습니다.');
+    if (c.user_id !== req.user.id && m.role !== 'chief') throw new HttpError(403, '내가 쓴 의견만 지울 수 있습니다.');
+    q('DELETE FROM schedule_comments WHERE id = ?').run(c.id);
+    return { ok: true };
+  }));
+  // 구성원: 사전 공개본에 '이의 없음' 표시(ok: false 면 취소)
+  r.post('/orgs/:orgId/periods/:periodId/ack', auth.requireConsent, h(req => {
+    const { p } = periodFor(req), pv = previewOf(p);
+    if (!pv) throw new HttpError(400, '사전 공개 중인 당직표가 없습니다.', 'nopreview');
+    if (req.body && req.body.ok === false) q('DELETE FROM schedule_acks WHERE period_id = ? AND user_id = ?').run(p.id, req.user.id);
+    else q(`INSERT INTO schedule_acks (period_id, user_id, version, at) VALUES (?, ?, ?, ?)
+            ON CONFLICT(period_id, user_id) DO UPDATE SET version = excluded.version, at = excluded.at`).run(p.id, req.user.id, pv.version, now());
+    return { ok: true };
   }));
 
   // 치프: 활동 기록 (최근 100건)

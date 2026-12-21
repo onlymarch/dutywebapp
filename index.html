@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.40.3",
+  "softwareVersion": "1.41.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -786,6 +786,21 @@ body.member-home .badges,body.member-home #btnTeam{display:none!important}
 .tm-acct{margin-top:12px}
 .tm-acct>summary{cursor:pointer;color:var(--sub)}
 body.shared-mode #teamCard{display:none}
+.tm-pv{border:2px solid #7c3aed;background:#f7f3ff;border-radius:12px;padding:10px 14px;margin:10px 0}
+.tm-pv-h{font-weight:800;font-size:16px;margin-bottom:4px}
+.tm-pv-tag{display:inline-block;font-size:12px;font-weight:600;color:#6d28d9;background:#ede4ff;border-radius:999px;padding:1px 8px;vertical-align:middle}
+.tm-ack-on{color:var(--good,#15803d);font-weight:700}
+.tm-cms{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}
+.tm-cms li{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 44px 6px 10px}
+.tm-cms li.chief{border-color:#c4b5fd} .tm-cms li.mine{background:#fbfaff}
+.tm-cm-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px}
+.tm-cms li .tm-mini{position:absolute;top:4px;right:4px;min-height:32px!important;min-width:32px;padding:0 6px;border:none;background:transparent;color:var(--sub)}
+.tm-cm-day{font-weight:700;color:var(--accent)} .tm-cm-priv{font-size:12px;color:var(--sub)}
+.tm-cm-b{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;margin-top:2px}
+.tm-cmform textarea{width:100%;min-height:60px;box-sizing:border-box}
+.tm-cmform select{width:auto;max-width:100%}
+.tm-chk{display:inline-flex;align-items:center;gap:4px;font-size:14px}
+.tm-my.draft{border-style:dashed;border-color:#7c3aed;background:#fff}
 .tm-my{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--accent-weak)}
 .tm-my-h{font-weight:800;font-size:16px;margin-bottom:8px}
 .tm-my-d{display:flex;flex-wrap:wrap;gap:6px}
@@ -2816,6 +2831,51 @@ en: {
   "선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.": "The selected plan is for {a}. Generate a schedule for {b}.",
   "{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.": "Finalize the {ym} schedule ({plan}) and publish it to group members? Publishing again replaces it with a new version.",
   "확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.": "Finalized and published. Members can see it with [View final schedule].",
+  "{ym} 내 당직 {n}회 (초안)": "My calls in {ym}: {n} (draft)",
+  "{ym} 당직표 사전 공개 중": "{ym} schedule — preview for comments",
+  "확정 전 초안 · 버전 {v}": "Draft, not final · version {v}",
+  "확정 전 초안입니다. 확인하고 바꿀 점이 있으면 의견을 남기고, 괜찮으면 [이의 없음]을 누르십시오.": "This is a draft, not final. Leave a comment if something should change, or tap [No objection] if it looks fine.",
+  "초안 당직표 보기": "View draft schedule",
+  "이의 없음 표시함": "No objection sent",
+  "이의 없음": "No objection",
+  "이의 없음 {a}/{b}명": "No objection {a}/{b}",
+  "사전 공개 의견": "Preview comments",
+  "의견 {n}건": "{n} comments",
+  "치프에게만": "Chief only",
+  "이전 초안": "earlier draft",
+  "의견 지우기": "Delete comment",
+  "아직 의견이 없습니다.": "No comments yet.",
+  "날짜 선택 안 함": "No date",
+  "의견 남기기": "Add comment",
+  "예: 12일은 바꿀 수 없습니다. 다른 날을 알려 주십시오.": "e.g. The 12th can't change. Please suggest another day.",
+  "예: 12일 학회라 14일과 바꾸고 싶습니다.": "e.g. I have a conference on the 12th — could I swap with the 14th?",
+  "관련 날짜": "Related date",
+  "치프에게만 보이기": "Show to chief only",
+  "치프 의견은 모든 구성원이 봅니다.": "All members can see the chief's comments.",
+  "의견은 소속 구성원 모두가 봅니다. 개인 사정은 [치프에게만 보이기]를 고르십시오.": "All group members can see comments. For personal matters, choose [Show to chief only].",
+  "사전 공개 중입니다(의견 {c}건 · 이의 없음 {a}/{b}명). 의견을 반영해 고친 안을 다시 사전 공개하거나 [선택한 안을 확정·공개]를 누르십시오.": "In preview ({c} comments · no objection {a}/{b}). Preview a revised plan again, or tap [Finalize & publish selected plan].",
+  "다시 사전 공개": "Preview again",
+  "만든 당직표를 확인하고, [사전 공개]로 구성원 의견을 먼저 받거나 바로 [선택한 안을 확정·공개]를 누르십시오.": "Check the schedule, then either [Preview] it to collect members' comments first or tap [Finalize & publish selected plan].",
+  "선택한 안을 사전 공개": "Preview selected plan",
+  "사전 공개 중: 버전 {v}": "In preview: version {v}",
+  "(선택) 확정 전에 구성원에게 초안을 보여 주고 의견과 [이의 없음]을 받습니다.": "(Optional) Show members a draft before finalizing and collect comments and [No objection].",
+  "사전 공개 끝내기": "End preview",
+  "{ym} 당직표({plan})를 확정 전 초안으로 구성원에게 사전 공개합니다. 구성원은 초안을 보고 의견을 남기거나 [이의 없음]을 누를 수 있습니다. 다시 사전 공개하면 새 초안으로 바뀝니다.": "Show the {ym} schedule ({plan}) to members as a draft? They can comment or tap [No objection]. Previewing again replaces the draft.",
+  "사전 공개": "Preview",
+  "사전 공개했습니다. 구성원 의견은 [👥 팀] 화면에서 볼 수 있습니다.": "Draft shared. Members' comments appear in the [👥 Team] panel.",
+  "의견 내용을 입력하십시오.": "Enter a comment.",
+  "의견을 남겼습니다.": "Comment added.",
+  "사전 공개를 끝냅니다. 구성원 화면에서 초안이 내려가고, 남긴 의견은 그대로 남습니다.": "End the preview? Members will no longer see the draft; comments are kept.",
+  "사전 공개를 끝냈습니다.": "Preview ended.",
+  "이 의견을 지웁니다.": "Delete this comment?",
+  "이의 없음을 표시했습니다.": "Marked no objection.",
+  "확정 전 초안": "Draft (not final)",
+  "사전 공개 중인 당직표가 없어 의견을 남길 수 없습니다.": "There is no draft in preview, so comments are closed.",
+  "날짜가 올바르지 않습니다.": "Invalid date.",
+  "한 달에 남길 수 있는 의견은 {n}개까지입니다.": "You can leave up to {n} comments per month.",
+  "의견을 찾을 수 없습니다.": "Comment not found.",
+  "내가 쓴 의견만 지울 수 있습니다.": "You can delete only your own comments.",
+  "사전 공개 중인 당직표가 없습니다.": "There is no draft in preview.",
   "치프에게 받은 초대 코드(영문 2자+숫자 2자, 예: AB12) 또는 링크를 입력하십시오.": "Enter the invite code from your chief (2 letters + 2 digits, e.g. AB12) or the link.",
   "이미 '{org}'의 구성원입니다.": "You are already a member of '{org}'.",
   "다음": "Next",
@@ -3132,8 +3192,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.40.3', APP_BUILD = '2026-12-20';
+const APP_VERSION = '1.41.0', APP_BUILD = '2026-12-21';
 const CHANGELOG = [
+  '1.41.0 팀 모드: 확정 전 사전 공개 — 치프가 초안을 구성원에게 보여 주고, 구성원은 내 당직(초안)·초안 당직표를 보고 의견(날짜 지정, 치프에게만 가능)과 [이의 없음]을 남김. 치프는 의견·이의 없음 현황을 보고 다시 사전 공개하거나 확정',
   '1.40.3 구성원 사용법 영상: 소속 찾아 가입(이름 일부 입력 → 선택 → 치프 승인) 장면 추가, 약 1분 30초',
   '1.40.2 팀 모드 휴대폰: 큰 신청 버튼 제목이 낱말 중간에서 줄바꿈되지 않게(좁으면 글자 조금 작게), 제출 요약은 항목별로 함께 줄바꿈',
   '1.40.1 팀 모드: 큰 신청 버튼을 같은 너비 칸에 배치(마지막 줄 버튼도 위 줄과 같은 크기)',
@@ -6257,7 +6318,7 @@ $('#shareSave').addEventListener('click', () => {
 function renderShared(){
   const R = state.shared; if (!R) return;
   const P = R.cfg.people, hl = state.shHl;
-  $('#shTitle').textContent = t('{ym} 당직', { ym: fmtYM(R.cfg.year, R.cfg.month) }) + ' · ' + planLabel(R.rank);
+  $('#shTitle').textContent = t('{ym} 당직', { ym: fmtYM(R.cfg.year, R.cfg.month) }) + ' · ' + (state.shDraft ? t('확정 전 초안') : planLabel(R.rank));
   $('#shMeta').textContent = t('DFI {v}점 ({g})', { v: R.dfi.total.toFixed(1), g: R.dfi.grade }) + ' · ' + t('생성 {time}', { time: fmtDateTime(R.at) });
   let h = dowNames().map((d, i) => `<div class="hd ${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${d}</div>`).join('') + '<div class="cell empty"></div>'.repeat(R.cal.days[1].dow);
   for (let d = 1; d <= R.cal.N; d++){
@@ -6450,10 +6511,10 @@ async function teamLoadOrg(){
   await teamLoadPeriod();
 }
 async function teamLoadPeriod(){
-  team.reqs = null; team.sched = null; team.pick = null;
+  team.reqs = null; team.sched = null; team.pick = null; team.cmts = null;
   const p = curPeriod(); if (!p) return;
   const base = `/orgs/${team.orgId}/periods/${p.id}`;
-  [team.reqs, team.sched] = await Promise.all([api('GET', base + '/requests'), api('GET', base + '/schedule')]);
+  [team.reqs, team.sched, team.cmts] = await Promise.all([api('GET', base + '/requests'), api('GET', base + '/schedule'), api('GET', base + '/comments')]);
   const m = team.reqs.mine;
   team.pick = { off: new Set(m ? m.off : []), want: new Set(m ? m.want : []), offDow: new Set(m ? m.offDow || [] : []), wantDow: new Set(m ? m.wantDow || [] : []), note: m ? m.note : '', dirty: false };
 }
@@ -6478,14 +6539,14 @@ function renderTeam(){
 }
 function teamIsChief(me){ return (me.orgs || []).some(o => o.role === 'chief' && o.status !== 'pending'); }
 /** 확정 당직표에서 내 근무일만 뽑아 보여 줍니다(이름이 명단 이름과 같을 때). */
-function teamMyDutyHTML(S){
+function teamMyDutyHTML(S, draft){
   const R = S && S.share ? decodeShare(S.share) : null; if (!R) return '';
   const nm = (team.org.me.personName || team.org.me.displayName || '').trim(), k = R.cfg.people.findIndex(x => x.name === nm);
   if (k < 0) return '';
   const D = dowNames(), ds = [], as = [];
   for (let d = 1; d <= R.cal.N; d++){ if (R.duty[d].includes(k)) ds.push(d); if (R.assist[d].includes(k)) as.push(d); }
   const day = d => `<span class="tm-my-day ${dayClass(R.cal.days[d])}"><b>${d}</b><small>${esc(D[R.cal.days[d].dow])}</small></span>`;
-  return `<div class="tm-my"><div class="tm-my-h">${esc(t('{ym} 내 당직 {n}회', { ym: fmtYM(R.cfg.year, R.cfg.month), n: ds.length }))}</div>
+  return `<div class="tm-my ${draft ? 'draft' : ''}"><div class="tm-my-h">${esc(t(draft ? '{ym} 내 당직 {n}회 (초안)' : '{ym} 내 당직 {n}회', { ym: fmtYM(R.cfg.year, R.cfg.month), n: ds.length }))}</div>
     <div class="tm-my-d">${ds.length ? ds.map(day).join('') : `<span class="muted">${esc(t('이번 달에는 배정된 당직이 없습니다.'))}</span>`}</div>
     ${as.length ? `<div class="muted">${esc(t('백업 {days} ({n}회)', { days: dayList(fmtDays(as)), n: as.length }))}</div>` : ''}</div>`;
 }
@@ -6579,6 +6640,7 @@ function teamPeriodHTML(p, chief){
   const S = team.sched || {}, R = team.reqs;
   let h = `<div class="tm-period">`;
   if (p.note) h += `<div class="muted">${esc(p.note)}</div>`;
+  h += teamPreviewHTML(p, chief);
   if (S.version && (S.published || !chief)) h += teamMyDutyHTML(S) + `<div class="row tm-pub"><button type="button" class="primary" data-tm="view-sched">📅 ${esc(t('확정 당직표 보기'))}</button><span class="muted">${esc(t('버전 {v} · {time}', { v: S.version, time: fmtDateTime(new Date(S.at)) }))}</span></div>`;
   // 마감된 달은 여기서 내 신청 보기(신청 중인 달은 위의 큰 버튼)
   if (!p.editable && !p.notYet && p.mine){ const days = a => a.length ? fmtDays(a) : '-';
@@ -6589,6 +6651,41 @@ function teamPeriodHTML(p, chief){
     <div class="tm-board">${B.map(x => `<span class="${x.done ? 'done' : ''} ${x.me ? 'me' : ''}">${x.done ? '✔ ' : ''}${esc(x.name)}</span>`).join('')}</div>`;
   h += `</div>`;
   if (chief) h += teamChiefPeriodHTML(p);
+  return h + `</div>`;
+}
+/** 사전 공개: 확정 전 초안 보기 · 이의 없음 · 의견 (치프와 구성원 모두) */
+function teamPreviewHTML(p, chief){
+  const S = team.sched || {}, C = team.cmts || { comments: [] }, pv = S.preview, cs = C.comments || [], A = C.acks;
+  if (!pv && !cs.length) return '';
+  const N = new Date(p.year, p.month, 0).getDate(), D = dowNames(), first = new Date(p.year, p.month - 1, 1).getDay();
+  let h = `<div class="tm-pv" id="tmPreview">`;
+  if (pv){
+    h += `<div class="tm-pv-h">📢 ${esc(t('{ym} 당직표 사전 공개 중', { ym: tPeriod(p) }))} <span class="tm-pv-tag">${esc(t('확정 전 초안 · 버전 {v}', { v: pv.version }))}</span></div>`;
+    if (!chief) h += `<p class="muted">${esc(t('확정 전 초안입니다. 확인하고 바꿀 점이 있으면 의견을 남기고, 괜찮으면 [이의 없음]을 누르십시오.'))}</p>` + teamMyDutyHTML(pv, true);
+    h += `<div class="row"><button type="button" class="primary" data-tm="view-preview">📅 ${esc(t('초안 당직표 보기'))}</button>`;
+    if (!chief && A) h += A.me ? `<span class="tm-ack-on">✔ ${esc(t('이의 없음 표시함'))}</span><button type="button" class="tm-mini" data-tm="ack" data-ok="0">${esc(t('취소'))}</button>`
+                               : `<button type="button" data-tm="ack" data-ok="1">👍 ${esc(t('이의 없음'))}</button>`;
+    if (A) h += `<span class="muted">${esc(t('이의 없음 {a}/{b}명', { a: A.count, b: A.total }))}</span>`;
+    h += `</div>`;
+    if (chief && A && A.names && A.names.length) h += `<div class="tm-board">${A.names.map(n => `<span class="done">✔ ${esc(n)}</span>`).join('')}</div>`;
+  } else h += `<div class="tm-pv-h">💬 ${esc(t('사전 공개 의견'))}</div>`;
+  h += `<div class="tm-sub">${esc(t('의견 {n}건', { n: cs.length }))}</div>`;
+  if (cs.length) h += `<ul class="tm-cms">` + cs.map(c => `<li class="${c.mine ? 'mine' : ''} ${c.chief ? 'chief' : ''}">
+      <div class="tm-cm-h"><b>${esc(c.name)}</b>${c.chief ? ` <span class="tm-pv-tag">${esc(t('치프'))}</span>` : ''}${c.day ? ` <span class="tm-cm-day">${esc(t('{d}일', { d: c.day }))}(${esc(D[(first + c.day - 1) % 7])})</span>` : ''}${c.private ? ` <span class="tm-cm-priv">🔒 ${esc(t('치프에게만'))}</span>` : ''}
+        <span class="muted">${esc(fmtShortDT(new Date(c.at)))}${pv && c.version !== pv.version ? ' · ' + esc(t('이전 초안')) : ''}</span>
+        ${c.mine || chief ? `<button type="button" class="tm-mini" data-tm="cmt-del" data-id="${c.id}" aria-label="${esc(t('의견 지우기'))}">✕</button>` : ''}</div>
+      <div class="tm-cm-b">${esc(c.body)}</div></li>`).join('') + `</ul>`;
+  else if (pv) h += `<p class="muted">${esc(t('아직 의견이 없습니다.'))}</p>`;
+  if (pv){
+    let opt = `<option value="">${esc(t('날짜 선택 안 함'))}</option>`;
+    for (let d = 1; d <= N; d++) opt += `<option value="${d}">${esc(t('{d}일', { d }))} (${esc(D[(first + d - 1) % 7])})</option>`;
+    h += `<div class="tm-cmform"><label class="tm-sub" for="tmCmt" style="display:block">${esc(t('의견 남기기'))}</label>
+      <textarea id="tmCmt" maxlength="500" placeholder="${esc(chief ? t('예: 12일은 바꿀 수 없습니다. 다른 날을 알려 주십시오.') : t('예: 12일 학회라 14일과 바꾸고 싶습니다.'))}"></textarea>
+      <div class="row"><select id="tmCmtDay" aria-label="${esc(t('관련 날짜'))}">${opt}</select>
+        ${chief ? '' : `<label class="tm-chk"><input type="checkbox" id="tmCmtPriv"> 🔒 ${esc(t('치프에게만 보이기'))}</label>`}
+        <button type="button" class="primary" data-tm="cmt-add">${esc(t('의견 남기기'))}</button></div>
+      <div class="muted">${esc(chief ? t('치프 의견은 모든 구성원이 봅니다.') : t('의견은 소속 구성원 모두가 봅니다. 개인 사정은 [치프에게만 보이기]를 고르십시오.'))}</div></div>`;
+  }
   return h + `</div>`;
 }
 /** 신청 창: 안내 → 휴무/당직 고르기 → 달력 → 메모 → 제출 */
@@ -6691,7 +6788,10 @@ function teamChiefNextHTML(p){
   else if (joined < ppl.length && p && p.editable){ msg = t('아직 {n}명이 가입하지 않았습니다. 초대 링크를 단톡방 등에 보내십시오.', { n: ppl.length - joined }); btn = b('copy-invite', '🔗 ' + t('초대 링크 복사')) + b('invite-qr', '📱 ' + t('QR코드'), ''); }
   else if (p && p.editable && done < all.length){ msg = t('제출 {a}/{b}명입니다. 모두 내면 [신청 마감]을 누르십시오.', { a: done, b: all.length }); }
   else if (p && !S.version){ msg = t('[신청을 명단에 반영]을 누른 뒤 [③ 당직표]에서 당직표를 만드십시오.'); btn = b('apply', t('신청을 명단에 반영')); }
-  else if (p && !S.published){ msg = t('만든 당직표를 확인하고 [선택한 안을 확정·공개]를 누르십시오.'); btn = b('publish', t('선택한 안을 확정·공개')); }
+  else if (p && S.preview){ const C = team.cmts || {}, A = C.acks || { count: 0, total: 0 };
+    msg = t('사전 공개 중입니다(의견 {c}건 · 이의 없음 {a}/{b}명). 의견을 반영해 고친 안을 다시 사전 공개하거나 [선택한 안을 확정·공개]를 누르십시오.', { c: (C.comments || []).length, a: A.count, b: A.total });
+    btn = b('publish', t('선택한 안을 확정·공개')) + b('preview', '📢 ' + t('다시 사전 공개'), ''); }
+  else if (p && !S.published){ msg = t('만든 당직표를 확인하고, [사전 공개]로 구성원 의견을 먼저 받거나 바로 [선택한 안을 확정·공개]를 누르십시오.'); btn = b('preview', '📢 ' + t('선택한 안을 사전 공개'), '') + b('publish', t('선택한 안을 확정·공개')); }
   else if (p){ msg = t('확정·공개했습니다. 구성원이 자기 화면에서 확정 당직표를 볼 수 있습니다.'); }
   return msg ? `<div class="tm-next"><b>👉 ${esc(t('다음 할 일'))}</b> <span>${esc(msg)}</span>${btn ? `<div class="row">${btn}</div>` : ''}</div>` : '';
 }
@@ -6712,6 +6812,8 @@ function teamChiefPeriodHTML(p){
       <button type="button" class="tm-mini danger" data-tm="del-period">${esc(t('이 달 삭제'))}</button></div>
     <ol class="tm-steps"><li><button type="button" class="primary" data-tm="apply">${esc(t('신청을 명단에 반영'))}</button> <span class="muted">${esc(t('대상 연월을 맞추고, 명단 이름이 같은 사람의 제외일·희망일을 신청 내용으로 바꿉니다.'))}</span></li>
       <li><button type="button" data-tm="goto-sched">③ ${esc(t('당직표 만들러 가기'))}</button> <span class="muted">${esc(t('사전 점검을 보고 [당직표 생성]을 누릅니다. 3개 안 중 하나를 고르고 필요하면 손으로 바꿉니다.'))}</span></li>
+      <li><button type="button" data-tm="preview">📢 ${esc(t('선택한 안을 사전 공개'))}</button> <span class="muted">${esc(S.preview ? t('사전 공개 중: 버전 {v}', { v: S.preview.version }) : t('(선택) 확정 전에 구성원에게 초안을 보여 주고 의견과 [이의 없음]을 받습니다.'))}</span>
+        ${S.preview ? `<button type="button" class="tm-mini" data-tm="unpreview">${esc(t('사전 공개 끝내기'))}</button>` : ''}</li>
       <li><button type="button" class="primary" data-tm="publish">${esc(t('선택한 안을 확정·공개'))}</button>
         <span class="muted">${S.version ? esc(S.published ? t('현재 공개: 버전 {v} ({who})', { v: S.version, who: S.author }) : t('공개 전 초안 버전 {v}', { v: S.version })) : esc(t('아직 공개하지 않았습니다.'))}</span></li></ol></div>`;
   return h;
@@ -6886,19 +6988,36 @@ async function teamApply(){
   toast(t('{n}명의 신청을 명단에 반영했습니다. 사전 점검을 확인하고 당직표를 생성하십시오.', { n }));
   paneOf('#rosterCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-async function teamPublish(){
+async function teamPublish(preview){
   const p = curPeriod(), R = state.result;
   if (!p) return;
   if (!R){ toast(t('먼저 당직표를 생성하십시오.')); return; }
   if (R.cfg.year !== p.year || R.cfg.month !== p.month){ toast(t('선택한 안은 {a} 당직표입니다. {b} 당직표를 생성하십시오.', { a: fmtYM(R.cfg.year, R.cfg.month), b: tPeriod(p) })); return; }
   if (!(await confirmIfStale('save'))) return;
+  if (preview){
+    if (!(await ask(t('{ym} 당직표({plan})를 확정 전 초안으로 구성원에게 사전 공개합니다. 구성원은 초안을 보고 의견을 남기거나 [이의 없음]을 누를 수 있습니다. 다시 사전 공개하면 새 초안으로 바뀝니다.', { ym: tPeriod(p), plan: planLabel(R.rank || 1) }), { yes: t('사전 공개') }))) return;
+    const ok = await teamDo(() => api('POST', tmPPath('/schedule'), { share: encodeShare(R), preview: true }), t('사전 공개했습니다. 구성원 의견은 [👥 팀] 화면에서 볼 수 있습니다.'));
+    if (ok) await teamRefresh();
+    return;
+  }
   if (!(await ask(t('{ym} 당직표({plan})를 확정해 소속 구성원에게 공개합니다. 다시 공개하면 새 버전으로 바뀝니다.', { ym: tPeriod(p), plan: planLabel(R.rank || 1) }), { yes: t('확정·공개') }))) return;
   const ok = await teamDo(() => api('POST', tmPPath('/schedule'), { share: encodeShare(R), publish: true }), t('확정·공개했습니다. 구성원이 [확정 당직표 보기]로 볼 수 있습니다.'));
   if (ok) await teamRefresh();
 }
-function teamViewSched(){
-  const S = team.sched; if (!S || !S.share) return;
+async function teamReloadComments(){
+  const r = await teamDo(() => api('GET', tmPPath('/comments'))); if (r){ team.cmts = r; renderTeam(); }
+}
+async function teamAddComment(){
+  const el = $('#tmCmt'), body = el ? el.value.trim() : '';
+  if (!body){ toast(t('의견 내용을 입력하십시오.')); if (el) el.focus(); return; }
+  const day = $('#tmCmtDay') ? $('#tmCmtDay').value : '', priv = !!($('#tmCmtPriv') && $('#tmCmtPriv').checked);
+  const ok = await teamDo(() => api('POST', tmPPath('/comments'), { body, day: day || null, private: priv }), t('의견을 남겼습니다.'));
+  if (ok) await teamReloadComments();
+}
+function teamViewSched(draft){
+  const S = draft ? (team.sched || {}).preview : team.sched; if (!S || !S.share) return;
   const o = curOrg(); if (o) sessionStorage.setItem('dfiDuty:teamHl', (team.org.me.personName || team.org.me.displayName || '').trim());
+  if (draft) sessionStorage.setItem('dfiDuty:teamDraft', '1');
   location.hash = '#s=' + S.share;   // 공유 화면(보기 전용)으로 열림. [닫고 앱 사용하기]로 돌아옴
 }
 /** 초대 코드 보이기: 지금은 4자(AB12) 그대로. 예전 6자는 'ABC-234'처럼 3자씩(입력할 때 '-'는 있어도 없어도 됨) */
@@ -7031,6 +7150,18 @@ const TEAM_ACTIONS = {
   apply: () => teamApply(),
   'goto-sched': () => setTab('sched'),
   publish: () => teamPublish(),
+  preview: () => teamPublish(true),
+  unpreview: async () => {
+    if (!(await ask(t('사전 공개를 끝냅니다. 구성원 화면에서 초안이 내려가고, 남긴 의견은 그대로 남습니다.'), { yes: t('사전 공개 끝내기') }))) return;
+    if (await teamDo(() => api('DELETE', tmPPath('/schedule/preview')), t('사전 공개를 끝냈습니다.'))) await teamRefresh();
+  },
+  'view-preview': () => teamViewSched(true),
+  'cmt-add': () => teamAddComment(),
+  'cmt-del': async b => {
+    if (!(await ask(t('이 의견을 지웁니다.'), { yes: t('지우기') }))) return;
+    if (await teamDo(() => api('DELETE', tmPPath('/comments/' + b.dataset.id)))) await teamReloadComments();
+  },
+  ack: async b => { if (await teamDo(() => api('POST', tmPPath('/ack'), { ok: b.dataset.ok === '1' }), b.dataset.ok === '1' ? t('이의 없음을 표시했습니다.') : '')) await teamReloadComments(); },
   // 단톡방에 그대로 붙여 넣을 수 있게 링크와 코드를 함께 복사
   // 단톡방에 그대로 붙여 넣을 수 있게 링크·코드·기한을 함께 복사. 기한이 지났으면 새 코드를 먼저 만듦
   'copy-invite': async () => {
@@ -7473,6 +7604,7 @@ $('#cal').addEventListener('click', e => {
       document.body.classList.add('shared-mode');
       if (TEAM){   // 팀에서 [확정 당직표 보기]로 열었으면 내 이름을 강조
         const hl = sessionStorage.getItem('dfiDuty:teamHl'); sessionStorage.removeItem('dfiDuty:teamHl');
+        state.shDraft = sessionStorage.getItem('dfiDuty:teamDraft') === '1'; sessionStorage.removeItem('dfiDuty:teamDraft');
         if (hl) state.shHl = S.cfg.people.findIndex(p => p.name.trim() === hl);
       }
       renderShared(); return;
