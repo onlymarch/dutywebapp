@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.41.0",
+  "softwareVersion": "1.42.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -232,7 +232,9 @@
 
 /* ---------- 1. 디자인 토큰·기본 요소 ---------- */
 :root{
-  --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --sub:#5b6474; --line:#dfe3ea;
+  --bg:#f2f4f8; --card:#fff; --ink:#171c28; --sub:#566072; --line:#dce1e9;
+  --r:14px; --r-sm:9px;                    /* 카드 / 버튼·입력칸 모서리 */
+  --shadow:0 1px 2px rgba(20,26,40,.05),0 4px 16px rgba(20,26,40,.05);
   --accent:#2f5bea; --accent-weak:#e8eefe;
   --ok:#1b8a5a; --warn:#c77700; --bad:#c62828;
   --sun:#ffebee; --sat:#e3f2fd;          /* 일요일·공휴일 / 토요일 배경 */
@@ -936,6 +938,135 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
 }
 @media (max-width:520px){.edit-btn{font-size:12px;padding:0 1px}.dnum{overflow:visible}}
 #results,#genCard{scroll-margin-top:64px}
+
+/* ---------- 13. 디자인 개편(v1.42): 읽기 쉬운 글자 크기 · 같은 모양의 버튼·입력칸 · 붙어 다니는 탭 · 정돈된 팀 화면 ----------
+   화면용 규칙만 담습니다(출력물은 그대로). 앞 절의 규칙을 덮어쓰므로 이 절은 스타일의 맨 끝에 둡니다. */
+@media screen{
+  /* 글자: 안내·머리글의 가장 작은 크기를 12px → 13px */
+  body{line-height:1.5;-webkit-font-smoothing:antialiased}
+  .muted,.set-note,.hol-hint,.range-ex,.field label,.acg-note,.ph,.range-ticks{font-size:13px}
+  th,.acg-card th,.slot-tbl th{font-size:13px}
+  /* 카드 */
+  main{gap:16px;padding:16px}
+  section.card{border-radius:var(--r);padding:18px;box-shadow:var(--shadow);border-color:#e3e7ee}
+  section.card>h2{font-size:18px;margin-bottom:12px;letter-spacing:-.01em}
+  .set-group{border-radius:12px;padding:10px 14px 14px;background:#fff;border-color:#e3e7ee}
+  .set-group>legend{font-size:14px;padding:0 8px}
+  /* 버튼·입력칸: 같은 높이와 모서리, 눌렀을 때의 반응 */
+  button{border-radius:var(--r-sm);padding:7px 14px;font-weight:500;border-color:#cfd6e1;transition:background .12s,border-color .12s,box-shadow .12s,transform .06s}
+  button:hover{background:#f3f5f9;border-color:#b9c2d0}
+  button:active:not(:disabled){transform:translateY(1px)}
+  button.primary{box-shadow:0 1px 2px rgba(47,91,234,.35)}
+  button.primary:hover{background:#2a52d6;border-color:#2a52d6;filter:none}
+  button.danger{border-color:#efc2c2} button.danger:hover{background:#fff3f3;border-color:var(--bad)}
+  button:disabled{box-shadow:none}
+  input[type=text],input[type=number],select,textarea{border-radius:var(--r-sm);border-color:#cfd6e1;padding:8px 10px}
+  textarea{font:inherit;border:1px solid #cfd6e1;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+  /* 좁은 칸에 들어가는 작은 버튼·입력칸은 원래 크기를 지킴 */
+  .dow button,.lvsel button,.mini-cal button.d,.dp-grid button,.dp-head button,.seg button,.ops button,.vseg button,.nm-btn,.edit-btn,.ign-btn,button.link,button.badge,.help-btn,.w-close{transition:none}
+  .dow button:active,.mini-cal button.d:active,.dp-grid button:active,.nm-btn:active,.pl-main:active,.tabs [data-tab]:active{transform:none}
+  .slot-tbl select,.slot-tbl input.slot-name,#teamBody .tm-lim,#teamBody select.tm-lv,.tm-lead input{padding:4px 6px}
+  .lang-pick select{padding:3px 6px;border-color:#4a5574;box-shadow:none}
+  #roster td input[type=text],#roster td input[type=number],#roster td select{padding:6px 8px}   /* 표(빠른 입력)는 칸이 많아 촘촘하게 */
+  body.ros-table #rosterCard{padding-left:10px;padding-right:10px}   /* 표가 1280px 화면에서 가로로 넘치지 않게 */
+  /* 머리글 */
+  header.top{padding:9px 16px;background:#161b27}
+  header.top h1{font-size:17px;letter-spacing:-.01em}
+  .badge{padding:4px 10px}
+  /* 탭: 화면을 내려도 위에 붙어 있음. 지금 단계는 흰 알약 모양 */
+  .tabs{position:sticky;top:var(--hdr-h,0px);z-index:15;background:var(--bg);margin-top:0;padding:8px 16px;gap:4px}
+  .tabs [data-tab]{border:1px solid transparent;border-radius:999px;padding:8px 16px;min-height:40px;font-size:15px}
+  .tabs [data-tab]:hover{background:#e8ecf3;color:var(--ink)}
+  .tabs [data-tab].on{background:#fff;color:var(--accent);border-color:#d5ddf7;box-shadow:0 1px 3px rgba(47,91,234,.18)}
+  .tab-n{background:#dfe4ee}
+  .tabs [data-tab].on .tab-n{background:var(--accent-weak);color:var(--accent)}
+  .tabs .lay-btn{font-size:13px}
+  body.lay-all .tabs{position:static}
+  body.lay-all .tabs [data-tab]{border:none;box-shadow:none;background:none}
+  main>[data-pane],#results,#genCard{scroll-margin-top:calc(var(--hdr-h,0px) + 64px)}
+  /* 첫 방문 안내 · 하단 고정 바 · 알림 */
+  .welcome{border-radius:var(--r);padding:12px 14px 12px 18px}
+  .actbar{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+  .ab-sum{font-size:14px}
+  .actbar #abGen{border-radius:12px}
+  .toast{border-radius:12px;padding:10px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);word-break:keep-all}
+  dialog{border-radius:16px;padding:20px}
+  dialog::backdrop{backdrop-filter:blur(2px)}
+  /* 명단 목록 · 결과 */
+  .pl{border-radius:12px;border-color:#e3e7ee}
+  .pl-main{min-height:52px}
+  .vseg{border-radius:var(--r-sm)} .vseg button{font-size:13px;padding:6px 14px}
+  .gen-sum button{font-size:13px;padding:5px 14px}
+  .run-det>summary{font-size:13px}
+  /* 출력 옵션: 체크박스를 고른 것이 보이는 칩으로 */
+  .out-opts{gap:6px 8px;margin:6px 0 10px}
+  .out-opts-h{flex-basis:100%;font-weight:600;color:var(--ink)}
+  .out-opts label:has(>input[type=checkbox]){display:inline-flex;align-items:center;gap:6px;border:1px solid #cfd6e1;border-radius:999px;padding:5px 12px 5px 10px;background:#fff;color:var(--ink);cursor:pointer;min-height:34px}
+  .out-opts label:has(>input:checked){background:var(--accent-weak);border-color:#b9c8f8;color:var(--accent);font-weight:600}
+  .out-opts label:has(>select){display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+  .out-opts select{width:auto}
+  /* 앱 소개 카드: 다른 카드와 같은 여백 */
+  .seo-about{width:calc(100% - 32px);max-width:1248px;margin:0 auto 10px}
+  /* 팀 화면 */
+  #teamCard{border-color:#b9c8f8}
+  .tm-mini{padding:5px 11px;font-size:13px}
+  .tm-chip{padding:6px 14px}
+  .tm-sub{font-size:15px;margin:14px 0 8px}
+  .tm-next{border-width:1px;border-color:#f0c27a;border-left:5px solid var(--warn);padding:12px 16px;box-shadow:var(--shadow)}
+  .tm-pv{border-width:1px;border-color:#cbb5fb;border-left:5px solid #7c3aed;padding:12px 16px}
+  .tm-my{border-width:1px;border-color:#b9c8f8}
+  .tm-big{border-radius:14px;box-shadow:var(--shadow)}
+  .tm-board span{padding:3px 12px}
+  .tm-table{border:1px solid #e3e7ee;border-radius:12px;border-collapse:separate;border-spacing:0;overflow:hidden}
+  .tm-table th{background:#f6f8fb} .tm-table th,.tm-table td{padding:8px 10px;vertical-align:middle}
+  .tm-table tr:last-child td{border-bottom:none}
+  .tm-chief .tm-table th,.tm-chief .tm-table td{white-space:nowrap}
+  .tm-chief .tm-table td:nth-child(4){white-space:normal;min-width:9em}
+  .tm-chief>.row{margin-top:10px}
+  /* 치프의 순서(1~4): 번호가 붙은 줄로 */
+  .tm-steps{list-style:none;padding:0;margin:14px 0;counter-reset:tmstep;border:1px solid #e3e7ee;border-radius:12px;overflow:hidden;background:#fff}
+  .tm-steps li{counter-increment:tmstep;margin:0;padding:10px 12px 10px 46px;position:relative;border-bottom:1px solid #e3e7ee;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+  .tm-steps li:last-child{border-bottom:none}
+  .tm-steps li::before{content:counter(tmstep);position:absolute;left:12px;top:13px;width:24px;height:24px;border-radius:50%;background:var(--accent-weak);color:var(--accent);font-weight:800;font-size:13px;display:grid;place-items:center}
+  .tm-steps li .muted{flex:1 1 260px}
+  /* 접히는 묶음(구성원 관리·소속 설정 등): 눌러서 여는 줄이라는 것이 보이게 */
+  .tm-box{border:1px solid #e3e7ee;border-radius:12px;background:#fff;margin:8px 0;overflow:hidden}
+  .tm-box>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:12px 14px;font-size:15px}
+  .tm-box>summary::-webkit-details-marker{display:none}
+  .tm-box>summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);transform:rotate(45deg);transition:transform .15s}
+  .tm-box[open]>summary::after{transform:rotate(-135deg)}
+  .tm-box>summary:hover{background:#f6f8fb}
+  .tm-box[open]>summary{border-bottom:1px solid #e3e7ee;background:#f9fafc}
+  .tm-box>*:not(summary){margin-left:14px;margin-right:14px}
+  .tm-box>*:last-child:not(summary){margin-bottom:14px}
+  .tm-box>summary+*{margin-top:12px}
+  .tm-more>summary,.tm-acct>summary{font-size:14px}
+  .tm-cmform textarea{padding:8px 10px}
+}
+@media screen and (max-width:760px){
+  main{padding:12px;gap:12px}
+  #roster td input[type=text],#roster td input[type=number],#roster td select{padding:8px 10px}
+  section.card{padding:14px}
+  section.card>h2{font-size:17px}
+  /* 머리글 한 줄: 제목 · ? · 언어 · 저장 표시. 버전·프로필·생성 시각과 팀 버튼은 숨김(팀 화면은 탭으로 감) */
+  header.top{padding:8px 12px;gap:6px;flex-wrap:nowrap}
+  header.top h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top-right{gap:6px;flex-wrap:nowrap;flex:none}
+  #profileBadge,#genBadge,header.top .ver,.lang-pick>span,header.top #btnTeam{display:none}
+  .tabs{top:0;padding:6px 8px;gap:2px}
+  .tabs [data-tab]{padding:8px 9px;font-size:14px;min-height:40px}
+  .seo-about{width:calc(100% - 24px)}
+  .out-opts label:has(>input[type=checkbox]){min-height:40px}
+  .tm-steps li{padding-left:44px}
+  .tm-steps li .muted{flex-basis:100%}
+  .tm-table th,.tm-table td{padding:7px 6px}
+  /* 좁은 화면: 표가 가로로 밀려 [확인 표시]가 가려지지 않게, 이름과 확인 칸만 한 줄로 */
+  .tm-chief .tm-table th,.tm-chief .tm-table td{white-space:normal;word-break:keep-all}
+  .tm-chief .tm-table td:first-child,.tm-chief .tm-table td:last-child{white-space:nowrap}
+  .tm-chief .tm-table .tm-mini{padding:6px 8px}
+  .tm-chief .tm-table td:nth-child(4){min-width:0}
+}
 </style>
 <script>
 /* 주소 이전 받기: onlymarch.github.io 판에서 '자료와 함께 옮기기'로 열리면 주소 끝 #move=… 의 저장 자료(dfiDuty:*)를 이 주소의 저장소에 넣습니다.
@@ -1199,8 +1330,8 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
   <div class="out-grid">
     <div>
       <div class="out-title">당직표 출력 <span class="muted" id="outTarget">— 생성된 당직표가 없습니다</span></div>
-      <div class="row muted" style="gap:12px;margin:4px 0 8px">
-        <span>출력 옵션:</span>
+      <div class="row muted out-opts">
+        <span class="out-opts-h">출력 옵션:</span>
         <label><input type="checkbox" id="poStats" checked> 통계표</label>
         <!-- 기본값: 통계표만 켬. DFI 요약·강조한 근무자 표시·결재란은 필요할 때 켬 -->
         <label><input type="checkbox" id="poDFI"> DFI 요약</label>
@@ -3192,8 +3323,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.41.0', APP_BUILD = '2026-12-21';
+const APP_VERSION = '1.42.0', APP_BUILD = '2026-12-22';
 const CHANGELOG = [
+  '1.42.0 디자인 개편(사용성): 안내 글자 12→13px, 버튼·입력칸 모양 통일과 눌림 반응·또렷한 초점 표시, 카드 그림자, 탭이 화면 위에 붙어 다님(지금 단계는 흰 알약), 휴대폰 머리글 한 줄, 출력 옵션을 칩으로, 팀 화면의 순서(1~4)·접는 묶음·제출 현황 표 정돈',
   '1.41.0 팀 모드: 확정 전 사전 공개 — 치프가 초안을 구성원에게 보여 주고, 구성원은 내 당직(초안)·초안 당직표를 보고 의견(날짜 지정, 치프에게만 가능)과 [이의 없음]을 남김. 치프는 의견·이의 없음 현황을 보고 다시 사전 공개하거나 확정',
   '1.40.3 구성원 사용법 영상: 소속 찾아 가입(이름 일부 입력 → 선택 → 치프 승인) 장면 추가, 약 1분 30초',
   '1.40.2 팀 모드 휴대폰: 큰 신청 버튼 제목이 낱말 중간에서 줄바꿈되지 않게(좁으면 글자 조금 작게), 제출 요약은 항목별로 함께 줄바꿈',
@@ -3515,6 +3647,12 @@ $('#btnHelp').addEventListener('click', () => openGuide());
  * 보이는 조건: 저장된 프로필(명단)이 하나도 없고, 아직 안내를 끝내지 않았을 때.
  * 끝나는 때: 영상을 열거나 × 를 누르거나 당직표를 한 번 생성했을 때. 이 사실은 브라우저에 기억합니다.
  * 이미 쓰던 사람(저장된 명단이 있는 사람)에게는 처음부터 보이지 않으므로 익숙한 사용자의 화면은 바뀌지 않습니다. */
+/* 탭 줄이 머리글 바로 아래에 붙도록 머리글 높이를 CSS 변수(--hdr-h)로 알려 줌(머리글이 두 줄이 되어도 맞음) */
+(function(){
+  const hd = document.querySelector('header.top'); if (!hd) return;
+  const set = () => document.documentElement.style.setProperty('--hdr-h', (getComputedStyle(hd).position === 'sticky' ? hd.offsetHeight : 0) + 'px');
+  set(); if (window.ResizeObserver) new ResizeObserver(set).observe(hd); window.addEventListener('resize', set);
+})();
 const WELCOME_KEY = 'dfiDuty:welcomeDone';
 function welcomeIsDone(){ try { return localStorage.getItem(WELCOME_KEY) === '1'; } catch(e){ return false; } }
 function welcomeDone(){
