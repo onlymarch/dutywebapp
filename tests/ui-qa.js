@@ -335,7 +335,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
   await p.click('#btnSample'); await p.waitForTimeout(300);
   // 사전 점검 충돌: Emma의 희망일 5일을 제외일에도 넣음 / 열린 기간 안내
   await p.fill('#roster input[data-i="1"][data-f="avoid"]','5, 25'); await p.fill('#roster input[data-i="0"][data-f="avail"]','-5, 25-'); await p.waitForTimeout(500);
-  const pc=await p.textContent('#precheck'); chk('사전 점검',pc); const conflict=/⚠️/.test(pc);
+  const pc=await p.textContent('#precheck'); chk('사전 점검',pc); const conflict=/⚠/.test(pc);
   await gen(p);
   await p.click('#btnMiniToggle'); await p.waitForTimeout(100); chk('미니 달력',await p.textContent('#candGrid'));
   await p.click('[data-dp="0"]'); chk('팝오버',await p.innerHTML('#dp')); await p.keyboard.press('Escape');
@@ -489,7 +489,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  log('AA2 실행 취소로 원래대로',JSON.stringify(await dutyAt(pair.ok))===JSON.stringify(b0),'');
  await drag(...pair.bad);
  const v=await p.$$eval('#cal .cell.violate',x=>x.map(c=>[c.dataset.day,c.title,!!c.querySelector('[data-ignore]')]));
- log('AA3 규칙 위반 → 빨간 테두리·이유·[무시]',v.length>=1&&v.every(x=>x[1].includes('⚠️')&&x[2]),v.map(x=>x[0]+': '+x[1].slice(0,30)).join(' / '));
+ log('AA3 규칙 위반 → 빨간 테두리·이유·[무시]',v.length>=1&&v.every(x=>x[1].includes('⚠')&&x[2]),v.map(x=>x[0]+': '+x[1].slice(0,30)).join(' / '));
  await p.selectOption('#langSelect','en'); await p.waitForTimeout(150);
  const enT=await p.$$eval('#cal .cell.violate',x=>x.map(c=>c.title+c.textContent).join(''));
  log('AA4 언어 전환 시 이유·버튼 번역',!/[가-힣]/.test(enT)&&/Ignore/.test(enT),enT.slice(0,60));

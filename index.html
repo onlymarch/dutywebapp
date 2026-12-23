@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.43.0",
+  "softwareVersion": "1.44.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -242,7 +242,12 @@
   --hl-soft:#fff3c4;                      /* 근무자 강조: 백업 근무 (정규보다 연하게) */
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","Yu Gothic","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+/* 이모지 글자를 선 아이콘으로 그리는 글꼴(tools/build-icon-font.py 가 만듦. 아이콘: Phosphor Icons, MIT License) */
+/* DutyIcons:begin */
+@font-face{font-family:DutyIcons;font-weight:100 500;font-display:block;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+2139,U+2696,U+2699,U+26A0,U+26D4,U+270E,U+2B50,U+1F310,U+1F319,U+1F3C6,U+1F3E5,U+1F449,U+1F44D,U+1F465,U+1F4A1,U+1F4AC,U+1F4C5,U+1F4CA,U+1F4D2,U+1F4DD,U+1F4E2,U+1F4E9,U+1F4F1,U+1F50D,U+1F512,U+1F517,U+1F5A8,U+1F6E0,U+1FA7A}
+@font-face{font-family:DutyIcons;font-weight:600 900;font-display:block;src:url(data:font/woff2;base64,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) format('woff2');unicode-range:U+2139,U+2696,U+2699,U+26A0,U+26D4,U+270E,U+2B50,U+1F310,U+1F319,U+1F3C6,U+1F3E5,U+1F449,U+1F44D,U+1F465,U+1F4A1,U+1F4AC,U+1F4C5,U+1F4CA,U+1F4D2,U+1F4DD,U+1F4E2,U+1F4E9,U+1F4F1,U+1F50D,U+1F512,U+1F517,U+1F5A8,U+1F6E0,U+1FA7A}
+/* DutyIcons:end */
+body{margin:0;font-family:DutyIcons,"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","Yu Gothic","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
 .hidden{display:none!important}
 .muted{color:var(--sub);font-size:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1301,7 +1306,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
 </section>
 <!-- ===================== 1. 설정 ===================== -->
 <section class="card" id="ctrlCard" data-pane="month">
-  <h2><span class="step">1</span>⚙️ 설정</h2>
+  <h2><span class="step">1</span>⚙ 설정</h2>
   <!-- data-s 속성: state.settings의 키와 연결된 입력칸 (§6에서 일괄 처리) -->
   <div class="set-layout">
     <fieldset class="set-group sg-profile">
@@ -1431,7 +1436,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
 
 <div class="results-grid hidden" id="results" data-pane="sched">
   <div class="stale hidden" id="staleBar" role="alert">
-    <span data-i18n-html>⚠️ 생성 후 명단 또는 설정이 바뀌었습니다. 아래 결과는 <b>이전 입력 기준</b>입니다.</span>
+    <span data-i18n-html>⚠ 생성 후 명단 또는 설정이 바뀌었습니다. 아래 결과는 <b>이전 입력 기준</b>입니다.</span>
     <button class="primary" id="btnRegen" type="button">다시 생성</button>
   </div>
   <section class="card cand-section">
@@ -1448,7 +1453,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
   </section>
   <!-- DFI 카드: 점수·등급·지표 막대만 기본 표시하고, 설명은 ⓘ·막대에 마우스를 올리거나(터치·키보드 포커스) 툴팁으로 봅니다. -->
   <section class="card" id="dfiCard">
-    <h2>⚖️ 당직 공정성 지수 <span class="muted">DFI</span> <i class="tip-i tt" tabindex="0" role="button" data-tt="dfiAbout" aria-label="DFI 설명">ⓘ</i></h2>
+    <h2>⚖ 당직 공정성 지수 <span class="muted">DFI</span> <i class="tip-i tt" tabindex="0" role="button" data-tt="dfiAbout" aria-label="DFI 설명">ⓘ</i></h2>
     <div class="dfi-head">
       <div class="dfi-score" id="dfiTotal">-</div>
       <div class="grade" id="dfiGrade" tabindex="0" data-tt="dfiGrade">-</div>
@@ -1525,7 +1530,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
 <!-- 앱 소개·자주 묻는 질문: 검색엔진·AI가 JS 없이도 읽을 수 있도록 고정 문구(한국어+영어, 번역하지 않음). 기본은 접힘 -->
 <section class="card seo-about no-print" id="aboutApp" data-i18n-skip>
   <details>
-    <summary>ℹ️ <span lang="ko">앱 소개·자주 묻는 질문 · </span>About &amp; FAQ</summary>
+    <summary>ℹ <span lang="ko">앱 소개·자주 묻는 질문 · </span>About &amp; FAQ</summary>
     <div class="about-cols">
     <div lang="ko">
       <h2>당직배정 웹앱 — 당직표 자동 생성 무료 웹앱</h2>
@@ -1568,7 +1573,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
 <!-- ===================== 모달·떠 있는 요소 ===================== -->
 <!-- 미배정·오류 알림 -->
 <dialog id="diagDialog">
-  <h3 id="diagTitle">⚠️ 확인이 필요합니다</h3>
+  <h3 id="diagTitle">⚠ 확인이 필요합니다</h3>
   <div id="diagBody"></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="primary" id="diagClose" type="button">확인</button></div>
 </dialog>
@@ -1613,7 +1618,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
   <div class="muted" id="shareInfo" data-i18n-skip></div>
   <div class="share-qr" id="shareQR"></div>
   <div class="share-link"><input type="text" id="shareLink" readonly aria-label="공유 링크"><button type="button" id="shareCopy">링크 복사</button></div>
-  <p class="share-warn">⚠️ 근무자 이름이 QR·링크 안에 들어갑니다. 서버로 전송되지는 않지만, QR 사진이나 링크를 가진 사람은 누구나 볼 수 있습니다. 당직표를 바꾸면 QR을 다시 만들어야 합니다.</p>
+  <p class="share-warn">⚠ 근무자 이름이 QR·링크 안에 들어갑니다. 서버로 전송되지는 않지만, QR 사진이나 링크를 가진 사람은 누구나 볼 수 있습니다. 당직표를 바꾸면 QR을 다시 만들어야 합니다.</p>
   <div class="row" style="justify-content:flex-end;margin-top:12px">
     <button type="button" id="shareSave">QR 이미지 저장</button><button type="button" class="primary" id="shareClose">닫기</button>
   </div>
@@ -2627,12 +2632,12 @@ en: {
   "{d}일 교체 · DFI {a} → {b}": "Day {d} swapped · DFI {a} → {b}",
   "{d}일 교체를 취소했습니다.": "Undid the swap on day {d}.",
   // ── §15 알림 모달 ──
-  "⚠️ 미배정일이 있습니다": "⚠️ Some days are unassigned",
+  "⚠ 미배정일이 있습니다": "⚠ Some days are unassigned",
   "<b>{days}일 ({n})</b>에 배정 제외일(당직 후)·제외일·제외요일·한도를 모두 통과한 후보가 없었습니다.": "On <b>{days} ({n})</b>, no candidate satisfied all of the post-call rest days, unavailable dates/weekdays and limits.",
   "레벨 1 인원을 늘리거나 배정 제외일을 줄이십시오.": "Add Level 1 staff or reduce the post-call rest days.",
   "해당 날짜의 제외일·제외요일 설정을 확인하십시오(3단계 사전 점검 참고).": "Check the unavailable dates and weekdays for those days (see the pre-check in step 3).",
   "달력의 ✎ 버튼으로 직접 채울 수 있습니다.": "You can fill them in yourself with the ✎ button on the calendar.",
-  "⚠️ 생성할 수 없습니다": "⚠️ Cannot generate",
+  "⚠ 생성할 수 없습니다": "⚠ Cannot generate",
   // ── §16 내보내기: JSON·CSV ──
   "당직설정_{name}_{ym}.json": "call-settings_{name}_{ym}.json",
   "올바른 백업 파일이 아닙니다.": "This is not a valid backup file.",
@@ -2718,7 +2723,7 @@ en: {
   "프로필 선택으로 이동": "Go to profile selection",
   "프로필: -": "Profile: -",
   "저장소 확인 중": "Checking storage",
-  "⚙️ 설정": "⚙️ Settings",
+  "⚙ 설정": "⚙ Settings",
   "프로필": "Profile",
   "프로필 선택": "Select profile",
   "＋ 새 프로필": "+ New profile",
@@ -2743,11 +2748,11 @@ en: {
   "중단": "Stop",
   "🏆 결과": "🏆 Results",
   "당직표를 생성하면 DFI 상위 3개 안, 월간 달력, 공정성 지수, 근무자별 통계가 여기에 표시됩니다.": "After you generate a schedule, the top 3 plans by DFI, the monthly calendar, the fairness index and per-person statistics appear here.",
-  "⚠️ 생성 후 명단 또는 설정이 바뀌었습니다. 아래 결과는 <b>이전 입력 기준</b>입니다.": "⚠️ The staff list or settings changed after generation. The results below are <b>based on the previous input</b> (outdated).",
+  "⚠ 생성 후 명단 또는 설정이 바뀌었습니다. 아래 결과는 <b>이전 입력 기준</b>입니다.": "⚠ The staff list or settings changed after generation. The results below are <b>based on the previous input</b> (outdated).",
   "다시 생성": "Regenerate",
   "🏆 DFI 상위 3개 안": "🏆 Top 3 plans by DFI",
   "카드를 눌러 출력할 안을 선택합니다.": "Click a card to choose the plan to output.",
-  "⚖️ 당직 공정성 지수": "⚖️ Duty Fairness Index",
+  "⚖ 당직 공정성 지수": "⚖ Duty Fairness Index",
   "DFI 설명": "About DFI",
   "📊 근무자별 통계": "📊 Statistics by staff",
   "행을 누르면 그 근무자의 근무일을 달력에서 강조합니다 · 기대 = 가중치에 비례한 공정한 몫(ⓘ 참고) · 차이가 ±1 이상이면 색으로 표시합니다": "click a row to highlight that person's days on the calendar · Expected = fair share by weight (see ⓘ) · differences of ±1 or more are colored",
@@ -2765,7 +2770,7 @@ en: {
   "설정·명단 백업": "Back up settings & staff list",
   "— 다른 기기로 옮기거나 보관할 때": "— to move to another device or keep a copy",
   "JSON 백업": "JSON backup",
-  "⚠️ 확인이 필요합니다": "⚠️ Please check",
+  "⚠ 확인이 필요합니다": "⚠ Please check",
   "백업 (레벨 3)": "Backup (Level 3)",
   "적용 · DFI 재계산": "Apply · recalculate DFI",
   "실행 취소": "Undo",
@@ -2868,7 +2873,7 @@ en: {
   "이름을 누르면 그 사람의 근무일이 강조됩니다. 이 화면은 이 브라우저의 명단·설정을 바꾸지 않습니다.": "Tap a name to highlight that person's days. This view does not change the staff list or settings saved in this browser.",
   "링크 복사": "Copy link",
   "공유 링크": "Share link",
-  "⚠️ 근무자 이름이 QR·링크 안에 들어갑니다. 서버로 전송되지는 않지만, QR 사진이나 링크를 가진 사람은 누구나 볼 수 있습니다. 당직표를 바꾸면 QR을 다시 만들어야 합니다.": "⚠️ Staff names are stored inside the QR code and link. Nothing is sent to a server, but anyone with the QR image or link can see them. If you change the schedule, make a new QR code.",
+  "⚠ 근무자 이름이 QR·링크 안에 들어갑니다. 서버로 전송되지는 않지만, QR 사진이나 링크를 가진 사람은 누구나 볼 수 있습니다. 당직표를 바꾸면 QR을 다시 만들어야 합니다.": "⚠ Staff names are stored inside the QR code and link. Nothing is sent to a server, but anyone with the QR image or link can see them. If you change the schedule, make a new QR code.",
   "QR 이미지 저장": "Save QR image",
   "휴대폰으로 보기": "View on phone",
   "{ym} 당직 · {plan}": "{ym} call schedule · {plan}",
@@ -3470,8 +3475,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.43.0', APP_BUILD = '2026-12-23';
+const APP_VERSION = '1.44.0', APP_BUILD = '2026-12-23';
 const CHANGELOG = [
+  '1.44.0 아이콘: 이모지 29종(달력·사람·설정·인쇄·별·달 등)을 선 아이콘으로 표시 — 기기마다 모양이 달라지지 않고 글자 색·굵기를 따름. 앱에 내장한 작은 글꼴(약 10KB)이라 외부 요청이 없음. 출력물은 그대로. 아이콘: Phosphor Icons(MIT)',
   '1.43.0 디자인 시스템: 밝은 머리글과 조용한 상태 칩, 회색 홈 안의 단계 표시줄, 하단 바 [다음 →](① → ② → ③), 당직표 탭 빈 화면의 [당직표 생성] 버튼, 명단 번호 동그라미, 달력·안 카드 정돈, 팀 화면의 진행 단계(신청 받는 중 → 마감 → 사전 공개 → 확정·공개)와 조용한 계정 버튼, 휴대폰 창 손잡이',
   '1.42.0 디자인 개편(사용성): 안내 글자 12→13px, 버튼·입력칸 모양 통일과 눌림 반응·또렷한 초점 표시, 카드 그림자, 탭이 화면 위에 붙어 다님(지금 단계는 흰 알약), 휴대폰 머리글 한 줄, 출력 옵션을 칩으로, 팀 화면의 순서(1~4)·접는 묶음·제출 현황 표 정돈',
   '1.41.0 팀 모드: 확정 전 사전 공개 — 치프가 초안을 구성원에게 보여 주고, 구성원은 내 당직(초안)·초안 당직표를 보고 의견(날짜 지정, 치프에게만 가능)과 [이의 없음]을 남김. 치프는 의견·이의 없음 현황을 보고 다시 사전 공개하거나 확정',
@@ -5021,7 +5027,7 @@ function renderPrecheck(){
   if (!items.length){ box.innerHTML = `<span class="pc-ok">${esc(t('✓ 사전 점검 통과 — 입력 충돌이 없습니다.'))}</span>`; return; }
   if (items.length === 1 && items[0][0] === 'info'){ box.innerHTML = `<span class="pc-info">${esc(items[0][1])}</span>`; return; }
   const ne = items.filter(x => x[0] === 'err').length, nw = items.length - ne;
-  const li = items.map(([k, s]) => `<li class="pc-${k}">${k === 'err' ? '⛔' : '⚠️'} ${esc(s)}</li>`).join('');
+  const li = items.map(([k, s]) => `<li class="pc-${k}">${k === 'err' ? '⛔' : '⚠'} ${esc(s)}</li>`).join('');
   const head = [ne && `<span class="pc-err">${esc(t('오류 {n}건', { n: ne }))}</span>`, nw && `<span class="pc-warn">${esc(t('주의 {n}건', { n: nw }))}</span>`].filter(Boolean).join(' · ');
   // 오류가 있거나 항목이 적으면 펼친 상태로, 경고만 많으면 접어서 표시
   box.innerHTML = `<details ${ne || items.length <= 5 ? 'open' : ''}><summary>${esc(t('사전 점검:'))} ${head}</summary><ul>${li}</ul></details>`;
@@ -5474,7 +5480,7 @@ function renderCalendar(R){
     const fv = R.flags && R.flags.has(d) ? dayViolations(R, d) : [], fl = fv.length ? fv : null;
     const cls = ['cell', dayClass(day), row.some(k => k < 0) ? 'unfilled' : '', R.edited.has(d) ? 'edited' : '', fl ? 'violate' : '', multi ? 'multi' : ''].join(' ');
     // data-edited: 수정한 칸 오른쪽 아래 표시 글자 (CSS ::after가 attr()로 읽음)
-    h += `<div class="${cls}" data-day="${d}"${R.edited.has(d) ? ` data-edited="${editLbl}"` : ''}${fl ? ` title="${esc('⚠️ ' + fl.join('\n⚠️ '))}"` : ''}><div class="cell-top">` +
+    h += `<div class="${cls}" data-day="${d}"${R.edited.has(d) ? ` data-edited="${editLbl}"` : ''}${fl ? ` title="${esc('⚠ ' + fl.join('\n⚠ '))}"` : ''}><div class="cell-top">` +
          `<span class="dnum" title="${esc(hn)}">${d}${hn ? `<span class="hname">${esc(hs)}</span>` : ''}</span>` +
          `<button type="button" class="edit-btn no-print" data-edit="${d}" title="${swapLbl}" aria-label="${esc(t('{date} 수동 교체', { date: fmtMD(R.cfg.month, d) }))}">✎</button></div>`;
     row.forEach((k, s) => {
@@ -5570,7 +5576,7 @@ function renderDFI(R){
     const weak = D.metrics.slice().sort((a, b) => a.score / a.max - b.score / b.max)[0], wt = metricText(weak);
     const dg = diagnose(R);
     const wasOpen = !!box.querySelector('details[open]');
-    box.innerHTML = `<details${wasOpen ? ' open' : ''}><summary>⚠️ <b>${esc(t('목표 미달'))}</b> ${D.total.toFixed(1)} / ${R.cfg.minDFI} · ${esc(t('가장 낮은 지표'))} <b>${weak.key} ${esc(wt.name)}</b> ${(weak.score / weak.max * 100).toFixed(0)}% · ` +
+    box.innerHTML = `<details${wasOpen ? ' open' : ''}><summary>⚠ <b>${esc(t('목표 미달'))}</b> ${D.total.toFixed(1)} / ${R.cfg.minDFI} · ${esc(t('가장 낮은 지표'))} <b>${weak.key} ${esc(wt.name)}</b> ${(weak.score / weak.max * 100).toFixed(0)}% · ` +
       `<span class="more">${esc(t('원인과 개선 방법 ({n})', { n: dg.items.length }))} ▾</span></summary><ol>` +
       dg.items.map(x => `<li>${esc(x.text)}${x.fix ? `<span class="fix">→ ${esc(x.fix)}</span>` : ''}</li>`).join('') + '</ol>' +
       `<div class="ub">${esc(t('이 명단 조건에서 추정한 최고 가능 점수: 약 {ub}점', { ub: dg.ub.toFixed(1) }))}</div></details>`;
@@ -5926,7 +5932,7 @@ function checkEdit(){
   R.assist[d] = R.duty[d].map((k, s) => (k >= 0 && R.cfg.people[k].level >= 4) ? +($(s ? '#editAssist' + s : '#editAssist').value || -1) : -1);
   const w = dayViolations(R, d);
   R.duty[d] = sv; R.assist[d] = sa;
-  $('#editWarn').innerHTML = w.length ? '⚠️ ' + w.map(esc).join('<br>⚠️ ') + `<br><span class="muted">${esc(t('경고가 있어도 적용할 수 있습니다. 적용 후 실행 취소할 수 있습니다.'))}</span>` : '';
+  $('#editWarn').innerHTML = w.length ? '⚠ ' + w.map(esc).join('<br>⚠ ') + `<br><span class="muted">${esc(t('경고가 있어도 적용할 수 있습니다. 적용 후 실행 취소할 수 있습니다.'))}</span>` : '';
 }
 $('#editRows').addEventListener('change', e => {
   if (e.target.classList.contains('ed-duty')) fillAssist(+e.target.dataset.s);
@@ -6070,13 +6076,13 @@ $('#cal').addEventListener('click', e => { if (dnd.suppressClick){ e.stopPropaga
 /* ─────────────────────────── §15 알림 모달 ─────────────────────────── */
 function showUnfilled(){
   const R = (state.cands && state.cands[0]) || state.result;
-  $('#diagTitle').textContent = t('⚠️ 미배정일이 있습니다');
+  $('#diagTitle').textContent = t('⚠ 미배정일이 있습니다');
   $('#diagBody').innerHTML = `<p style="color:var(--bad)">${t('<b>{days}일 ({n})</b>에 배정 제외일(당직 후)·제외일·제외요일·한도를 모두 통과한 후보가 없었습니다.', { days: esc(fmtDays(R.unfilled)), n: esc(fmtDayCount(R.unfilled.length)) })}</p>
     <ul><li>${esc(t('레벨 1 인원을 늘리거나 배정 제외일을 줄이십시오.'))}</li><li>${esc(t('해당 날짜의 제외일·제외요일 설정을 확인하십시오(3단계 사전 점검 참고).'))}</li><li>${esc(t('달력의 ✎ 버튼으로 직접 채울 수 있습니다.'))}</li></ul>`;
   $('#diagDialog').showModal();
 }
 function showError(msg){
-  $('#diagTitle').textContent = t('⚠️ 생성할 수 없습니다');
+  $('#diagTitle').textContent = t('⚠ 생성할 수 없습니다');
   $('#diagBody').innerHTML = `<p style="color:var(--bad)"><b>${esc(msg)}</b></p>`;
   $('#diagDialog').showModal();
 }
