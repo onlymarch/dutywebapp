@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.42.0",
+  "softwareVersion": "1.43.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -242,7 +242,7 @@
   --hl-soft:#fff3c4;                      /* 근무자 강조: 백업 근무 (정규보다 연하게) */
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","Yu Gothic","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","Yu Gothic","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
 .hidden{display:none!important}
 .muted{color:var(--sub);font-size:12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -1067,6 +1067,148 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
   .tm-chief .tm-table .tm-mini{padding:6px 8px}
   .tm-chief .tm-table td:nth-child(4){min-width:0}
 }
+
+/* ---------- 14. 디자인 시스템(v1.43): 밝은 머리글 · 단계 표시줄 · 위계가 보이는 글자 · 빈 화면 안내 · 팀 진행 단계 ----------
+   화면용 규칙만 담습니다. 13절 뒤에 두어 그 위에 덮어씁니다. */
+@media screen{
+  :root{--bg:#f4f6fa;--ink:#0f172a;--ink-2:#334155;--sub:#5a6577;--line:#e2e8f0;--line-2:#cbd5e1;--accent-weak:#eaf0ff;
+        --shadow:0 0 0 1px rgba(15,23,42,.04),0 1px 2px rgba(15,23,42,.05),0 6px 20px -6px rgba(15,23,42,.08)}
+  body{letter-spacing:-.005em}
+  ::selection{background:#cfdcff}
+  /* 머리글: 밝은 바탕, 상태는 조용한 칩으로 */
+  header.top{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);color:var(--ink);border-bottom:1px solid var(--line);padding:10px 20px}
+  header.top h1{font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .ver{background:#eef2f7;color:var(--sub);font-weight:600}
+  .badge{background:#eef2f7;color:var(--ink-2);font-weight:500}
+  button.badge:hover{background:#e2e8f0}
+  .badge.ok{background:#e6f6ee;color:#0f6b43} .badge.warn{background:#fff3df;color:#8a5200} .badge.bad{background:#fdeaea;color:#b3261e}
+  .badge.ok::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:#16a068;margin-right:6px;vertical-align:middle}
+  .help-btn{border-color:var(--line-2);color:var(--sub);background:#fff} .help-btn:hover{background:#eef2f7;color:var(--ink)}
+  .lang-pick select{background:#fff;color:var(--ink);border-color:var(--line-2)}
+  .lang-pick select:focus{outline:none}
+  /* 단계 표시줄: 회색 홈 안에서 지금 단계만 흰 칸으로 */
+  .tabs{padding:10px 20px 6px;gap:12px}
+  .tabs-track{display:inline-flex;gap:2px;padding:4px;background:#e6ebf2;border-radius:13px;min-width:0}
+  .tabs [data-tab]{border:none;border-radius:10px;padding:7px 18px;min-height:38px;font-size:15px;font-weight:600;color:var(--sub);background:none;box-shadow:none}
+  .tabs [data-tab]:hover{background:rgba(255,255,255,.55);color:var(--ink)}
+  .tabs [data-tab].on{background:#fff;color:var(--ink);border:none;box-shadow:0 1px 2px rgba(15,23,42,.12),0 2px 6px rgba(15,23,42,.06);font-weight:700}
+  .tabs [data-tab].on .tab-n{background:var(--accent);color:#fff}
+  .tabs .lay-btn{color:var(--sub);text-decoration:none;padding:6px 10px;border-radius:8px} .tabs .lay-btn:hover{background:#e6ebf2;color:var(--ink)}
+  body.lay-all .tabs-track{background:none;padding:0}
+  body.member-home .tabs{display:none}
+  main{padding:12px 20px 20px;gap:16px}
+  /* 카드와 제목 */
+  section.card{border:none;border-radius:16px;padding:22px;box-shadow:var(--shadow)}
+  section.card>h2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+  section.card>h2 .muted{font-weight:400;letter-spacing:0}
+  .set-layout,.set-col{gap:14px}
+  .set-group{border-color:var(--line);border-radius:14px;padding:12px 16px 16px}
+  .set-group>legend{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.01em}
+  .range-val{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+  /* 버튼: 주 버튼 하나가 가장 눈에 띄게 */
+  button{border-color:var(--line-2);color:var(--ink-2)}
+  button.primary{color:#fff;font-weight:700;background:linear-gradient(180deg,#3b66f0,#2a52e0);border-color:#2a52e0;box-shadow:0 1px 2px rgba(42,82,224,.4),inset 0 1px 0 rgba(255,255,255,.18)}
+  button.primary:hover{background:linear-gradient(180deg,#3460ea,#2449cf);border-color:#2449cf}
+  button.big{padding:12px 26px;font-size:16px;border-radius:12px}
+  input[type=text],input[type=number],select,textarea{border-color:var(--line-2)}
+  /* 첫 방문 안내 */
+  .welcome{border:none;background:linear-gradient(90deg,#eaf0ff,#f1edff);box-shadow:var(--shadow);border-radius:16px;padding:14px 16px 14px 20px}
+  /* 하단 바 */
+  .actbar{border-top:1px solid var(--line);box-shadow:0 -8px 24px -12px rgba(15,23,42,.18);padding:10px 20px calc(10px + env(safe-area-inset-bottom))}
+  .ab-sum{color:var(--ink-2);font-weight:600}
+  .actbar #abGen{padding:10px 24px}
+  .actbar #abNext{font-weight:600}
+  /* 빈 화면: 무엇을 하면 되는지 한가운데에 */
+  #emptyResults{text-align:center;padding:44px 22px;background:linear-gradient(180deg,#fff,#f8faff)}
+  #emptyResults>h2{justify-content:center;margin-bottom:8px}
+  #emptyResults .placeholder{max-width:34em;margin:0 auto;font-size:15px;line-height:1.6}
+  .empty-cta{margin-top:18px}
+  /* 명단 목록 */
+  .pl{border-color:var(--line);border-radius:14px}
+  .pl-row{border-bottom-color:#edf1f6}
+  .pl-main{padding:10px 12px 10px 4px;min-height:56px}
+  .pl-main:hover{background:#f7f9fd}
+  .pl-no{display:inline-grid;place-items:center;width:24px;height:24px;min-width:24px;border-radius:50%;background:#eef2f7;color:var(--sub);font-size:12px;font-weight:700;text-align:center}
+  .pl-name{font-weight:700;letter-spacing:-.01em}
+  .pl-chip{border-radius:999px;padding:2px 9px;font-weight:500}
+  .vseg{border-color:var(--line-2);background:#e6ebf2;padding:3px;border:none;border-radius:11px;gap:2px}
+  .vseg button{border-radius:8px;background:none;color:var(--sub)}
+  .vseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.12)}
+  /* 결과: 안 카드 · 달력 · 지수 */
+  .gen-sum button{background:#eef2f7;border-color:transparent;color:var(--ink-2);font-weight:500} .gen-sum button:hover{background:#e2e8f0}
+  .cand{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+  .cand:hover{border-color:#aabdf7;box-shadow:0 2px 10px -4px rgba(47,91,234,.3)}
+  .cand.sel{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-weak)}
+  .cand-score,.dfi-score{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .dfi-score{font-size:36px}
+  .grade{border-radius:10px}
+  .cal{gap:5px}
+  .cal .hd{font-size:13px;padding:6px 0}
+  .cell{border-radius:10px;border-color:#e6ebf2;padding:6px 7px;min-height:78px;transition:box-shadow .12s,border-color .12s}
+  .cell.sun,.cell.pub{background:#fff1f2;border-color:#fde2e4} .cell.sat{background:#eef6ff;border-color:#dbeafe}
+  .dnum{font-size:13px;color:var(--ink-2)}
+  .duty-name{color:var(--ink);font-weight:500}
+  .gauge .lbl,.gauge .val{font-size:13px}
+  .gauge .bar{height:10px;background:#e9eef5}
+  /* 창 */
+  dialog{box-shadow:0 0 0 1px rgba(15,23,42,.05),0 24px 64px -12px rgba(15,23,42,.35)}
+  dialog h3{font-size:18px;letter-spacing:-.01em;margin-top:0}
+  /* 팀 화면 */
+  #teamCard{border:none}
+  .tm-top{margin-bottom:10px}
+  .tm-top>span:first-child{font-size:18px;font-weight:800;letter-spacing:-.02em;margin-right:auto}
+  .tm-top .tm-mini{border-color:transparent;background:transparent;color:var(--sub)}
+  .tm-top .tm-mini:hover{background:#eef2f7;color:var(--ink);border-color:transparent}
+  .tm-chip{background:#eef2f7;border-color:transparent;color:var(--ink-2);font-weight:600}
+  .tm-chip:hover{background:#e2e8f0;border-color:transparent}
+  .tm-chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .tm-org{border-top-color:var(--line);padding-top:14px;margin-top:4px}
+  /* 진행 단계: 신청 받는 중 → 마감 → 사전 공개 → 확정·공개 */
+  .tm-stage{list-style:none;display:flex;margin:4px 0 14px;padding:0;counter-reset:none}
+  .tm-stage li{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;font-size:13px;color:var(--sub);text-align:center;min-width:0}
+  .tm-stage li::before{content:'';position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--line)}
+  .tm-stage li:first-child::before{display:none}
+  .tm-stage li.done::before,.tm-stage li.now::before{background:var(--accent)}
+  .tm-stage i{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid var(--line-2);font-style:normal;font-size:13px;font-weight:800;color:var(--sub)}
+  .tm-stage li.done i{background:var(--accent);border-color:var(--accent);color:#fff}
+  .tm-stage li.now i{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 4px var(--accent-weak)}
+  .tm-stage li.now{color:var(--ink);font-weight:700}
+  .tm-stage span{word-break:keep-all;line-height:1.3;padding:0 2px}
+  .tm-big{border-radius:16px;padding:16px 20px}
+  .tm-big.primary:not(.sent){background:linear-gradient(180deg,#3b66f0,#2a52e0)}
+  .tm-next{background:#fffaf0;border-color:#f3d9a4;border-radius:14px}
+  .tm-pv{background:#faf7ff;border-color:#ddd0fb;border-radius:14px}
+  .tm-my{border-radius:14px}
+  .tm-my-day{border-radius:12px;border-color:#e6ebf2}
+  .tm-steps,.tm-box,.tm-table{border-color:var(--line);border-radius:14px}
+  .tm-steps li{border-bottom-color:#edf1f6}
+  .tm-cms li{border-color:#e6ebf2;border-radius:12px}
+  .tm-btn{border-radius:12px;padding:12px 20px;font-weight:700}
+  .tm-login{gap:10px;margin:14px 0}
+  @media (hover:hover){ .edit-btn{opacity:.4;transition:opacity .12s} .cell:hover .edit-btn,.edit-btn:focus-visible{opacity:1} .cell[data-day]:hover{border-color:#c5d2f5;box-shadow:0 2px 8px -4px rgba(15,23,42,.2)} }
+}
+@media screen and (max-width:760px){
+  header.top{padding:8px 14px}
+  .tabs{padding:8px 12px 4px}
+  .tabs-track{display:flex;flex:1}
+  .tabs [data-tab]{flex:1 1 auto;padding:7px 6px;font-size:14px;min-height:40px}
+  main{padding:8px 12px 14px;gap:12px}
+  section.card{padding:16px;border-radius:14px}
+  section.card>h2{font-size:18px}
+  .actbar{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .actbar #abNext{padding-left:14px;padding-right:14px}
+  #emptyResults{padding:32px 16px}
+  .empty-cta{display:none}   /* 바로 아래 하단 바에 같은 버튼이 있음 */
+  header.top h1{font-size:15px}
+  header.top .lang-pick select{min-height:40px;padding:1px 2px 1px 8px}
+  header.top .badge{padding:4px 8px}
+  /* 아래에서 올라오는 창: 손잡이 표시 */
+  dialog:not(.video-dlg){border-radius:20px 20px 0 0;padding-top:10px}
+  dialog:not(.video-dlg)::before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:#d5dbe5;margin:0 auto 12px}
+  .tm-stage li{font-size:12px}
+  .tm-top>span:first-child{flex-basis:100%;margin-bottom:-2px}
+  .tm-top .tm-mini{padding-left:6px;padding-right:10px;margin-left:-6px}
+}
 </style>
 <script>
 /* 주소 이전 받기: onlymarch.github.io 판에서 '자료와 함께 옮기기'로 열리면 주소 끝 #move=… 의 저장 자료(dfiDuty:*)를 이 주소의 저장소에 넣습니다.
@@ -1121,10 +1263,12 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
 </header>
 <!-- 탭(§21): 한 번에 한 단계만 보여 줍니다. [한 화면에 모두 보기]를 누르면 예전처럼 이어서 보입니다. -->
 <nav class="tabs no-print" id="tabs" aria-label="단계">
+  <div class="tabs-track">
   <button type="button" data-tab="team" id="tabTeam" class="hidden">👥 팀</button>
   <button type="button" data-tab="month">① 기간·규칙</button>
   <button type="button" data-tab="people">② 근무자<span class="tab-n" id="tabPeopleN" data-i18n-skip></span></button>
   <button type="button" data-tab="sched">③ 당직표</button>
+  </div>
   <button type="button" class="lay-btn" id="btnLayout" data-i18n-skip></button>
 </nav>
 
@@ -1282,6 +1426,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
 <section class="card" id="emptyResults" data-pane="sched">
   <h2><span class="step">4</span>🏆 결과</h2>
   <p class="placeholder">당직표를 생성하면 DFI 상위 3개 안, 월간 달력, 공정성 지수, 근무자별 통계가 여기에 표시됩니다.</p>
+  <div class="empty-cta"><button type="button" class="primary big" id="emptyGen">▶ 당직표 생성</button></div>
 </section>
 
 <div class="results-grid hidden" id="results" data-pane="sched">
@@ -1369,6 +1514,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
   <span class="ab-sum" id="abSum" data-i18n-skip></span>
   <button type="button" id="abShare" class="hidden">📱 QR로 공유</button>
   <button type="button" id="abPrint" class="hidden">🖨 출력</button>
+  <button type="button" id="abNext" class="hidden" data-i18n-skip></button>
   <button type="button" class="primary" id="abGen" data-i18n-skip>▶ 당직표 생성</button>
 </div></div>
 <!-- 근무자 창(§21): 내용은 JS가 그림 -->
@@ -3007,6 +3153,7 @@ en: {
   "의견을 찾을 수 없습니다.": "Comment not found.",
   "내가 쓴 의견만 지울 수 있습니다.": "You can delete only your own comments.",
   "사전 공개 중인 당직표가 없습니다.": "There is no draft in preview.",
+  "진행 단계": "Progress",
   "치프에게 받은 초대 코드(영문 2자+숫자 2자, 예: AB12) 또는 링크를 입력하십시오.": "Enter the invite code from your chief (2 letters + 2 digits, e.g. AB12) or the link.",
   "이미 '{org}'의 구성원입니다.": "You are already a member of '{org}'.",
   "다음": "Next",
@@ -3323,8 +3470,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.42.0', APP_BUILD = '2026-12-22';
+const APP_VERSION = '1.43.0', APP_BUILD = '2026-12-23';
 const CHANGELOG = [
+  '1.43.0 디자인 시스템: 밝은 머리글과 조용한 상태 칩, 회색 홈 안의 단계 표시줄, 하단 바 [다음 →](① → ② → ③), 당직표 탭 빈 화면의 [당직표 생성] 버튼, 명단 번호 동그라미, 달력·안 카드 정돈, 팀 화면의 진행 단계(신청 받는 중 → 마감 → 사전 공개 → 확정·공개)와 조용한 계정 버튼, 휴대폰 창 손잡이',
   '1.42.0 디자인 개편(사용성): 안내 글자 12→13px, 버튼·입력칸 모양 통일과 눌림 반응·또렷한 초점 표시, 카드 그림자, 탭이 화면 위에 붙어 다님(지금 단계는 흰 알약), 휴대폰 머리글 한 줄, 출력 옵션을 칩으로, 팀 화면의 순서(1~4)·접는 묶음·제출 현황 표 정돈',
   '1.41.0 팀 모드: 확정 전 사전 공개 — 치프가 초안을 구성원에게 보여 주고, 구성원은 내 당직(초안)·초안 당직표를 보고 의견(날짜 지정, 치프에게만 가능)과 [이의 없음]을 남김. 치프는 의견·이의 없음 현황을 보고 다시 사전 공개하거나 확정',
   '1.40.3 구성원 사용법 영상: 소속 찾아 가입(이름 일부 입력 → 선택 → 치프 승인) 장면 추가, 약 1분 30초',
@@ -6776,7 +6924,7 @@ function teamReqBtnHTML(p){
 }
 function teamPeriodHTML(p, chief){
   const S = team.sched || {}, R = team.reqs;
-  let h = `<div class="tm-period">`;
+  let h = `<div class="tm-period">` + teamStageHTML(p);
   if (p.note) h += `<div class="muted">${esc(p.note)}</div>`;
   h += teamPreviewHTML(p, chief);
   if (S.version && (S.published || !chief)) h += teamMyDutyHTML(S) + `<div class="row tm-pub"><button type="button" class="primary" data-tm="view-sched">📅 ${esc(t('확정 당직표 보기'))}</button><span class="muted">${esc(t('버전 {v} · {time}', { v: S.version, time: fmtDateTime(new Date(S.at)) }))}</span></div>`;
@@ -6790,6 +6938,13 @@ function teamPeriodHTML(p, chief){
   h += `</div>`;
   if (chief) h += teamChiefPeriodHTML(p);
   return h + `</div>`;
+}
+/** 이 달이 어디까지 왔는지: 신청 받는 중 → 마감 → 사전 공개 → 확정·공개 */
+function teamStageHTML(p){
+  const S = team.sched || {};
+  const cur = S.preview ? 2 : p.status === 'published' ? 3 : p.status === 'closed' ? 1 : 0, all = cur === 3;
+  return `<ol class="tm-stage" aria-label="${esc(t('진행 단계'))}">` + [t('신청 받는 중'), t('마감'), t('사전 공개'), t('확정·공개')].map((l, i) =>
+    `<li class="${all || i < cur ? 'done' : i === cur ? 'now' : ''}"${i === cur ? ' aria-current="step"' : ''}><i aria-hidden="true">${all || i < cur ? '✓' : i + 1}</i><span>${esc(l)}</span></li>`).join('') + `</ol>`;
 }
 /** 사전 공개: 확정 전 초안 보기 · 이의 없음 · 의견 (치프와 구성원 모두) */
 function teamPreviewHTML(p, chief){
@@ -7523,8 +7678,14 @@ function setTab(tab, keepScroll){
   if (tab === 'team' && !TEAM) tab = 'people';
   UI.tab = tab; document.body.dataset.tab = tab;
   $$('#tabs [data-tab]').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  closeDP();
+  closeDP(); updateNext();
   if (!keepScroll && UI.layout === 'tabs') window.scrollTo(0, 0);
+}
+/** 하단 바의 [다음 →]: ① → ② → ③ 순서로 넘어감(당직표 탭에서는 숨김) */
+function updateNext(){
+  const b = $('#abNext'); if (!b) return;
+  const nx = UI.tab === 'month' ? 'people' : UI.tab === 'people' ? 'sched' : '';
+  b.classList.toggle('hidden', !nx); b.dataset.go = nx; b.textContent = t('다음') + ' →';
 }
 /** sel 요소가 들어 있는 탭을 열고 그 요소를 돌려줍니다(다른 탭의 카드로 이동할 때). */
 function paneOf(sel){
@@ -7555,12 +7716,15 @@ function updateShell(){
   $('#abGen').disabled = g.disabled;
   $('#abGen').textContent = R ? t('↻ 다시 생성') : t('▶ 당직표 생성');
   $('#abPrint').classList.toggle('hidden', !R); $('#abShare').classList.toggle('hidden', !R);
+  $('#emptyGen').disabled = g.disabled; updateNext();
 }
 $('#genSum').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b) return;
   if (UI.layout === 'tabs') setTab(b.dataset.go); else paneOf(b.dataset.go === 'people' ? '#rosterCard' : '#ctrlCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 $('#abGen').addEventListener('click', () => { setTab('sched', true); $('#btnGenerate').click(); });
+$('#abNext').addEventListener('click', e => { const g = e.currentTarget.dataset.go; if (g) setTab(g); });
+$('#emptyGen').addEventListener('click', () => $('#abGen').click());
 $('#abPrint').addEventListener('click', () => $('#btnPrint').click());
 $('#abShare').addEventListener('click', () => $('#btnShare').click());
 $('#btnGenerate').addEventListener('click', () => { if (UI.layout === 'tabs' && UI.tab !== 'sched') setTab('sched', true); });

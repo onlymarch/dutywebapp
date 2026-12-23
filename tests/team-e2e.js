@@ -204,7 +204,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const mh = await mem.evaluate(() => ({ cls: document.body.classList.contains('member-home'), roster: !!document.querySelector('#rosterCard').offsetParent, bar: !!document.querySelector('#actbar').offsetParent,
       tabs: [...document.querySelectorAll('#tabs [data-tab]')].filter(b => b.offsetParent).map(b => b.dataset.tab).join(','), btns: [...document.querySelectorAll('button')].filter(b => b.offsetParent).length }));
     const ch = await chief.evaluate(() => ({ cls: document.body.classList.contains('member-home'), tab: document.body.dataset.tab, lay: document.body.classList.contains('lay-tabs') }));
-    log('T5a 구성원 화면은 팀 카드만 · 치프는 탭 화면', mh.cls && !mh.roster && !mh.bar && mh.tabs === 'team' && mh.btns <= 20 && !ch.cls && ch.tab === 'team' && ch.lay, JSON.stringify({ mh, ch }));
+    log('T5a 구성원 화면은 팀 카드만 · 치프는 탭 화면', mh.cls && !mh.roster && !mh.bar && mh.tabs === '' && mh.btns <= 20 && !ch.cls && ch.tab === 'team' && ch.lay, JSON.stringify({ mh, ch }));
     // 쉬운 화면: 구성원에게 보이는 버튼은 신청 버튼 중심(가입·나가기는 접힘), 치프에게는 [다음 할 일]
     const ux = await mem.evaluate(() => { const vis = sel => [...document.querySelectorAll(sel)].filter(e => e.checkVisibility()).length;
       return { join: vis('#teamBody [data-tm="join"],#teamBody [data-tm="new-org"],#teamBody [data-tm="find-org"]'), leave: vis('#teamBody [data-tm="leave"]'), big: vis('#teamBody .tm-big'), badges: vis('header .badges') }; });
