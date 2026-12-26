@@ -45,7 +45,8 @@ function createApp({ db, config, fetchImpl = fetch }) {
     res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.set('X-Frame-Options', 'DENY');
     res.set('Content-Security-Policy', CSP);
-    res.set('X-Robots-Tag', 'noindex'); // 검색 노출은 공개 사이트(onlymarch.net/app/duty)가 맡습니다
+    // 검색에는 첫 화면만 노출합니다(v1.45: 공식 주소가 이 서버로 바뀜). API·로그인·초대 주소는 노출하지 않습니다.
+    if (!['/', '/index.html', '/sitemap.xml', '/llms.txt', '/privacy'].includes(req.path)) res.set('X-Robots-Tag', 'noindex');
     if (config.cookieSecure) res.set('Strict-Transport-Security', 'max-age=15552000');
     next();
   });
@@ -72,8 +73,7 @@ function createApp({ db, config, fetchImpl = fetch }) {
     const st = fs.statSync(indexFile);
     if (st.mtimeMs !== cache.mtime) {
       const raw = fs.readFileSync(indexFile, 'utf8');
-      cache = { mtime: st.mtimeMs, html: raw.replace(/<meta\s+name="robots"[^>]*>\s*/gi, '')   // 공개 사이트용 index 지시는 빼고 noindex 만 둠
-        .replace(/<head>/i, '<head>\n<meta name="duty-team" content="1">\n<meta name="robots" content="noindex">') };
+      cache = { mtime: st.mtimeMs, html: raw.replace(/<head>/i, '<head>\n<meta name="duty-team" content="1">') };
     }
     return cache.html;
   }
@@ -84,7 +84,10 @@ function createApp({ db, config, fetchImpl = fetch }) {
   app.get('/join/:code', (req, res) => res.redirect('/?team=1&join=' + encodeURIComponent(String(req.params.code).replace(/[^A-Za-z0-9]/g, '').slice(0, 20))));
   // 나머지 파일(영상, 그림, sitemap 등)은 공개 사이트에 있습니다.
   app.get(/^\/(assets|promo)\/[A-Za-z0-9._\/-]+$/, (req, res) => res.redirect(302, config.publicSite + req.path.slice(1)));
-  for (const f of ['sitemap.xml', 'llms.txt', 'README.md', 'README.ko.md', 'LICENSE']) app.get('/' + f, (req, res) => res.redirect(302, config.publicSite + f));
+  // 검색 엔진용 파일은 같은 주소에서 직접 보냅니다(sitemap 은 자기 주소의 것만 인정됨).
+  for (const f of ['sitemap.xml', 'llms.txt']) app.get('/' + f, (req, res, next) => res.sendFile(path.join(config.staticDir, f), { headers: { 'Cache-Control': 'no-cache' } }, e => e && next()));
+  app.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nAllow: /$\nAllow: /?lang=\nAllow: /privacy\nAllow: /sitemap.xml\nAllow: /llms.txt\nDisallow: /\nSitemap: ' + config.baseUrl.replace(/\/?$/, '/') + 'sitemap.xml\n'));
+  for (const f of ['README.md', 'README.ko.md', 'LICENSE']) app.get('/' + f, (req, res) => res.redirect(302, config.publicSite + f));
 
   app.use((req, res) => res.status(404).type('text').send('Not found'));
   // 오류 응답: HttpError 는 그 메시지, 그 밖은 일반 문구(내부 정보를 드러내지 않음)

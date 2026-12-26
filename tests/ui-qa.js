@@ -592,7 +592,7 @@ const errsOK=(p,id)=>{ if(p.errs.length) log(id+' 오류없음',false,p.errs.joi
  errsOK(p,'AE'); errsOK(q,'AE-q'); await q.context().close(); await p.context().close();}
 
 // AF. v1.23: 익명 사용 통계 — 공개 사이트(https)에서만, 이름 등 데이터는 보내지 않음
-{const html=require('fs').readFileSync(FILE.replace('file://',''),'utf8'), BASE='https://onlymarch.net/app/duty/';
+{const html=require('fs').readFileSync(FILE.replace('file://',''),'utf8'), BASE='https://duty.onlymarch.net/';
  const FAKE=`(function(){var g=window.goatcounter||{};window.__gc=[{pv:typeof g.path==='function'?g.path(location.pathname+location.search):location.pathname}];g.count=function(o){window.__gc.push(o)};window.goatcounter=g;})();`;
  const ctx=await b.newContext({viewport:{width:1280,height:900},locale:'ko-KR'}); const net=[];
  await ctx.route('**/*',r=>{const u=r.request().url();net.push(u);

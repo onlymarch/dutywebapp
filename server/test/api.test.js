@@ -16,7 +16,9 @@ test('팀 모드 전체 흐름: 소속 → 가입 승인 → 신청 → 확정·
     const h = await chief.get('/api/health'); assert.equal(h.status, 200); assert.equal(h.body.ok, true);
     const page = await chief.get('/'); assert.equal(page.status, 200);
     assert.match(page.body, /<meta name="duty-team" content="1">/);
-    const robots = page.body.match(/<meta name="robots"[^>]*>/g); assert.deepEqual(robots, ['<meta name="robots" content="noindex">']);
+    const robots = page.body.match(/<meta name="robots"[^>]*>/g); assert.equal(robots.length, 1); assert.match(robots[0], /content="index, follow/);   // v1.45: 첫 화면은 검색에 노출
+    assert.equal(page.headers.get('x-robots-tag'), null); assert.equal((await chief.get('/api/health')).headers.get('x-robots-tag'), 'noindex');
+    const sm = await chief.get('/sitemap.xml'); assert.equal(sm.status, 200); assert.match(sm.body, /<loc>https:\/\/duty\.onlymarch\.net\/<\/loc>/);
     assert.match(page.headers.get('content-security-policy'), /connect-src 'self'/);
     const a = await chief.get('/assets/favicon.svg'); assert.equal(a.status, 302); assert.match(a.headers.get('location'), /^https:\/\/onlymarch\.net\/app\/duty\/assets\/favicon\.svg$/);
     const pv = await chief.get('/privacy'); assert.equal(pv.status, 200); assert.match(pv.body, /개인정보 처리방침/);

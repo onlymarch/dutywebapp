@@ -10,6 +10,7 @@ rm -rf "$OUT"; mkdir -p "$OUT/public" "$OUT/scripts"
 cp -a server.js package.json package-lock.json src migrations deploy "$OUT"/
 cp scripts/db-tool.js "$OUT/scripts/"
 cp ../index.html "$OUT/public/index.html"
+cp ../sitemap.xml ../llms.txt "$OUT/public/"   # 검색 엔진용(v1.45: 공식 주소가 팀 서버)
 (cd "$OUT" && npm ci --omit=dev --no-audit --no-fund --ignore-scripts=false >/dev/null)
 PLAT=$(node -p 'process.platform + "-" + process.arch')
 node -e 'require(require.resolve("better-sqlite3", { paths: [process.argv[1]] }))' "$PWD/$OUT"

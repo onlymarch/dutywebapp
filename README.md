@@ -4,7 +4,7 @@
 
 A free, single-file web app that builds a month of on-call duty rosters for doctors in seconds and scores each plan with a **Duty Fairness Index (DFI)**.
 
-**Try it now:** https://onlymarch.net/app/duty/
+**Try it now:** https://duty.onlymarch.net/
 
 [![20-second intro: from a messy hand-made roster to a fair plan in seconds](assets/promo-preview.gif)](https://onlymarch.net/app/duty/assets/promo-20s.mp4)
 
@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.44.0** (2026-12-23)
+Current version: **v1.45.0** (2026-12-26)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 
@@ -41,7 +41,7 @@ Pick a language from the dropdown at the top of the page: **English · 한국어
 
 - The whole interface switches instantly, including tooltips, dialogs, the print sheet and CSV.
 - On first visit the app follows your browser's language (English if it is not Korean). After that, your choice is remembered in this browser.
-- Each language also has its own link, e.g. [`?lang=en`](https://onlymarch.net/app/duty/?lang=en) or [`?lang=ko`](https://onlymarch.net/app/duty/?lang=ko); the address follows the language you pick, so a shared link opens in the same language.
+- Each language also has its own link, e.g. [`?lang=en`](https://duty.onlymarch.net/?lang=en) or [`?lang=ko`](https://duty.onlymarch.net/?lang=ko); the address follows the language you pick, so a shared link opens in the same language.
 - Names and other text you type are never translated. Built-in holidays are chosen separately from the language: Korea (default in Korean), United States (default for US browsers) or none (the holiday field starts empty each month).
 
 ## For US programs (ACGME)
@@ -131,7 +131,7 @@ The server stores only the sign-in ID and nickname, group and display names, mon
 
 ## Your data
 
-The public site (`onlymarch.net/app/duty`) and `index.html` opened as a file have no server. Settings and rosters are stored only in your browser (cookies and localStorage) and are never sent anywhere.
+Without logging in (local mode), and when `index.html` is opened as a file, nothing is sent to a server. Settings and rosters are stored only in your browser (cookies and localStorage) and are never sent anywhere.
 
 **Anonymous usage stats.** On the public site only, the app counts visits and how often features are used, with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal identifiers). What is sent: the page path and a feature name such as `generate`, `print`, `csv`, `qr-share` or `guide-video`. What is never sent: names, rosters, assignments or settings. Opening a shared link counts as a visit to `?shared` only; the roster after `#` is not sent. Nothing is loaded when you open `index.html` as a local file.
 

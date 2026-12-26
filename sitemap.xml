@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
-    <loc>https://onlymarch.net/app/duty/</loc>
-    <lastmod>2026-12-01</lastmod>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.net/app/duty/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.net/app/duty/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.net/app/duty/"/>
+    <loc>https://duty.onlymarch.net/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://duty.onlymarch.net/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duty.onlymarch.net/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duty.onlymarch.net/"/>
     <video:video>
       <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-en-thumb.jpg</video:thumbnail_loc>
       <video:title>Duty Roster Generator — video guide</video:title>
@@ -22,11 +22,11 @@
     </video:video>
   </url>
   <url>
-    <loc>https://onlymarch.net/app/duty/?lang=ko</loc>
-    <lastmod>2026-12-01</lastmod>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.net/app/duty/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.net/app/duty/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.net/app/duty/"/>
+    <loc>https://duty.onlymarch.net/?lang=ko</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://duty.onlymarch.net/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duty.onlymarch.net/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duty.onlymarch.net/"/>
     <video:video>
       <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-ko-thumb.jpg</video:thumbnail_loc>
       <video:title>당직배정 웹앱 사용법 영상</video:title>
@@ -36,11 +36,11 @@
     </video:video>
   </url>
   <url>
-    <loc>https://onlymarch.net/app/duty/?lang=en</loc>
-    <lastmod>2026-12-01</lastmod>
-    <xhtml:link rel="alternate" hreflang="ko" href="https://onlymarch.net/app/duty/?lang=ko"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://onlymarch.net/app/duty/?lang=en"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://onlymarch.net/app/duty/"/>
+    <loc>https://duty.onlymarch.net/?lang=en</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://duty.onlymarch.net/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duty.onlymarch.net/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duty.onlymarch.net/"/>
     <video:video>
       <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-en-thumb.jpg</video:thumbnail_loc>
       <video:title>Duty Roster Generator — video guide</video:title>

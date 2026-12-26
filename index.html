@@ -27,10 +27,10 @@
 <meta name="application-name" content="당직배정 웹앱 · Duty Roster Generator">
 <meta name="theme-color" content="#2f5bea">
 <!-- 언어별 주소(?lang=…): 검색엔진이 언어마다 따로 색인하도록. canonical은 아래 스크립트가 현재 언어 주소로 넣습니다. -->
-<link rel="alternate" hreflang="ko" href="https://onlymarch.net/app/duty/?lang=ko">
-<link rel="alternate" hreflang="en" href="https://onlymarch.net/app/duty/?lang=en">
-<link rel="alternate" hreflang="x-default" href="https://onlymarch.net/app/duty/">
-<script>(function(){var l=new URLSearchParams(location.search).get('lang'),ok=['ko','en'].indexOf(l)>=0,c=document.createElement('link');c.rel='canonical';c.href='https://onlymarch.net/app/duty/'+(ok?'?lang='+l:'');document.head.appendChild(c);})();</script>
+<link rel="alternate" hreflang="ko" href="https://duty.onlymarch.net/?lang=ko">
+<link rel="alternate" hreflang="en" href="https://duty.onlymarch.net/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://duty.onlymarch.net/">
+<script>(function(){var l=new URLSearchParams(location.search).get('lang'),ok=['ko','en'].indexOf(l)>=0,c=document.createElement('link');c.rel='canonical';c.href='https://duty.onlymarch.net/'+(ok?'?lang='+l:'');document.head.appendChild(c);})();</script>
 <link rel="sitemap" type="application/xml" href="sitemap.xml">
 <!-- 파비콘: SVG는 파일 안에 넣어(index.html 하나만 써도 표시), PNG는 SVG 미지원 브라우저·iOS 홈 화면용 -->
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
@@ -40,7 +40,7 @@
 <meta property="og:site_name" content="Duty Roster Generator">
 <meta property="og:title" content="Duty Roster Generator — fair on-call schedules in seconds">
 <meta property="og:description" content="Free, no install, no sign-up. Preferences, rest days and backups built in; plans scored by a Duty Fairness Index. Your roster never leaves your browser.">
-<meta property="og:url" content="https://onlymarch.net/app/duty/">
+<meta property="og:url" content="https://duty.onlymarch.net/">
 <meta property="og:image" content="https://onlymarch.net/app/duty/assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -67,7 +67,7 @@
    "Call Schedule Generator",
    "당직표 자동 생성"
   ],
-  "url": "https://onlymarch.net/app/duty/",
+  "url": "https://duty.onlymarch.net/",
   "applicationCategory": "BusinessApplication",
   "applicationSubCategory": "Medical staff scheduling",
   "operatingSystem": "Any (web browser)",
@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.44.0",
+  "softwareVersion": "1.45.0",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -136,7 +136,7 @@
     "name": "무료인가요? 설치나 회원가입이 필요한가요?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "무료이며 설치와 회원가입이 필요 없습니다. 브라우저에서 https://onlymarch.net/app/duty/ 을 열면 바로 쓸 수 있고, 휴대폰에서도 동작합니다."
+     "text": "무료이며 설치와 회원가입이 필요 없습니다. 브라우저에서 https://duty.onlymarch.net/ 을 열면 바로 쓸 수 있고, 휴대폰에서도 동작합니다."
     }
    },
    {
@@ -144,7 +144,7 @@
     "name": "Is it free? Do I need to install or sign up?",
     "acceptedAnswer": {
      "@type": "Answer",
-     "text": "Yes, it is free, with no install and no sign-up. Open https://onlymarch.net/app/duty/ in any browser, including on a phone."
+     "text": "Yes, it is free, with no install and no sign-up. Open https://duty.onlymarch.net/ in any browser, including on a phone."
     }
    },
    {
@@ -735,7 +735,8 @@ tr.drop-after{box-shadow:0 3px 0 var(--accent)}
 #teamBody select.tm-lv{width:auto;min-width:0;max-width:9em;padding:3px 4px}
 .tm-big{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;max-width:420px;padding:14px 18px;font-size:20px;font-weight:700;border-radius:12px;margin:8px 0}
 .tm-big small{font-size:14px;font-weight:500;opacity:.9;word-break:keep-all}
-.tm-big>span{word-break:keep-all;font-size:clamp(17px,4.8vw,20px)}
+.tm-big{container-type:inline-size}
+.tm-big>span{word-break:keep-all;text-wrap:balance;font-size:clamp(13px,5.7cqw,20px)}   /* 버튼 너비에 맞춰 글자를 줄여 한 줄에 — 칸이 좁아도 '신청'만 다음 줄로 떨어지지 않게 */
 .tm-big small .seg{display:inline-block;font-style:normal;line-height:1.35;vertical-align:top}   /* 휴대폰: 낱말 중간에서 줄이 바뀌지 않게(예: '고치/기'), 좁으면 글자를 조금 줄임 */
 .tm-open{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:8px;margin:4px 0 10px}.tm-open .tm-big{margin:0;max-width:none}   /* 같은 너비 칸: 마지막 줄 버튼도 위 줄과 같은 크기 */
 .tm-big.primary.sent{background:#fff;color:var(--accent);border:2px solid var(--accent)}
@@ -1537,7 +1538,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
       <p>의사·전공의·간호사의 한 달 당직표(근무표)를 몇 초 만에 공정하게 자동으로 만듭니다. 근무자별 희망일·희망요일·가능일·제외일, 평일·휴일 당직 후 배정 제외일, 월 최대 횟수, 가중치, 레벨(교수급·펠로우급·전공의급·신입)과 신입의 백업, 요일별 하루 1~3명 배치를 반영하고, 근무량·휴일 부담·선호 반영·근무 간격·요일 분포로 계산한 공정성 점수(DFI)가 높은 상위 3개 안을 보여 줍니다. 이름을 끌어 놓아 근무를 맞바꾸면 규칙 위반을 표시합니다. A4·Letter 출력, CSV, 캘린더(.ics), QR 공유를 지원하며 한국 공휴일과 미국 연방 공휴일이 내장되어 있습니다.</p>
       <dl>
       <dt>당직배정 웹앱은 무엇인가요?</dt><dd>의사·간호사 등 의료진의 한 달 당직표를 자동으로 만드는 무료 웹앱입니다. 희망일·제외일·당직 후 휴식일·월 최대 횟수·레벨과 백업 규칙을 지키는 배정안을 수천 개 시도해, 공정성 점수(DFI)가 높은 상위 3개 안을 보여 줍니다.</dd>
-      <dt>무료인가요? 설치나 회원가입이 필요한가요?</dt><dd>무료이며 설치와 회원가입이 필요 없습니다. 브라우저에서 https://onlymarch.net/app/duty/ 을 열면 바로 쓸 수 있고, 휴대폰에서도 동작합니다.</dd>
+      <dt>무료인가요? 설치나 회원가입이 필요한가요?</dt><dd>무료이며 설치와 회원가입이 필요 없습니다. 브라우저에서 https://duty.onlymarch.net/ 을 열면 바로 쓸 수 있고, 휴대폰에서도 동작합니다.</dd>
       <dt>명단과 당직표 데이터는 어디에 저장되나요?</dt><dd>모든 데이터는 서버에 저장하지 않고 사용하는 브라우저 안(localStorage·쿠키)에서만 처리됩니다. 백업이 필요하면 JSON 파일로 내려받습니다.</dd>
       <dt>미국 전공의 근무시간 규정(ACGME)을 점검하나요?</dt><dd>네. 켜면 원내 당직 3일에 1번(28일 9회) 이하와 당직 다음 날 당직 금지를 지켜 생성하고, 주 80시간·7일 중 1일 휴무(4주 평균)를 안마다 점검합니다. 뉴욕주 405 규정도 고를 수 있습니다. 근무시간은 설정값으로 추정한 값입니다.</dd>
       <dt>어떤 형식으로 출력·공유할 수 있나요?</dt><dd>A4 또는 Letter 한 장 출력(결재란·QR코드 선택), 인쇄용 HTML, CSV, 구글·애플·아웃룩 캘린더 파일(.ics), 휴대폰으로 여는 QR 공유를 지원합니다.</dd>
@@ -1548,7 +1549,7 @@ dialog.ps-dlg{width:min(460px,96vw);max-height:94vh;overflow:auto}
       <p>Build a fair monthly call schedule (duty roster, rota) for doctors, residents and nurses in seconds. It handles preferred dates and weekdays, available and unavailable dates, post-call rest days after weekday and holiday calls, monthly maximums, weights, staff levels with automatic backup for juniors, and 1–3 people per day. Plans are scored by a Duty Fairness Index (workload, holiday burden, preferences, spacing, weekday spread) and the top 3 are shown. Drag names to swap shifts with rule checks, run the ACGME duty-hour check for US residency programs, and print on A4 or Letter or export to CSV, a calendar file (.ics) or a QR code. Korean and US federal holidays are built in.</p>
       <dl>
       <dt>What is Duty Roster Generator?</dt><dd>A free web app that builds fair monthly on-call (call) schedules for doctors, residents and nurses. It tries thousands of plans that respect preferred and unavailable dates, post-call rest days, monthly limits, levels and backups, and shows the top 3 by a Duty Fairness Index (DFI).</dd>
-      <dt>Is it free? Do I need to install or sign up?</dt><dd>Yes, it is free, with no install and no sign-up. Open https://onlymarch.net/app/duty/ in any browser, including on a phone.</dd>
+      <dt>Is it free? Do I need to install or sign up?</dt><dd>Yes, it is free, with no install and no sign-up. Open https://duty.onlymarch.net/ in any browser, including on a phone.</dd>
       <dt>Where is my data stored?</dt><dd>Nowhere but your own browser. Names, settings and schedules are processed locally and never sent to a server; you can download a JSON backup.</dd>
       <dt>Does it check ACGME duty-hour rules?</dt><dd>Yes. With the ACGME check on, in-house call is limited to every third night (9 in 28 days) with no call the day after a call, and each plan is checked for 80 hours per week and 1 day off in 7 averaged over 4 weeks. A New York 405 option is included. Hours are estimates from your settings.</dd>
       <dt>How can I print or share the schedule?</dt><dd>One-page A4 or Letter print (optional approval box and QR code), printable HTML, CSV, a calendar file (.ics) for Google, Apple or Outlook Calendar, and a QR code that opens a view-only schedule on a phone.</dd>
@@ -3475,8 +3476,10 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.44.0', APP_BUILD = '2026-12-23';
+const APP_VERSION = '1.45.0', APP_BUILD = '2026-12-26';
 const CHANGELOG = [
+  '1.45.0 팀: 달이 여러 개 열려 있을 때 큰 신청 버튼의 제목이 두 줄로 갈라지지 않게 글자를 버튼 너비에 맞춤 · 처음 열면 이번 달 이후로 가장 가까운 미확정 달을 고름(전에는 가장 먼 달)',
+  '1.45.0 주소 전환: 공식 주소가 duty.onlymarch.net 으로 바뀜. 옛 주소(onlymarch.net/app/duty)는 저장된 명단이 없으면 곧바로 새 주소로 넘어가고, 있으면 [내 자료와 함께 새 주소로] 띠를 보임. 공유 QR코드·링크는 새 주소에서 그대로 열림',
   '1.44.0 아이콘: 이모지 29종(달력·사람·설정·인쇄·별·달 등)을 선 아이콘으로 표시 — 기기마다 모양이 달라지지 않고 글자 색·굵기를 따름. 앱에 내장한 작은 글꼴(약 10KB)이라 외부 요청이 없음. 출력물은 그대로. 아이콘: Phosphor Icons(MIT)',
   '1.43.0 디자인 시스템: 밝은 머리글과 조용한 상태 칩, 회색 홈 안의 단계 표시줄, 하단 바 [다음 →](① → ② → ③), 당직표 탭 빈 화면의 [당직표 생성] 버튼, 명단 번호 동그라미, 달력·안 카드 정돈, 팀 화면의 진행 단계(신청 받는 중 → 마감 → 사전 공개 → 확정·공개)와 조용한 계정 버튼, 휴대폰 창 손잡이',
   '1.42.0 디자인 개편(사용성): 안내 글자 12→13px, 버튼·입력칸 모양 통일과 눌림 반응·또렷한 초점 표시, 카드 그림자, 탭이 화면 위에 붙어 다님(지금 단계는 흰 알약), 휴대폰 머리글 한 줄, 출력 옵션을 칩으로, 팀 화면의 순서(1~4)·접는 묶음·제출 현황 표 정돈',
@@ -3710,7 +3713,7 @@ function translateStatic(){
 function loadStats(){
   if (TEAM) return;   // 팀 서버(로그인 화면)에서는 방문 통계를 쓰지 않습니다(개인정보 처리방침)
   if (location.protocol !== 'https:' || document.getElementById('gcScript')) return;
-  window.goatcounter = { path: p => { p = p.replace(/^\/app\/duty\//, '/dutywebapp/').replace(/[?&]lang=[a-z]{2}(?=&|$)/, '').replace(/^([^?]*)&/, '$1?'); return location.hash.startsWith('#s=') ? p + '?shared' : p; } };
+  window.goatcounter = { path: p => { p = p.replace(location.hostname === 'duty.onlymarch.net' ? /^\// : /^\/app\/duty\//, '/dutywebapp/').replace(/[?&]lang=[a-z]{2}(?=&|$)/, '').replace(/^([^?]*)&/, '$1?'); return location.hash.startsWith('#s=') ? p + '?shared' : p; } };
   const sc = document.createElement('script');
   sc.id = 'gcScript'; sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
   sc.dataset.goatcounter = 'https://dutywebapp.goatcounter.com/count';
@@ -3728,7 +3731,7 @@ function setPageMeta(){
   const md = document.querySelector('meta[name="description"]');
   if (md) md.content = t('의사·간호사 월간 당직표를 몇 초 만에 공정하게 자동 생성하는 무료 웹앱. 희망일·제외일·당직 후 휴식·백업·하루 1~3명 배치, 공정성 점수(DFI), 출력·캘린더·QR 공유. 설치·가입 없음, 데이터는 브라우저 밖으로 나가지 않습니다.');
   const c = document.querySelector('link[rel="canonical"]');
-  if (c && new URLSearchParams(location.search).has('lang')) c.href = 'https://onlymarch.net/app/duty/?lang=' + LANG;
+  if (c && new URLSearchParams(location.search).has('lang')) c.href = 'https://duty.onlymarch.net/?lang=' + LANG;
 }
 function setLang(l){
   if (!LANGS.includes(l) || l === LANG) return;
@@ -6512,7 +6515,7 @@ $('#btnIcs').addEventListener('click', async () => {
  *     ~ 백업(날.사람, 36진, 쉼표)
  * 이름에 들어 있는 '|' '~'는 공백으로 바꿉니다. 받는 쪽은 형식을 검사해 이상하면 무시합니다.
  */
-const SHARE_PUBLIC = 'https://onlymarch.net/app/duty/';
+const SHARE_PUBLIC = 'https://duty.onlymarch.net/';
 const b64url = u8 => { let s = ''; u8.forEach(c => { s += String.fromCharCode(c); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64url = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 function encodeShare(R){
@@ -6792,6 +6795,12 @@ async function teamLoad(){
   } catch(e){ team.error = e.message; }
   team.loading = false; renderTeam();
 }
+/** 처음 열 때 고를 달: 아직 확정하지 않은 달 중 이번 달 이후로 가장 가까운 달(없으면 가장 최근의 미확정 달, 그것도 없으면 가장 최근 달) */
+function teamNearestPeriod(ps){
+  const n = new Date(), now = n.getFullYear() * 12 + n.getMonth(), k = p => p.year * 12 + p.month - 1;
+  const open = ps.filter(p => p.status !== 'published').sort((a, b) => k(a) - k(b));
+  return open.find(p => k(p) >= now) || open[open.length - 1] || ps.slice().sort((a, b) => k(b) - k(a))[0];
+}
 async function teamLoadOrg(){
   team.org = null; team.reqs = null; team.sched = null; team.prof = null;
   const o = curOrg();
@@ -6799,7 +6808,7 @@ async function teamLoadOrg(){
   sessionStorage.setItem('dfiDuty:teamOrg', String(o.id));
   team.org = await api('GET', `/orgs/${o.id}`);
   const ps = team.org.periods;
-  if (!ps.some(p => p.id === team.periodId)) team.periodId = ps.length ? (ps.find(p => p.status !== 'published') || ps[0]).id : null;
+  if (!ps.some(p => p.id === team.periodId)) team.periodId = ps.length ? teamNearestPeriod(ps).id : null;
   await teamLoadPeriod();
 }
 async function teamLoadPeriod(){
@@ -7930,12 +7939,13 @@ $('#cal').addEventListener('click', e => {
 })();
 </script>
 <script>
-/* 주소 이전 안내: onlymarch.github.io 에서만, MOVE_LIVE 가 true 일 때 맨 위에 띠를 보입니다.
-   [내 자료와 함께 새 주소로]는 이 브라우저의 저장 자료(dfiDuty:*)를 새 주소의 # 뒤에 실어 엽니다.
-   공유받은 화면(#s=…)에는 보이지 않습니다. 옛 주소로 인쇄된 QR코드도 계속 열립니다. */
+/* 주소 이전 안내: 옛 주소(onlymarch.net/app/duty, onlymarch.github.io)에서만 동작합니다. 새 주소는 duty.onlymarch.net 입니다.
+   - 이 브라우저에 저장된 명단이 없거나 이미 옮겼으면 곧바로 새 주소로 넘어갑니다(? 와 # 뒤는 그대로 — 공유 QR코드도 새 주소에서 열림).
+   - 저장된 명단이 있으면 맨 위에 띠를 보입니다. [내 자료와 함께 새 주소로]는 저장 자료(dfiDuty:*)를 새 주소의 # 뒤에 실어 엽니다
+     (# 뒤는 서버로 전송되지 않습니다). */
 (function(){
   var MOVE_LIVE = true;
-  var NEW = 'https://onlymarch.net/app/duty/';
+  var NEW = 'https://duty.onlymarch.net/';
   var ko = (localStorage.getItem('dfiDuty:lang') || navigator.language || '').indexOf('ko') === 0;
   if (sessionStorage.getItem('dfiDuty:moved')) {
     sessionStorage.removeItem('dfiDuty:moved');
@@ -7946,12 +7956,17 @@ $('#cal').addEventListener('click', e => {
     document.body.appendChild(t);
     setTimeout(function(){ t.remove(); }, 6000);
   }
-  if (!MOVE_LIVE || location.hostname !== 'onlymarch.github.io' || location.hash.indexOf('#s=') === 0 || document.body.classList.contains('shared-mode')) return;
+  var OLD_HOST = location.hostname === 'onlymarch.github.io' || (location.hostname === 'onlymarch.net' && location.pathname.indexOf('/app/duty') === 0);
+  if (!MOVE_LIVE || !OLD_HOST) return;
+  var hasWork = false;
+  try { for (var q = 0; q < localStorage.length; q++) if (/^dfiDuty:(list|p:|last)/.test(localStorage.key(q) || '')) hasWork = true; } catch (e) {}
+  var shared = location.hash.indexOf('#s=') === 0 || document.body.classList.contains('shared-mode');
+  if (!hasWork || shared || localStorage.getItem('dfiDuty:movedTo')) { location.replace(NEW + location.search + location.hash); return; }
   var bar = document.createElement('div');
   bar.id = 'moveBar';
   bar.style.cssText = 'background:#fff4dc;color:#5a3a00;border-bottom:1px solid #e9c97a;padding:10px 16px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
   var msg = document.createElement('span');
-  msg.textContent = ko ? '당직배정 웹앱의 주소가 onlymarch.net/app/duty 로 바뀌었습니다.' : 'This app has moved to onlymarch.net/app/duty.';
+  msg.textContent = ko ? '당직배정 웹앱의 주소가 duty.onlymarch.net 으로 바뀌었습니다. 이 주소는 더 이상 고쳐지지 않습니다.' : 'This app has moved to duty.onlymarch.net. This address is no longer updated.';
   var go = document.createElement('button');
   go.type = 'button';
   go.textContent = ko ? '내 자료와 함께 새 주소로' : 'Move with my data';
@@ -7971,6 +7986,7 @@ $('#cal').addEventListener('click', e => {
                            : 'Too much data to move this way. Export a JSON backup and load it at the new address.';
       return;
     }
+    try { localStorage.setItem('dfiDuty:movedTo', '1'); } catch (e) {}   // 다음부터는 곧바로 새 주소로
     location.href = url;
   });
   bar.append(msg, go, only);

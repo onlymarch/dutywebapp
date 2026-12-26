@@ -7,7 +7,7 @@ h1{font-size:1.4em}h2{font-size:1.1em;margin-top:1.6em}table{border-collapse:col
 <p><a href="/">← 앱으로</a></p>
 <h1>개인정보 처리방침 (팀 모드)</h1>
 <p class="muted">시행일 2026-12-17 · 대상 주소 duty.onlymarch.net</p>
-<p>당직배정 웹앱의 <b>로컬 모드</b>(onlymarch.net/app/duty)는 서버에 아무것도 저장하지 않습니다. 이 문서는 로그인해서 쓰는 <b>팀 모드</b>(duty.onlymarch.net)에만 해당합니다.</p>
+<p>당직배정 웹앱을 로그인하지 않고 쓰는 <b>로컬 모드</b>는 서버에 아무것도 저장하지 않습니다(명단과 설정은 사용하는 브라우저에만 저장). 이 문서는 로그인해서 쓰는 <b>팀 모드</b>에만 해당합니다.</p>
 <h2>1. 수집하는 항목과 목적</h2>
 <table><tr><th>항목</th><th>목적</th><th>보관 기간</th></tr>
 <tr><td>로그인 계정 식별자(카카오 회원번호 또는 구글 계정 번호), 로그인 서비스 이름에서 받은 별명</td><td>본인 확인과 로그인 유지</td><td rowspan="4">탈퇴하거나 ${config.inactiveDays}일 동안 접속하지 않을 때까지. 그때 바로 지웁니다(백업에는 최대 14일 남음). 마지막 치프가 지워지면 가장 최근에 접속한 구성원이 치프를 이어받고, 구성원이 아무도 남지 않은 소속은 함께 지웁니다.</td></tr>
@@ -26,5 +26,5 @@ h1{font-size:1.4em}h2{font-size:1.1em;margin-top:1.6em}table{border-collapse:col
 <h2>5. 문의</h2>
 <p>개인정보 보호 책임자: 운영자 · <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a></p>
 <hr><h1 lang="en">Privacy Policy (Team mode)</h1>
-<p lang="en">The local mode at onlymarch.net/app/duty stores nothing on a server. In team mode (duty.onlymarch.net) we store: your login ID from Kakao or Google and its nickname; organizations, the name you use in them, your role; your monthly day-off and call requests with notes; rosters and published schedules saved by chiefs; and an action log. We do not collect email, phone numbers or photos, and do not share data with third parties. The server runs on AWS Lightsail. You can leave an organization or delete your account at any time in the Team panel; deletion removes your data immediately. Accounts not used for ${config.inactiveDays} days are deleted automatically with their data. Contact: <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a>.</p>
+<p lang="en">Used without logging in (local mode), the app stores nothing on a server. In team mode (after login) we store: your login ID from Kakao or Google and its nickname; organizations, the name you use in them, your role; your monthly day-off and call requests with notes; rosters and published schedules saved by chiefs; and an action log. We do not collect email, phone numbers or photos, and do not share data with third parties. The server runs on AWS Lightsail. You can leave an organization or delete your account at any time in the Team panel; deletion removes your data immediately. Accounts not used for ${config.inactiveDays} days are deleted automatically with their data. Contact: <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a>.</p>
 </body></html>`;
