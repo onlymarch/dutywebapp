@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://duty.onlymarch.net/</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://duty.onlymarch.net/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duty.onlymarch.net/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duty.onlymarch.net/"/>
+    <video:video>
+      <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-en-thumb.jpg</video:thumbnail_loc>
+      <video:title>Duty Roster Generator — video guide</video:title>
+      <video:description>Three steps to a fair call schedule: month and rules, staff, then generate, compare, swap and print.</video:description>
+      <video:content_loc>https://onlymarch.net/app/duty/assets/guide-en-30s.mp4</video:content_loc>
+      <video:duration>33</video:duration>
+    </video:video>
+    <video:video>
+      <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-ko-thumb.jpg</video:thumbnail_loc>
+      <video:title>당직배정 웹앱 사용법 영상</video:title>
+      <video:description>세 단계로 공정한 당직표 만들기: 기간·규칙, 근무자, 당직표 생성·비교·교체·출력.</video:description>
+      <video:content_loc>https://onlymarch.net/app/duty/assets/guide-ko-30s.mp4</video:content_loc>
+      <video:duration>35</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://duty.onlymarch.net/?lang=ko</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://duty.onlymarch.net/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duty.onlymarch.net/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duty.onlymarch.net/"/>
+    <video:video>
+      <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-ko-thumb.jpg</video:thumbnail_loc>
+      <video:title>당직배정 웹앱 사용법 영상</video:title>
+      <video:description>세 단계로 공정한 당직표 만들기: 기간·규칙, 근무자, 당직표 생성·비교·교체·출력.</video:description>
+      <video:content_loc>https://onlymarch.net/app/duty/assets/guide-ko-30s.mp4</video:content_loc>
+      <video:duration>35</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://duty.onlymarch.net/?lang=en</loc>
+    <lastmod>2026-12-26</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://duty.onlymarch.net/?lang=ko"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://duty.onlymarch.net/?lang=en"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://duty.onlymarch.net/"/>
+    <video:video>
+      <video:thumbnail_loc>https://onlymarch.net/app/duty/assets/guide-en-thumb.jpg</video:thumbnail_loc>
+      <video:title>Duty Roster Generator — video guide</video:title>
+      <video:description>Three steps to a fair call schedule: month and rules, staff, then generate, compare, swap and print.</video:description>
+      <video:content_loc>https://onlymarch.net/app/duty/assets/guide-en-30s.mp4</video:content_loc>
+      <video:duration>33</video:duration>
+    </video:video>
+  </url>
+</urlset>

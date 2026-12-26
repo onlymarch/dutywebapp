@@ -1,0 +1,21 @@
+# dutyteam — server/deploy/install.sh 가 추가. /etc/caddy/Caddyfile 의 import /etc/caddy/sites/*.caddy 로 읽힙니다.
+# 정확한 호스트 이름이므로 다른 사이트의 와일드카드·catch-all 보다 우선합니다.
+__DOMAIN__ {
+	encode zstd gzip
+	request_body {
+		max_size 2MB
+	}
+	# Cloudflare 프록시를 거치면 방문자 주소는 CF-Connecting-IP 에 있습니다. Cloudflare 주소에서 온 요청에서만 믿습니다.
+	@cloudflare remote_ip __CF_RANGES__
+	handle @cloudflare {
+		reverse_proxy 127.0.0.1:__PORT__ {
+			header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+			header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:__PORT__ {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+}

@@ -1,0 +1,17 @@
+{
+  "name": "dutyteam",
+  "version": "0.1.0",
+  "private": true,
+  "description": "당직배정 웹앱 팀 모드 서버 (duty.onlymarch.net)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "DEV_LOGIN=1 STATIC_DIR=.. DATA_DIR=./data node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.4.1",
+    "express": "^5.1.0"
+  },
+  "engines": { "node": "22.x" }
+}

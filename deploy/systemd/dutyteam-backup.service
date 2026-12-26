@@ -1,0 +1,7 @@
+[Unit]
+Description=dutyteam backup (database)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/dutyteam backup
+Nice=10

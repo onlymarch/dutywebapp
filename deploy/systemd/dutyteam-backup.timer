@@ -1,0 +1,10 @@
+[Unit]
+Description=dutyteam nightly backup, 04:30 KST
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 Asia/Seoul
+RandomizedDelaySec=10min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
