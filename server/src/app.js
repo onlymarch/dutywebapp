@@ -36,8 +36,8 @@ function createApp({ db, config, fetchImpl = fetch }) {
   // 보안 헤더. 앱 화면은 단일 HTML(인라인 스크립트·new Function·Blob 워커)이라 script-src 에 그 허용이 필요합니다.
   // 대신 외부로 나가는 연결(connect-src)은 이 주소만 허용해, 화면 스크립트가 명단을 다른 곳으로 보내지 못하게 막습니다.
   const CSP = [
-    "default-src 'self'", "script-src 'self' 'unsafe-inline' 'unsafe-eval'", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https:", "media-src 'self' https://onlymarch.net", "font-src 'self' data:", "connect-src 'self'",
+    "default-src 'self'", "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://gc.zgo.at", "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:", "media-src 'self' https://onlymarch.net", "font-src 'self' data:", "connect-src 'self' https://dutywebapp.goatcounter.com",
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
   ].join('; ');
   app.use((req, res, next) => {

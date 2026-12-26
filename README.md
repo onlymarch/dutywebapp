@@ -17,7 +17,7 @@ A free, single-file web app that builds a month of on-call duty rosters for doct
 
 ![Monthly duty calendar with Duty Fairness Index](assets/screenshot-en.png)
 
-Current version: **v1.45.0** (2026-12-26)
+Current version: **v1.45.1** (2026-12-26)
 
 > This is a scheduling aid. Please have the person responsible check the final roster before publishing it.
 

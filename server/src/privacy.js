@@ -6,7 +6,7 @@ module.exports = (config) => `<!doctype html><html lang="ko"><head><meta charset
 h1{font-size:1.4em}h2{font-size:1.1em;margin-top:1.6em}table{border-collapse:collapse;width:100%}td,th{border:1px solid #d1d5db;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f3f4f6}.muted{color:#6b7280}</style></head><body>
 <p><a href="/">← 앱으로</a></p>
 <h1>개인정보 처리방침 (팀 모드)</h1>
-<p class="muted">시행일 2026-12-17 · 대상 주소 duty.onlymarch.net</p>
+<p class="muted">시행일 2026-12-26 · 대상 주소 duty.onlymarch.net</p>
 <p>당직배정 웹앱을 로그인하지 않고 쓰는 <b>로컬 모드</b>는 서버에 아무것도 저장하지 않습니다(명단과 설정은 사용하는 브라우저에만 저장). 이 문서는 로그인해서 쓰는 <b>팀 모드</b>에만 해당합니다.</p>
 <h2>1. 수집하는 항목과 목적</h2>
 <table><tr><th>항목</th><th>목적</th><th>보관 기간</th></tr>
@@ -18,7 +18,8 @@ h1{font-size:1.4em}h2{font-size:1.1em;margin-top:1.6em}table{border-collapse:col
 </table>
 <p>이메일, 전화번호, 프로필 사진, 주민등록번호는 받지 않습니다. 건강 정보 등 민감정보를 입력하지 마십시오(메모 칸 포함).</p>
 <h2>2. 제3자 제공과 처리 위탁</h2>
-<p>제3자에게 제공하지 않습니다. 서버는 Amazon Web Services(Lightsail)에 있습니다. 로그인할 때 카카오 또는 구글이 본인 확인을 처리합니다. 팀 모드에서는 방문 통계를 쓰지 않습니다.</p>
+<p>제3자에게 제공하지 않습니다. 서버는 Amazon Web Services(Lightsail)에 있습니다. 로그인할 때 카카오 또는 구글이 본인 확인을 처리합니다. </p>
+<p><b>방문 통계</b>: 로그인한 뒤에는 방문 통계를 쓰지 않습니다. 로그인하지 않은 화면에서만 쿠키를 쓰지 않는 익명 집계 서비스(GoatCounter)로 방문 수와 기능 사용 횟수를 셉니다. 보내는 것은 화면 경로와 기능 이름뿐이며, 이름·명단·당직표·초대 코드는 보내지 않습니다.</p>
 <h2>3. 이용자의 권리</h2>
 <p>앱의 [팀] 화면에서 언제든 소속을 나가거나 탈퇴할 수 있습니다. 탈퇴하면 계정, 신청, 소속 기록이 지워집니다. 열람·정정·삭제 요청은 아래로 연락하십시오.</p>
 <h2>4. 안전성 확보 조치</h2>
@@ -26,5 +27,5 @@ h1{font-size:1.4em}h2{font-size:1.1em;margin-top:1.6em}table{border-collapse:col
 <h2>5. 문의</h2>
 <p>개인정보 보호 책임자: 운영자 · <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a></p>
 <hr><h1 lang="en">Privacy Policy (Team mode)</h1>
-<p lang="en">Used without logging in (local mode), the app stores nothing on a server. In team mode (after login) we store: your login ID from Kakao or Google and its nickname; organizations, the name you use in them, your role; your monthly day-off and call requests with notes; rosters and published schedules saved by chiefs; and an action log. We do not collect email, phone numbers or photos, and do not share data with third parties. The server runs on AWS Lightsail. You can leave an organization or delete your account at any time in the Team panel; deletion removes your data immediately. Accounts not used for ${config.inactiveDays} days are deleted automatically with their data. Contact: <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a>.</p>
+<p lang="en">Used without logging in (local mode), the app stores nothing on a server. In team mode (after login) we store: your login ID from Kakao or Google and its nickname; organizations, the name you use in them, your role; your monthly day-off and call requests with notes; rosters and published schedules saved by chiefs; and an action log. We do not collect email, phone numbers or photos, and do not share data with third parties. Visit statistics are off once you log in; before login only anonymous, cookie-free counts of visits and feature use (GoatCounter) are collected, without names, rosters, schedules or invite codes. The server runs on AWS Lightsail. You can leave an organization or delete your account at any time in the Team panel; deletion removes your data immediately. Accounts not used for ${config.inactiveDays} days are deleted automatically with their data. Contact: <a href="mailto:${esc(config.contact)}">${esc(config.contact)}</a>.</p>
 </body></html>`;

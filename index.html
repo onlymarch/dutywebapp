@@ -102,7 +102,7 @@
   ],
   "screenshot": "https://onlymarch.net/app/duty/assets/screenshot-en.png",
   "image": "https://onlymarch.net/app/duty/assets/og-image.png",
-  "softwareVersion": "1.45.0",
+  "softwareVersion": "1.45.1",
   "author": {
    "@type": "Person",
    "name": "onlymarch",
@@ -631,7 +631,7 @@ html:not([lang="ko"]) .seo-about [lang="ko"]{display:none}
 .app-foot .foot-info{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--sub)}
 .app-foot .foot-info a{color:var(--accent)}
 .app-foot .team-link{text-decoration:none}
-body:not(.team-mode) .foot-team, body.team-mode .foot-local, body.team-mode .stats-note, body.team-mode #teamLink{display:none!important}
+body:not(.team-mode) .foot-team, body.team-mode .foot-local, body.team-mode:not(.tm-anon) .stats-note, body.team-mode #teamLink{display:none!important}
 dialog.video-dlg{max-width:min(1100px,96vw);width:96vw;padding:0;background:#0f1218;color:#fff;overflow:hidden}
 dialog.video-dlg::backdrop{background:rgba(8,10,14,.82)}
 .video-dlg .vd-head{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px}
@@ -3476,8 +3476,9 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* 버전: 기능이 바뀔 때마다 갱신합니다. 변경 이력은 화면에 표시하지 않고 코드에만 기록합니다. */
-const APP_VERSION = '1.45.0', APP_BUILD = '2026-12-26';
+const APP_VERSION = '1.45.1', APP_BUILD = '2026-12-26';
 const CHANGELOG = [
+  '1.45.1 익명 방문 통계를 새 주소에서 다시 켬: 로그인하지 않은 방문만 세고(쿠키 없음, 주소의 ? 뒤는 보내지 않음), 로그인한 뒤에는 보내지 않음. 개인정보 처리방침에 반영',
   '1.45.0 팀: 달이 여러 개 열려 있을 때 큰 신청 버튼의 제목이 두 줄로 갈라지지 않게 글자를 버튼 너비에 맞춤 · 처음 열면 이번 달 이후로 가장 가까운 미확정 달을 고름(전에는 가장 먼 달)',
   '1.45.0 주소 전환: 공식 주소가 duty.onlymarch.net 으로 바뀜. 옛 주소(onlymarch.net/app/duty)는 저장된 명단이 없으면 곧바로 새 주소로 넘어가고, 있으면 [내 자료와 함께 새 주소로] 띠를 보임. 공유 QR코드·링크는 새 주소에서 그대로 열림',
   '1.44.0 아이콘: 이모지 29종(달력·사람·설정·인쇄·별·달 등)을 선 아이콘으로 표시 — 기기마다 모양이 달라지지 않고 글자 색·굵기를 따름. 앱에 내장한 작은 글꼴(약 10KB)이라 외부 요청이 없음. 출력물은 그대로. 아이콘: Phosphor Icons(MIT)',
@@ -3705,15 +3706,18 @@ function translateStatic(){
 
 /** 언어 변경: 저장 후 화면 전체를 다시 그립니다. */
 /* ─── 익명 사용 통계 (GoatCounter) ───
- * 공개 사이트(https)에서만 불러옵니다. 파일로 열었을 때는 불러오지 않습니다.
+ * https 주소에서만 불러옵니다. 파일로 열었을 때는 불러오지 않습니다.
+ * 팀 서버(duty.onlymarch.net)에서는 로그인하지 않은 방문만 셉니다. 로그인한 뒤에는 불러오지도, 보내지도 않습니다(개인정보 처리방침).
+ * 팀 서버에서는 주소의 ? 뒤(초대 코드 등)를 보내지 않습니다.
  * 보내는 것: 페이지 방문(주소 경로만)과 기능 이름(예: generate, print). 쿠키·개인 식별자를 쓰지 않는 서비스입니다.
  * 보내지 않는 것: 이름·명단·배정·설정 등 입력한 내용. 공유 링크의 # 뒤(당직표)는 브라우저가 원래 보내지 않으며,
  * 공유받은 화면은 경로 뒤에 '?shared'만 붙여 구분합니다.
  */
-function loadStats(){
-  if (TEAM) return;   // 팀 서버(로그인 화면)에서는 방문 통계를 쓰지 않습니다(개인정보 처리방침)
+function loadStats(anon){
+  if (TEAM && !anon) return;   // 팀 서버: 로그인하지 않은 것을 확인한 뒤(teamLoad)에만 부릅니다
   if (location.protocol !== 'https:' || document.getElementById('gcScript')) return;
-  window.goatcounter = { path: p => { p = p.replace(location.hostname === 'duty.onlymarch.net' ? /^\// : /^\/app\/duty\//, '/dutywebapp/').replace(/[?&]lang=[a-z]{2}(?=&|$)/, '').replace(/^([^?]*)&/, '$1?'); return location.hash.startsWith('#s=') ? p + '?shared' : p; } };
+  window.goatcounter = { path: p => { if (TEAM || location.hostname === 'duty.onlymarch.net') p = '/dutywebapp/' + (/[?&]lang=[a-z]{2}(?=&|$)/.exec(p) || [''])[0].replace('&', '?');   // 초대 코드 등 ? 뒤는 버림
+    p = p.replace(/^\/app\/duty\//, '/dutywebapp/').replace(/[?&]lang=[a-z]{2}(?=&|$)/, '').replace(/^([^?]*)&/, '$1?'); return location.hash.startsWith('#s=') ? p + '?shared' : p; } };
   const sc = document.createElement('script');
   sc.id = 'gcScript'; sc.async = true; sc.src = 'https://gc.zgo.at/count.js';
   sc.dataset.goatcounter = 'https://dutywebapp.goatcounter.com/count';
@@ -3721,6 +3725,7 @@ function loadStats(){
 }
 /** 기능 사용 1회 기록 (이름만 보냄). 스크립트가 없으면(파일로 열었을 때 등) 아무것도 하지 않음 */
 function track(ev){
+  if (TEAM && team.me && team.me.user) return;   // 로그인한 뒤에는 보내지 않음
   const g = window.goatcounter;
   if (g && typeof g.count === 'function') try { g.count({ path: 'ev/' + ev, title: ev, event: true }); } catch(e){}
 }
@@ -6784,6 +6789,8 @@ async function teamLoad(){
   team.loading = true; renderTeam();
   try {
     team.me = await api('GET', '/me');
+    document.body.classList.toggle('tm-anon', !team.me.user);   // 로그인 전: 익명 방문 통계 안내를 보이고 통계를 켬
+    if (!team.me.user) loadStats(true);
     const orgs = (team.me.orgs || []);
     if (!orgs.some(o => o.id === team.orgId)){
       const keep = +sessionStorage.getItem('dfiDuty:teamOrg');
